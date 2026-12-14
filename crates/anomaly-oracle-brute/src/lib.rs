@@ -18,8 +18,9 @@
 //! written to be checked by reading, not to be fast: explicit enumeration,
 //! plain depth-first search, no shared logic with `anomaly-core`.
 //!
-//! The crate also holds the random adversarial generator (`random`) and the
-//! bounded exhaustive enumerator (`enumerate`).
+//! The crate also holds the random adversarial generator (`random`), the
+//! bounded exhaustive enumerator (`enumerate`) and the soundness harness
+//! (`soundness`).
 #![forbid(unsafe_code)]
 
 mod bits;
@@ -31,6 +32,7 @@ pub mod model;
 pub mod random;
 mod search;
 mod sites;
+pub mod soundness;
 mod view;
 
 #[cfg(test)]
@@ -41,6 +43,7 @@ mod tests_pred;
 pub use enumerate::{Bounds, Enumerator};
 pub use model::Model;
 pub use random::{RandomParams, random_history};
+pub use soundness::{FamilyStats, ModelStats, SoundnessStats, soundness_run};
 
 use anomaly_history::io::History;
 
