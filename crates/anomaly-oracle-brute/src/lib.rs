@@ -18,13 +18,15 @@
 //! written to be checked by reading, not to be fast: explicit enumeration,
 //! plain depth-first search, no shared logic with `anomaly-core`.
 //!
-//! The crate also holds the random adversarial generator (`random`).
+//! The crate also holds the random adversarial generator (`random`) and the
+//! bounded exhaustive enumerator (`enumerate`).
 #![forbid(unsafe_code)]
 
 mod bits;
 pub mod build;
 mod chain;
 mod dsg;
+pub mod enumerate;
 pub mod model;
 pub mod random;
 mod search;
@@ -36,6 +38,7 @@ mod tests_basic;
 #[cfg(test)]
 mod tests_pred;
 
+pub use enumerate::{Bounds, Enumerator};
 pub use model::Model;
 pub use random::{RandomParams, random_history};
 
