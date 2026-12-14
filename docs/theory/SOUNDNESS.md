@@ -37,9 +37,9 @@ results against `anomaly-core`.
   unknown.
 - A5 A read that returns a row returns its whole trace; tombstones and
   `absent` are never returned.
-- A6 `ins` and `ups` set `attr` (an updating `ups` too, per SPEC section 3),
-  `mv` sets it, `ap` and `del` keep it; `grp` and `wbit` are fixed by the
-  inserting token.
+- A6 `ins` sets `attr`, `ups` sets it only when it inserts the row and
+  keeps it when it updates (ADR 0010), `mv` sets it, `ap` and `del` keep
+  it; `grp` and `wbit` are fixed by the inserting token.
 - A7 (H6 only) Weights are distinct powers of two within a table.
 
 ## Oracle semantics in brief
@@ -49,8 +49,11 @@ applied tokens per row, and the version every read chose. Observed traces
 pin a prefix `L` of each chain; tokens nobody observed can only follow `L`
 (the trace of the version ending at a token of `L` is exactly that prefix of
 `L`, so nothing sits between two observed tokens). Installed versions are
-the final applied write of each committed transaction to the row. The DSG
-and models are in `MODELS.md`. A history is consistent with a model if some
+the final applied write of each committed transaction to the row. Every
+applied `ap`, `mv`, `del` and `ups` reads the version it replaces (ADR
+0010), and one that found no row read `absent` or the tombstone; these
+reads are item reads, with the usual `wr`, `rw`, G1a and G1b treatment. The
+DSG and models are in `MODELS.md`. A history is consistent with a model if some
 completion passes.
 
 ## What a derived edge must satisfy
@@ -85,8 +88,8 @@ version's `attr` and satisfy P.
 Proof. By A1 and A5 the last token names one write and the version is the
 chain prefix ending there, which is exactly T (A3). By A3 the trace lists
 every write applied to x since its insert, in order, so the version's `attr`
-is a function of T alone (A6): walk T and keep the `attr` of the last `ins`,
-`mv` or `ups`. This holds even when the last token is an `ap` and even when
+is a function of T alone (A6): walk T and keep the `attr` of the last `ins`
+or `mv`, or of the first token when it is an inserting `ups`. This holds even when the last token is an `ap` and even when
 the writer is an `info` transaction (its micro-operations are in the
 invoke). The `attr` of a version is therefore never "unknown" for a
 returned row; any mismatch, or a returned row that does not satisfy P with
@@ -95,11 +98,8 @@ the rows it returns (Adya models a `SELECT` as a predicate read followed by
 reads of the matched tuples), so the `wr` edge is an item `wr` edge in every
 completion; its tag does not matter to any model, since only `rw` tags do.
 
-Tests: `h1_attr_follows_the_whole_trace` (last token an `ap`; the
-`ups`-update reading of A6), `predicate_mismatch_is_inconsistent_with_everything`.
-
-Caveat: A6 is a contract question. If an updating `ups` keeps `attr` (the
-comment on `Mop::Ups` in `op.rs`), H1 and the oracle must both switch.
+Tests: `h1_attr_follows_the_whole_trace` (last token an `ap`; an updating
+`ups` keeps `attr`), `predicate_mismatch_is_inconsistent_with_everything`.
 
 ## H2 Relevance
 
@@ -266,6 +266,9 @@ edge exactly Adya's edge.
   (`h6_membership_edge_needs_the_writers_final_token`: row 1 is
   `[1, 3, 6, 5]` with T writing 3 and 5 and U writing 6; T's installed
   version does not change the matches, so there is no path from T to R).
+  Since ADR 0010 the interleaving itself is G1b (U's move reads T's
+  intermediate version 3), so the counterexample stands only under
+  read-uncommitted; the condition is still needed there.
 - Internal-predicate between an aggregate and a predicate read of the same
   P with no intervening own write: sound for SI and stronger (both read the
   same version set), and only those models forbid it. Test
@@ -277,7 +280,9 @@ edge exactly Adya's edge.
   no completion explains it) and its prefix is the prior version, exactly
   as for an item read (A1, A3). The `wr` edge from the prior version's
   writer is an item read edge; the `ww` edge follows from chain order.
-  Sound. Tests: `upserts`.
+  Sound. Tests: `upserts`. Since ADR 0010 the same holds for every applied
+  `ap`, `mv` and `del`: the prior version is the token before its own in
+  any trace that contains it.
 - A unique-violation error on `ins` contributes no edges: sound (no edges).
 - `fu` with read semantics: the version returned is the version read in
   every completion, so every item and predicate rule applies unchanged.
@@ -315,7 +320,7 @@ edge exactly Adya's edge.
 - A `fail` transaction whose token is observed: G1a or G1a-predicate, sound
   from read-committed up (the oracle rejects every such completion).
 - G1b: sound when applied to the version read (the last token of an
-  observed trace, or an upsert's prior version). Applied to every token of
+  observed trace, or the prior version of an applied update). Applied to every token of
   a trace it is unsound: reading `[1, 2]` where one transaction wrote both
   1 and 2 reads its final version (test `intermediate_read_is_g1b`, second
   half).
@@ -331,7 +336,8 @@ chosen by it:
 - `ap`, `mv` and `del` on a missing row (`absent` or tombstone) change
   nothing and create no version, even if their transaction commits. The
   oracle treats such a write as a read of the missing row (the `UPDATE`
-  evaluated its `WHERE id = x`), with the item edges of that read. `ins` on
+  evaluated its `WHERE id = x`), with the item edges of that read. An
+  applied update reads the version it replaces (ADR 0010). `ins` on
   a live row fails its transaction, so an `ok` transaction's `ins` is the
   first token of its row.
 - Aggregates and predicate reads range over the rows the history mentions;
@@ -365,7 +371,8 @@ chosen by it:
 
 Command:
 `cargo test --release -p anomaly-oracle-brute --test soundness_gate -- --ignored --nocapture`
-(checker at `main` commit 2c99e4d).
+(oracle with ADR 0010; checker at `main` commit fe1d6da, before the
+checker adopts ADR 0010).
 
 Violations per model (checker inconsistent, oracle consistent):
 
@@ -374,50 +381,50 @@ Violations per model (checker inconsistent, oracle consistent):
 | `tiny` | 17,685 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `deletes` | 2,362 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `wide` | 985,085 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `small` | 395,222 | 2,304 | 144 | 144 | 144 | 144 | 144 | 144 | 120 |
-| random, seeds 0 to 19,999 | 20,000 | 63 | 58 | 57 | 60 | 60 | 86 | 85 | 84 |
+| `small` | 395,222 | 2,304 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| random, seeds 0 to 19,999 | 20,000 | 6 | 1 | 0 | 0 | 0 | 21 | 20 | 19 |
+| random, seeds 0 to 999,999 | 1,000,000 | 314 | 25 | 0 | 0 | 0 | 935 | 885 | 847 |
 
-No history was `TooLarge`. Every violation falls in one of five groups, each
-reduced to a unit test in `tests_gate.rs` that pins the oracle's verdict
-(the real checker flags each reduced history):
+No history was `TooLarge`. Each violation was classified by the checker's
+anomaly names and falls in one of the groups below, each reduced to a unit
+test in `tests_gate.rs` that pins the oracle's verdict (the real checker
+flags each reduced history). Counts are for the 20,000 random histories
+and `small`:
 
-  1. Upsert `attr` (contract question, A6). The checker keeps `attr` on an
-     updating `ups` (the `op.rs` comment); the oracle sets it (SPEC
-     section 3). Gives predicate-mismatch, aggregate-mismatch, internal
-     and predicate cycles on every model. With the oracle switched to the
-     `op.rs` reading these disappear.
-  2. Session order between overlapping transactions of one session. The
-     checker adds a session edge from the earlier-invoked transaction even
-     when it completes after the later one is invoked
-     (`gate_finding_session_order_needs_completion_before_invoke`). SPEC
-     does not say sessions are sequential; order edges must require
-     completion before invocation.
-  3. Read-uncommitted aggregate over a dirty insert of a `fail`
-     transaction reported as aggregate-mismatch
-     (`gate_finding_read_uncommitted_counts_dirty_inserts`): under
-     read-uncommitted, versions of transactions that did not commit can be
-     read.
+  1. Upsert `attr`: resolved by ADR 0010 (an updating `ups` keeps `attr`);
+     no violations remain.
+  2. Session order between overlapping transactions of one session
+     (random: 21 SS-SI, 20 SS-SER, 19 strict; G-single-session,
+     G-single-predicate-session, G1c-session). The checker adds a session
+     edge from the earlier-invoked transaction even when it completes
+     after the later one is invoked
+     (`gate_finding_session_order_needs_completion_before_invoke`). Order
+     edges need completion before invocation (SPEC section 3).
+  3. Read-uncommitted treating writers that did not commit as committed or
+     invisible (`small`: 2,064 duplicate-element and 96
+     aggregate-mismatch with duplicate-element; random: 5
+     aggregate-mismatch). An observed `info` transaction that inserts one
+     row twice cannot have committed, and read-uncommitted allows reading
+     its dirty insert (`gate_finding_observed_info_with_two_inserts_aborted`);
+     an aggregate may count the dirty insert of a `fail` transaction
+     (`gate_finding_read_uncommitted_counts_dirty_inserts`). The H8
+     problem again.
   4. Internal after an unobserved update under read-uncommitted and
-     read-committed (`gate_finding_internal_after_unobserved_update`): the
-     update may have found no row, since under PL-2 each statement may read
-     any committed version, `absent` included. From SI up the oracle
-     agrees it is a definite bug.
-  5. Intermediate versions in the version order (`small`: all G0 cases;
+     read-committed (random: 1 RU, 1 RC;
+     `gate_finding_internal_after_unobserved_update`): the update may have
+     found no row, since under PL-2 each statement may read any committed
+     version, `absent` included. From SI up the oracle agrees it is a
+     definite bug.
+  5. A write between two writes of another transaction (`small`: 144 G0
+     under read-uncommitted only;
      `gate_finding_intermediate_versions_are_not_in_the_version_order`).
      T2 inserts a row and moves it, T1's move lands between the two and
-     T1 reads its own version `[2, 1]`. The checker orders T2's
-     intermediate token and reports G0 (`T2 -ww-> T1 -ww-> T2`). Adya's
-     version order holds installed versions only, so the DSG has only
-     `T1 -ww-> T2` and the history is consistent with every model. This is
-     a semantic decision (Adya's G0 against an ANSI P0 dirty-write check),
-     for the lead; the oracle follows Adya.
-
-Group 3 also covers the `small` duplicate-element cases under
-read-uncommitted (`gate_finding_observed_info_with_two_inserts_aborted`): an
-observed `info` transaction that inserts one row twice cannot have
-committed, and read-uncommitted allows reading its dirty insert. It is the
-H8 problem again: under read-uncommitted an observed `info` writer must not
-be assumed committed.
+     T1 reads its own version `[2, 1]`. Under ADR 0010 T1's move read T2's
+     intermediate version, which is G1b: the oracle now finds the history
+     inconsistent from read-committed up, and the checker's G0 verdict
+     there is no longer a violation. Read-uncommitted allows G1b (PL-1),
+     and `ww` orders installed versions only, so the checker's G0 is a
+     violation under read-uncommitted until the checker adopts ADR 0010.
 
 ## What the bounded enumeration proves
 

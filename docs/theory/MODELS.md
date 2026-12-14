@@ -42,7 +42,10 @@ Installed versions are the final applied write of a committed transaction
 to a row. A version changes the matches of predicate P when it matches P
 and its installed predecessor does not, or the reverse; `absent` and
 tombstones never match. A predicate read also item-reads the rows it
-returns. Reads of a transaction's own versions add no edges.
+returns. Every applied `ap`, `mv`, `del` and `ups` item-reads the version
+it replaces, and one that found no row item-reads `absent` or the
+tombstone (ADR 0010: updates are read-modify-write). Reads of a
+transaction's own versions add no edges.
 
 ## The table
 
@@ -59,9 +62,12 @@ returns. Reads of a transaction's own versions add no edges.
 
 `wr` and `rw` include both item and predicate edges unless marked. G1a and
 G1b are enforced on every version a committed transaction reads (item
-reads, the prior version of an upsert, an update or delete that found no
-row, and every entry of a predicate read's version set): above
-read-uncommitted the version must be installed, or the reader's own.
+reads, the prior version of every applied update, an update or delete
+that found no row, and every entry of a predicate read's version set):
+above read-uncommitted the version must be installed, or the reader's own.
+So `ww` orders installed versions only, as in Adya, while an update that
+lands between two writes of another transaction is caught as G1b: it read
+that transaction's intermediate version.
 
 `D ; rw?` relates a to c when `a -D-> c`, or `a -D-> b -rw-> c`. It is
 acyclic exactly when no cycle of the DSG has its anti-dependencies pairwise
@@ -115,13 +121,9 @@ process and session order, strict adds realtime. Points to check:
 5. No-op updates. An `ap`, `mv` or `del` whose token is never observed may
    have matched no live row. The oracle treats it as a read of `absent` or
    of a tombstone, with the item edges that implies.
-6. Upserts that update. Following SPEC section 3, `ups` sets `attr` both
-   when it inserts and when it updates. The field comment on `Mop::Ups` in
-   `op.rs` says "`attr` used if the row is inserted", which suggests the
-   update keeps `attr`. The two readings give different `attr` values and
-   so different predicate-mismatch verdicts; the contract needs one answer.
-   `anomaly-core` follows the `op.rs` reading, which is the largest source
-   of soundness-gate disagreements on random histories (`SOUNDNESS.md`).
+6. Upserts that update keep `attr` (ADR 0010, SPEC section 3 corrected);
+   `attr`, `wbit` and `grp` apply only when the `ups` inserts the row. Both
+   tables follow this reading.
 7. Read-uncommitted and observed `info` writers: see H8 in `SOUNDNESS.md`.
    The oracle lets an observed `info` transaction be aborted under
    read-uncommitted, so its writes form no G0 cycle.
