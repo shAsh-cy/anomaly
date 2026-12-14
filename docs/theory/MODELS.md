@@ -44,8 +44,11 @@ and its installed predecessor does not, or the reverse; `absent` and
 tombstones never match. A predicate read also item-reads the rows it
 returns. Every applied `ap`, `mv`, `del` and `ups` item-reads the version
 it replaces, and one that found no row item-reads `absent` or the
-tombstone (ADR 0010: updates are read-modify-write). Reads of a
-transaction's own versions add no edges.
+tombstone (ADR 0010: updates are read-modify-write). A point read `r`
+that returned no row (it read `absent` or a tombstone) is an empty
+predicate read of its key (ADR 0011): its anti-dependency is
+predicate-tagged; an update that found no row stays an item read. Reads of
+a transaction's own versions add no edges.
 
 ## The table
 
@@ -56,8 +59,8 @@ transaction's own versions add no edges.
 | `repeatable-read` | no G1a, G1b | `ww + wr + item rw` (no G1c, G2-item) | Adya PL-2.99 |
 | `snapshot-isolation` | no G1a, G1b; repeated predicate reads agree | `D ; rw?` with `D = ww + wr` | Adya G1; Cerone and Gotsman |
 | `serializable` | no G1a, G1b; repeated predicate reads agree | `ww + wr + rw` | Adya PL-3 |
-| `strong-session-snapshot-isolation` | as SI | `D ; rw?` with `D = ww + wr + process + session` | Cerone and Gotsman (with `SO`); Elle naming |
-| `strong-session-serializable` | as serializable | `ww + wr + rw + process + session` | Elle naming |
+| `strong-session-snapshot-isolation` | as SI | `D ; rw?` with `D = ww + wr + session` | Cerone and Gotsman (with `SO`); Elle naming |
+| `strong-session-serializable` | as serializable | `ww + wr + rw + session` | Elle naming |
 | `strict-serializable` | as serializable | `ww + wr + rw + process + session + realtime` | Elle naming |
 
 `wr` and `rw` include both item and predicate edges unless marked. G1a and
@@ -93,7 +96,9 @@ The cycle and non-cycle sets match class for class: RU forbids G0; RC adds
 G1c and G1a, G1a-predicate, G1b; RR adds G-single and G2-item; SI forbids
 G0, G1c, G-single, G-single-predicate, G-nonadjacent and adds
 internal-predicate; serializable adds G2-item and G2; the session models add
-process and session order, strict adds realtime. Points to check:
+session order, strict adds process and realtime order (ADR 0011: session
+guarantees relate transactions of one session only, and one process may
+use several sessions). Points to check:
 
 1. SI as a relation. The oracle checks acyclicity of `D ; rw?` instead of
    enumerating simple cycles and classifying them. A forbidden class found

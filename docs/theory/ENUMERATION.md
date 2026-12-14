@@ -58,9 +58,9 @@ The example decides every history against all eight models with
 `OracleLimits::default()` (2,000,000 completions, 12 transactions) and
 prints the number of histories, the wall time, and per model the number
 found consistent, inconsistent and too large. Measured on 2026-12-14, with
-the ADR 0010 semantics, on the 6-CPU host in `docs/STATUS.md` while other
-builds were running (load average about 30), so wall times are an upper
-bound; `user` is the CPU time reported by the shell's `time`.
+the ADR 0010 and ADR 0011 semantics, on the 6-CPU host in `docs/STATUS.md`
+while other builds were running (load average about 16), so wall times are
+an upper bound; `user` is the CPU time reported by the shell's `time`.
 
 Counting only (`./target/release/examples/enumerate <preset> count`):
 
@@ -75,11 +75,11 @@ Oracle on every history and all eight models (one run each):
 
 | Set | Histories | Wall time | `user` time |
 | --- | --- | --- | --- |
-| `tiny` | 17,685 | 2.52 s | 0.64 s |
-| `small` | 395,222 | 20.85 s | 10.72 s |
-| `deletes` | 2,362 | 0.90 s | 0.11 s |
-| `wide` | 985,085 | 200.24 s | 61.3 s |
-| `random 10000` | 10,000 | 0.98 s | 0.52 s |
+| `tiny` | 17,685 | 0.57 s | 0.56 s |
+| `small` | 395,222 | 10.72 s | 8.00 s |
+| `deletes` | 2,362 | 0.07 s | 0.07 s |
+| `wide` | 985,085 | 78.95 s | 48.6 s |
+| `random 10000` | 10,000 | 0.64 s | 0.42 s |
 
 No history hit the oracle's limits (`too-large` 0 everywhere). Verdicts,
 consistent / inconsistent:
@@ -88,18 +88,22 @@ consistent / inconsistent:
 | --- | --- | --- | --- | --- | --- |
 | read-uncommitted | 3,217 / 14,468 | 164,112 / 231,110 | 1,632 / 730 | 59,012 / 926,073 | 9,025 / 975 |
 | read-committed | 2,865 / 14,820 | 158,874 / 236,348 | 1,608 / 754 | 48,962 / 936,123 | 9,019 / 981 |
-| repeatable-read | 1,816 / 15,869 | 154,518 / 240,704 | 1,608 / 754 | 18,184 / 966,901 | 8,997 / 1,003 |
+| repeatable-read | 2,056 / 15,629 | 157,014 / 238,208 | 1,608 / 754 | 24,716 / 960,369 | 9,012 / 988 |
 | snapshot-isolation | 1,780 / 15,905 | 150,726 / 244,496 | 1,428 / 934 | 17,131 / 967,954 | 8,990 / 1,010 |
 | serializable | 1,780 / 15,905 | 150,534 / 244,688 | 1,428 / 934 | 17,131 / 967,954 | 8,989 / 1,011 |
-| strong-session-snapshot-isolation | 1,780 / 15,905 | 150,726 / 244,496 | 1,428 / 934 | 17,131 / 967,954 | 8,968 / 1,032 |
-| strong-session-serializable | 1,780 / 15,905 | 150,534 / 244,688 | 1,428 / 934 | 17,131 / 967,954 | 8,968 / 1,032 |
+| strong-session-snapshot-isolation | 1,780 / 15,905 | 150,726 / 244,496 | 1,428 / 934 | 17,131 / 967,954 | 8,970 / 1,030 |
+| strong-session-serializable | 1,780 / 15,905 | 150,534 / 244,688 | 1,428 / 934 | 17,131 / 967,954 | 8,970 / 1,030 |
 | strict-serializable | 1,315 / 16,370 | 142,046 / 253,176 | 1,143 / 1,219 | 7,512 / 977,573 | 8,960 / 1,040 |
 
-ADR 0010 (updates read the version they replace) moved some verdicts
-from consistent to inconsistent above read-uncommitted (for example 52
-`tiny` histories under read-committed, 144 `small` histories); no count
-of consistent histories went up, as expected for a change that only adds
-phenomena.
+ADR 0010 (updates read the version they replace) moved verdicts from
+consistent to inconsistent above read-uncommitted (for example 52 `tiny`
+histories under read-committed, 144 `small` histories). ADR 0011 moved
+verdicts the other way only where it removes constraints: repeatable-read
+(empty point reads now give predicate anti-dependencies, which PL-2.99
+allows: 240 more `tiny`, 2,496 more `small`, 6,532 more `wide` and 15
+more random histories consistent) and the strong-session models on random
+histories (process order no longer enforced: 2 more consistent). Every
+other count is unchanged.
 
 ## Soundness gate against `anomaly-core`
 
@@ -110,18 +114,19 @@ cargo test --release -p anomaly-oracle-brute --test soundness_gate -- --ignored 
 runs `gate_tiny`, `gate_deletes`, `gate_small`, `gate_wide` and
 `gate_random` (seeds 0 to `ANOMALY_RANDOM_COUNT - 1`, default 20,000;
 `scripts/gate/enumerate.sh random` sets 1,000,000 for `make full`). Against
-`main` at fe1d6da (checker before ADR 0010): no violation on `tiny`,
-`deletes` and `wide`; violations on `small` (read-uncommitted only) and on
-random histories, analysed in `SOUNDNESS.md`. The five gates together took
-432 s wall in one run. Completeness (checker also inconsistent, over all
-models; every enumerated history is family C): `tiny` 890 per mille,
-`deletes` 996, `small` 870, `wide` 975.
+`main` at 7e15fe3 (checker with ADR 0010, before ADR 0011): no violation on
+`deletes`; repeatable-read and strong-session violations elsewhere, all
+from ADR 0011 not yet in the checker (`SOUNDNESS.md`). The five gates
+together took 168 s wall and 101 s `user` in one run. Completeness
+(checker also inconsistent, over all models; every enumerated history is
+family C): `tiny` 894 per mille, `deletes` 994, `small` 866, `wide` 972.
 
-`gate_random` with `ANOMALY_RANDOM_COUNT=1000000` took 4 min 49 s wall
-and 65 s `user` (load average about 35 on the 6-CPU host), measured while
-the violations above were still present; the time is dominated by the
-oracle and checker, not by reporting, so it should not change much once
-they are fixed. Owner to re-measure on an idle host.
+`gate_random` with `ANOMALY_RANDOM_COUNT=1000000` took 92 s wall and 63 s
+`user` (load average about 16 on the 6-CPU host; an earlier run at load
+about 35 took 289 s wall and 65 s `user`). It still reports the ADR 0011
+violations above, which do not change the work done per history, so
+expect about one minute of CPU once they are fixed. Owner to re-measure on
+an idle host.
 
 ## Suggested gate wiring
 

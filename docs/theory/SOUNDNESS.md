@@ -52,9 +52,12 @@ pin a prefix `L` of each chain; tokens nobody observed can only follow `L`
 the final applied write of each committed transaction to the row. Every
 applied `ap`, `mv`, `del` and `ups` reads the version it replaces (ADR
 0010), and one that found no row read `absent` or the tombstone; these
-reads are item reads, with the usual `wr`, `rw`, G1a and G1b treatment. The
-DSG and models are in `MODELS.md`. A history is consistent with a model if some
-completion passes.
+reads are item reads, with the usual `wr`, `rw`, G1a and G1b treatment.
+A point read that returned no row is an empty predicate read of its key,
+so its anti-dependency is predicate-tagged; the strong-session models
+order transactions by session only (ADR 0011). The DSG and models are in
+`MODELS.md`. A history is consistent with a model if some completion
+passes.
 
 ## What a derived edge must satisfy
 
@@ -359,7 +362,19 @@ chosen by it:
   Requires that "first version" is known: the first token of an observed
   trace, or the row's `ins` (always first). Test
   `checker_choice_empty_read_is_absent_without_any_delete`, whose second
-  half shows why the condition must count `info` deletes.
+  half shows why the condition must count `info` deletes. Since ADR 0011
+  the edge is predicate-tagged (an empty point read is an empty predicate
+  read of its key), so the cycle there is a G-single-predicate: allowed by
+  repeatable-read, forbidden from SI up.
+- ADR 0011, both sides. Review repro c2
+  (`review_c2_empty_point_read_gives_a_predicate_anti_dependency`): an
+  empty point read, then a reader seeing the inserter's other write. A
+  lock-based PL-2.99 engine (long item locks, short range locks) executes
+  it, so repeatable-read must allow it; SI and stronger reject it. Review
+  repro c3 (`review_c3_strong_session_models_ignore_process_order`): a
+  process commits on session 1, then reads stale data on session 2. The
+  strong-session models relate transactions of one session only, so only
+  strict serializable (real-time order) rejects it.
 - H1 plus an item `rw` from a returned row to the writer of the next
   version: sound. The returned row is an item read of an exact version;
   Adya's item anti-dependency goes to the next installed version, and when
@@ -371,60 +386,64 @@ chosen by it:
 
 Command:
 `cargo test --release -p anomaly-oracle-brute --test soundness_gate -- --ignored --nocapture`
-(oracle with ADR 0010; checker at `main` commit fe1d6da, before the
-checker adopts ADR 0010).
+(oracle with ADR 0010 and ADR 0011; checker at `main` commit 7e15fe3,
+which has adopted ADR 0010 but not yet ADR 0011).
 
 Violations per model (checker inconsistent, oracle consistent):
 
 | Set | Histories | RU | RC | RR | SI | SER | SS-SI | SS-SER | strict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `tiny` | 17,685 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `tiny` | 17,685 | 0 | 0 | 210 | 0 | 0 | 0 | 0 | 0 |
 | `deletes` | 2,362 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `wide` | 985,085 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `small` | 395,222 | 2,304 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| random, seeds 0 to 19,999 | 20,000 | 6 | 1 | 0 | 0 | 0 | 21 | 20 | 19 |
-| random, seeds 0 to 999,999 | 1,000,000 | 314 | 25 | 0 | 0 | 0 | 935 | 885 | 847 |
+| `small` | 395,222 | 0 | 0 | 2,124 | 0 | 0 | 0 | 0 | 0 |
+| `wide` | 985,085 | 0 | 0 | 6,532 | 0 | 0 | 0 | 0 | 0 |
+| random, seeds 0 to 19,999 | 20,000 | 0 | 0 | 37 | 0 | 0 | 2 | 2 | 0 |
+| random, seeds 0 to 999,999 | 1,000,000 | 0 | 0 | 1,486 | 0 | 0 | 199 | 189 | 0 |
 
-No history was `TooLarge`. Each violation was classified by the checker's
-anomaly names and falls in one of the groups below, each reduced to a unit
-test in `tests_gate.rs` that pins the oracle's verdict (the real checker
-flags each reduced history). Counts are for the 20,000 random histories
-and `small`:
+No history was `TooLarge`. Classified by the checker's anomaly names,
+every remaining violation is ADR 0011 not yet in the checker:
 
-  1. Upsert `attr`: resolved by ADR 0010 (an updating `ups` keeps `attr`);
-     no violations remain.
-  2. Session order between overlapping transactions of one session
-     (random: 21 SS-SI, 20 SS-SER, 19 strict; G-single-session,
-     G-single-predicate-session, G1c-session). The checker adds a session
-     edge from the earlier-invoked transaction even when it completes
-     after the later one is invoked
-     (`gate_finding_session_order_needs_completion_before_invoke`). Order
-     edges need completion before invocation (SPEC section 3).
-  3. Read-uncommitted treating writers that did not commit as committed or
-     invisible (`small`: 2,064 duplicate-element and 96
-     aggregate-mismatch with duplicate-element; random: 5
-     aggregate-mismatch). An observed `info` transaction that inserts one
-     row twice cannot have committed, and read-uncommitted allows reading
-     its dirty insert (`gate_finding_observed_info_with_two_inserts_aborted`);
-     an aggregate may count the dirty insert of a `fail` transaction
-     (`gate_finding_read_uncommitted_counts_dirty_inserts`). The H8
-     problem again.
-  4. Internal after an unobserved update under read-uncommitted and
-     read-committed (random: 1 RU, 1 RC;
-     `gate_finding_internal_after_unobserved_update`): the update may have
-     found no row, since under PL-2 each statement may read any committed
-     version, `absent` included. From SI up the oracle agrees it is a
-     definite bug.
-  5. A write between two writes of another transaction (`small`: 144 G0
-     under read-uncommitted only;
-     `gate_finding_intermediate_versions_are_not_in_the_version_order`).
-     T2 inserts a row and moves it, T1's move lands between the two and
-     T1 reads its own version `[2, 1]`. Under ADR 0010 T1's move read T2's
-     intermediate version, which is G1b: the oracle now finds the history
-     inconsistent from read-committed up, and the checker's G0 verdict
-     there is no longer a violation. Read-uncommitted allows G1b (PL-1),
-     and `ww` orders installed versions only, so the checker's G0 is a
-     violation under read-uncommitted until the checker adopts ADR 0010.
+- Repeatable-read: cycles through an empty point read, which the checker
+  still tags as item anti-dependencies (G-single: `tiny` 210, `small`
+  2,076, random 35; G2-item: `small` 48, random 2). With the predicate tag
+  they are G-single-predicate or G2, which PL-2.99 allows. Repro:
+  `review_c2_empty_point_read_gives_a_predicate_anti_dependency`.
+- Strong-session models: G-single-process (random: 2 each), a cycle that
+  needs a process-order edge between two sessions of one process. Repro:
+  `review_c3_strong_session_models_ignore_process_order`.
+
+The 1,000,000-history run was not classified history by history; its
+violations are confined to the same models (repeatable-read and the two
+strong-session models).
+
+The groups found against earlier checker versions are closed: upsert
+`attr` (ADR 0010), session edges between overlapping transactions,
+read-uncommitted treating writers that did not commit as committed
+(`gate_finding_observed_info_with_two_inserts_aborted`,
+`gate_finding_read_uncommitted_counts_dirty_inserts`), internal after an
+unobserved update (`gate_finding_internal_after_unobserved_update`), and
+a write between two writes of another transaction, which is G1b from
+read-committed up and allowed at read-uncommitted
+(`gate_finding_intermediate_versions_are_not_in_the_version_order`). The
+`tests_gate.rs` tests keep those verdicts pinned.
+
+## Limitation at read-uncommitted: rolled-back dirty writes
+
+The oracle keeps one version chain per row, with every observed trace a
+prefix of it. Under read-uncommitted a write of a transaction that later
+aborts can be applied, read, and then rolled back before another
+transaction writes the row, so two observed traces need not be prefixes of
+one another. Review repro c1b (`review_c1b_rolled_back_dirty_write_is_a_known_limitation`):
+T appends 3 and never completes, R reads `[1, 3]`, U appends 2 and reads
+`[1, 2]`. A legal PL-1 schedule exists (T applied, R read, T rolled back,
+U applied), but the oracle reports incompatible traces and answers
+inconsistent for every model. Above read-uncommitted the verdict is right
+(R's read of T's version is G1a, or T committed and the traces conflict).
+So at read-uncommitted the oracle can be too strict on histories where an
+uncommitted writer's token is observed and then absent from a later
+trace, and the gate cannot catch a checker that is too strict on the same
+shape. A fix needs one chain per set of rolled-back writes, not a local
+change; it is left open.
 
 ## What the bounded enumeration proves
 
