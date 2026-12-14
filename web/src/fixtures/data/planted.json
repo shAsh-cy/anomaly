@@ -1,0 +1,34 @@
+{
+ "v": 1,
+ "generated_by": "fixture: hand-written test data, not a real run",
+ "generated_at": "2026-01-01T00:00:00Z",
+ "checkers": [
+  "anomaly",
+  "elle"
+ ],
+ "bugs": [
+  {
+   "id": "fx-skip-lock",
+   "description": "fixture bug one",
+   "results": {
+    "anomaly": "detected",
+    "elle": "missed"
+   }
+  },
+  {
+   "id": "fx-stale-read",
+   "description": "fixture bug two",
+   "results": {
+    "anomaly": "detected",
+    "elle": "detected"
+   }
+  },
+  {
+   "id": "fx-lost-pred",
+   "description": "fixture bug three",
+   "results": {
+    "anomaly": "missed"
+   }
+  }
+ ]
+}

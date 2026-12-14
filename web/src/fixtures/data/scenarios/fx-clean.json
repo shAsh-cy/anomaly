@@ -1,0 +1,51 @@
+{
+ "v": 1,
+ "generated_by": "fixture: hand-written test data, not a real run",
+ "generated_at": "2026-01-01T00:00:00Z",
+ "id": "fx-clean",
+ "title": "Fixture: a history with no anomalies",
+ "description": "Fake data for tests. One append, nothing to report.",
+ "history": "{\"v\":1,\"workload\":\"d\",\"tables\":[\"t0\"],\"indexed\":[],\"target\":\"fixture\",\"seed\":0}\n{\"index\":0,\"process\":0,\"session\":0,\"type\":\"invoke\",\"time\":10,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":1}]}\n{\"index\":1,\"process\":0,\"session\":0,\"type\":\"ok\",\"time\":20,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":1}]}\n",
+ "report": {
+  "v": 1,
+  "models": [
+   {
+    "model": "read-committed",
+    "verdict": "consistent",
+    "anomalies": []
+   },
+   {
+    "model": "repeatable-read",
+    "verdict": "consistent",
+    "anomalies": []
+   },
+   {
+    "model": "snapshot-isolation",
+    "verdict": "consistent",
+    "anomalies": []
+   },
+   {
+    "model": "serializable",
+    "verdict": "consistent",
+    "anomalies": []
+   }
+  ],
+  "weakest_ruled_out": null,
+  "anomalies": [],
+  "timings": [
+   {
+    "stage": "parse",
+    "nanos": 1000
+   }
+  ],
+  "counts": {
+   "ops": 2,
+   "txns": 1,
+   "edges": 0,
+   "predicate_edges": 0,
+   "sccs": 0
+  },
+  "budget_exhausted": false
+ },
+ "anomaly": null
+}

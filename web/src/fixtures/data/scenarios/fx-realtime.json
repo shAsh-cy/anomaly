@@ -1,0 +1,178 @@
+{
+ "v": 1,
+ "generated_by": "fixture: hand-written test data, not a real run",
+ "generated_at": "2026-01-01T00:00:00Z",
+ "id": "fx-realtime",
+ "title": "Fixture: a cycle through real time",
+ "description": "Fake data for tests. T0 reads a value that T2 writes only after T0 has completed.",
+ "history": "{\"v\":1,\"workload\":\"d\",\"tables\":[\"t0\"],\"indexed\":[],\"target\":\"fixture\",\"seed\":0}\n{\"index\":0,\"process\":0,\"session\":0,\"type\":\"invoke\",\"time\":100000,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null}]}\n{\"index\":1,\"process\":0,\"session\":0,\"type\":\"ok\",\"time\":900000,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[40]}]}\n{\"index\":2,\"process\":1,\"session\":1,\"type\":\"invoke\",\"time\":1500000,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":50}]}\n{\"index\":3,\"process\":2,\"session\":2,\"type\":\"invoke\",\"time\":2000000,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":51},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":40}]}\n{\"index\":4,\"process\":1,\"session\":1,\"type\":\"ok\",\"time\":2600000,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":50}]}\n{\"index\":5,\"process\":2,\"session\":2,\"type\":\"info\",\"time\":3200000,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":51},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":40}]}\n",
+ "report": {
+  "v": 1,
+  "models": [
+   {
+    "model": "read-committed",
+    "verdict": "consistent",
+    "anomalies": []
+   },
+   {
+    "model": "serializable",
+    "verdict": "inconsistent",
+    "anomalies": [
+     0
+    ]
+   },
+   {
+    "model": "strict-serializable",
+    "verdict": "consistent",
+    "anomalies": []
+   }
+  ],
+  "weakest_ruled_out": "strict-serializable",
+  "anomalies": [
+   {
+    "id": 0,
+    "class": {
+     "kind": "cycle",
+     "base": "G1c",
+     "order": "realtime"
+    },
+    "name": "G1c-realtime",
+    "txns": [
+     {
+      "txn": 1,
+      "process": 1,
+      "session": 1,
+      "invoke": 2,
+      "complete": 4
+     },
+     {
+      "txn": 2,
+      "process": 2,
+      "session": 2,
+      "invoke": 3,
+      "complete": 5
+     },
+     {
+      "txn": 0,
+      "process": 0,
+      "session": 0,
+      "invoke": 0,
+      "complete": 1
+     }
+    ],
+    "edges": [
+     {
+      "from": 1,
+      "to": 2,
+      "kind": "ww",
+      "source": "item",
+      "proof": {
+       "rule": "item-ww",
+       "tbl": 0,
+       "row": 1,
+       "pred": null,
+       "versions": [
+        {
+         "token": null,
+         "tombstone": false,
+         "attr": null,
+         "sat": false,
+         "writer": null
+        },
+        {
+         "token": 50,
+         "tombstone": false,
+         "attr": null,
+         "sat": null,
+         "writer": 1
+        },
+        {
+         "token": 51,
+         "tombstone": false,
+         "attr": null,
+         "sat": null,
+         "writer": 2
+        }
+       ],
+       "candidates": null,
+       "observed": null,
+       "ops": [
+        4,
+        5
+       ]
+      }
+     },
+     {
+      "from": 2,
+      "to": 0,
+      "kind": "wr",
+      "source": "item",
+      "proof": {
+       "rule": "item-wr",
+       "tbl": 0,
+       "row": 2,
+       "pred": null,
+       "versions": [
+        {
+         "token": null,
+         "tombstone": false,
+         "attr": null,
+         "sat": false,
+         "writer": null
+        },
+        {
+         "token": 40,
+         "tombstone": false,
+         "attr": null,
+         "sat": null,
+         "writer": 2
+        }
+       ],
+       "candidates": null,
+       "observed": 1,
+       "ops": [
+        5,
+        1
+       ]
+      }
+     },
+     {
+      "from": 0,
+      "to": 1,
+      "kind": "realtime",
+      "source": "order",
+      "proof": {
+       "rule": "Realtime",
+       "tbl": null,
+       "row": null,
+       "pred": null,
+       "versions": [],
+       "candidates": null,
+       "observed": null,
+       "ops": [
+        1,
+        2
+       ]
+      }
+     }
+    ],
+    "detail": ""
+   }
+  ],
+  "timings": [
+   {
+    "stage": "parse",
+    "nanos": 1000
+   }
+  ],
+  "counts": {
+   "ops": 6,
+   "txns": 3,
+   "edges": 3,
+   "predicate_edges": 0,
+   "sccs": 1
+  },
+  "budget_exhausted": false
+ },
+ "anomaly": null
+}

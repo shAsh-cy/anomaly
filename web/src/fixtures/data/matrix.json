@@ -1,0 +1,74 @@
+{
+ "v": 1,
+ "generated_by": "fixture: hand-written test data, not a real run",
+ "generated_at": "2026-01-01T00:00:00Z",
+ "targets": [
+  {
+   "id": "refdb-si",
+   "label": "refdb SI (fixture)",
+   "hosted": false
+  },
+  {
+   "id": "pg-rr",
+   "label": "local PG RR (fixture)",
+   "hosted": false
+  },
+  {
+   "id": "hosted-x",
+   "label": "hosted X (fixture)",
+   "hosted": true
+  }
+ ],
+ "classes": [
+  "G0",
+  "G-single",
+  "G2"
+ ],
+ "faults": [
+  {
+   "id": "none",
+   "label": "no faults"
+  },
+  {
+   "id": "partition",
+   "label": "partition"
+  }
+ ],
+ "cells": [
+  {
+   "target": "refdb-si",
+   "class": "G2",
+   "fault": "none",
+   "status": "detected",
+   "runs": 3
+  },
+  {
+   "target": "refdb-si",
+   "class": "G0",
+   "fault": "none",
+   "status": "not-detected",
+   "runs": 3
+  },
+  {
+   "target": "pg-rr",
+   "class": "G-single",
+   "fault": "none",
+   "status": "detected",
+   "runs": 2
+  },
+  {
+   "target": "pg-rr",
+   "class": "G2",
+   "fault": "partition",
+   "status": "not-applicable",
+   "runs": null
+  },
+  {
+   "target": "hosted-x",
+   "class": "G2",
+   "fault": "none",
+   "status": "detected",
+   "runs": 1
+  }
+ ]
+}

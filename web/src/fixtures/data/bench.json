@@ -1,0 +1,29 @@
+{
+ "v": 1,
+ "generated_by": "fixture: hand-written test data, not a real run",
+ "generated_at": "2026-01-01T00:00:00Z",
+ "machine": "fixture machine",
+ "rows": [
+  {
+   "checker": "anomaly",
+   "workload": "fx-small",
+   "ops": 1000,
+   "seconds": 0.5,
+   "ops_per_sec": 2000
+  },
+  {
+   "checker": "elle",
+   "workload": "fx-small",
+   "ops": 1000,
+   "seconds": 1.0,
+   "ops_per_sec": 1000
+  },
+  {
+   "checker": "adya",
+   "workload": "fx-small",
+   "ops": 1000,
+   "seconds": null,
+   "ops_per_sec": null
+  }
+ ]
+}

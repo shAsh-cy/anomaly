@@ -1,0 +1,31 @@
+{
+ "v": 1,
+ "generated_by": "fixture: hand-written test data, not a real run",
+ "generated_at": "2026-01-01T00:00:00Z",
+ "scenarios": [
+  {
+   "id": "fx-predicate-miss",
+   "title": "Fixture: a predicate read misses a row",
+   "summary": "T2 reads rows with attr >= 3 and sees T3's append to row 3, yet misses T3's move of row 7 into the range.",
+   "file": "fx-predicate-miss.json"
+  },
+  {
+   "id": "fx-write-skew",
+   "title": "Fixture: predicate write skew",
+   "summary": "Two transactions each read attr >= 3, find nothing, and insert a matching row.",
+   "file": "fx-write-skew.json"
+  },
+  {
+   "id": "fx-realtime",
+   "title": "Fixture: a cycle through real time",
+   "summary": "T0 reads a value that T2 writes only after T0 has completed.",
+   "file": "fx-realtime.json"
+  },
+  {
+   "id": "fx-clean",
+   "title": "Fixture: a history with no anomalies",
+   "summary": "One append, nothing to report.",
+   "file": "fx-clean.json"
+  }
+ ]
+}

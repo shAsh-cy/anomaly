@@ -1,0 +1,41 @@
+{
+ "v": 1,
+ "generated_by": "fixture: hand-written test data, not a real run",
+ "generated_at": "2026-01-01T00:00:00Z",
+ "bounds": [
+  {
+   "name": "max transactions",
+   "value": 3
+  },
+  {
+   "name": "max rows",
+   "value": 2
+  }
+ ],
+ "families": [
+  {
+   "family": "a",
+   "histories": 100,
+   "oracle_inconsistent": 10,
+   "reported": 9,
+   "false_positives": 0,
+   "completeness": 0.9
+  },
+  {
+   "family": "c",
+   "histories": 50,
+   "oracle_inconsistent": 4,
+   "reported": 2,
+   "false_positives": 0,
+   "completeness": 0.5
+  },
+  {
+   "family": "d",
+   "histories": 20,
+   "oracle_inconsistent": 0,
+   "reported": 0,
+   "false_positives": 0,
+   "completeness": null
+  }
+ ]
+}

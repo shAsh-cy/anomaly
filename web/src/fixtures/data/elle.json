@@ -1,0 +1,14 @@
+{
+ "v": 1,
+ "generated_by": "fixture: hand-written test data, not a real run",
+ "generated_at": "2026-01-01T00:00:00Z",
+ "rows": [
+  {
+   "family": "d",
+   "histories": 40,
+   "agree": 38,
+   "anomaly_only": 2,
+   "elle_only": 0
+  }
+ ]
+}
