@@ -37,6 +37,11 @@ Untrusted histories:
   micro-operations per transaction, list length and nesting
   (`anomaly_history::io::Limits`). Every limit returns an error with a line
   number, never a panic.
+- The Elle JSON importer checks list lengths while it parses, with no
+  intermediate `serde_json::Value`, and refuses inputs with more than one
+  value per three bytes. A refused file allocates almost nothing; an
+  accepted one peaks near seven times its size in the reader (measured by
+  `elle::json_memory`).
 - No `unsafe` in any crate; no `unwrap` or `expect` on input-derived values.
 - The cycle search has a budget (time natively, steps in WASM) and reports
   `unknown` when it runs out (exit code 2).
@@ -53,15 +58,45 @@ Worker endpoint:
   parameterised; table names come from an allowlist.
 - Per-token rate limiting in a Durable Object. No CORS headers. Errors
   carry a short code only.
+- At most 64 micro-operations per transaction and no more tables than the
+  allowlist holds (at most 16). A `pr` returns at most 1000 rows; a larger
+  result refuses the transaction rather than truncating it.
+- Daily quotas per backend, kept in Durable Object storage in one instance
+  for the whole Worker: 10,000 rows written (index updates counted) and
+  10,000 transactions per UTC day, charged before the transaction runs.
+  Over a cap, or when the quota cannot be read, the Worker answers 429
+  `quota-exhausted` and runs nothing; the runner stops the run.
+- `anomaly_sentinel` is read-only for callers; the only write accepted is
+  the init request's single insert of row 0.
 
 Databases and credentials:
 
 - The runner refuses databases without the sentinel table, hosted URLs
   without TLS, and runs when `.env` is tracked by git.
+- HTTP endpoints (Worker, libSQL) are parsed once with the same WHATWG
+  parser reqwest uses, and that parsed URL is what reqwest connects to,
+  so a URL cannot look local to the check and remote to the client (for
+  example `http://evil.example\@127.0.0.1`). Plain http is allowed only for
+  a loopback host; userinfo, queries, fragments and redirects are
+  refused. Response bodies are read in chunks and refused past 8 MiB.
+- A PostgreSQL endpoint is local only if every `host` and every
+  `hostaddr` is loopback or a Unix socket; tokio-postgres connects to
+  `hostaddr` when one is set.
+- The local PostgreSQL clusters used by tests and local runs authenticate
+  TCP connections with SCRAM against a generated password kept in a 0600
+  file beside the data directory (in the git-ignored `.local-data/`), use
+  peer authentication on a 0700 socket, and are upgraded in place if they
+  were created with `trust`.
 - Connection strings and tokens are never logged; histories contain no
   credentials (adapter errors are reduced to the driver's error code and
   message before recording).
-- Budgets per hosted target are enforced in code.
+- Budgets per hosted target are enforced in code. The ledger lives in one
+  directory per user (`$XDG_STATE_HOME/anomaly/budget`, else
+  `~/.local/state/anomaly/budget`), so worktrees and working directories
+  share it, and a run holds `<target>.lock` for its whole duration, so
+  two runs cannot each spend the full budget; `max_tps` is therefore a
+  rate per target. Each insert reserves its cleanup delete before it is
+  sent, so cleanup never takes a run past the limit.
 - `.env` and `findings/private/` are git-ignored; gitleaks runs in the
   pre-commit hook; `.env.example` holds placeholders only.
 
@@ -84,4 +119,21 @@ Web:
 - Release binaries for gitleaks, binaryen and the JDK are verified by TLS
   only, not by signature.
 - Rate limiting in the Worker bounds abuse per token, not per address; a
-  leaked secret allows load up to the limit until it is rotated.
+  leaked secret allows load up to the daily quotas until it is rotated.
+- Unauthenticated requests are not rate limited by the Worker. Each one
+  still counts as a Worker request against the free allowance. A
+  deployment needs a Cloudflare WAF rate-limiting rule on its route
+  (`targets/cloudflare/README.md`, "WAF rate-limit rule"); `workers.dev`
+  hostnames cannot carry one.
+- Every admitted transaction costs two or three Durable Object requests
+  (limiter, quota, and the store for `do`). The per-second limit allows
+  more limiter calls in a day than the Durable Object free allowance; the
+  daily transaction quota is what bounds them.
+- `agg` with `sum` reads every matching row; it has no row cap. The table
+  sizes the workload creates bound it in practice.
+- A stale budget lock is taken over only on Linux, where the holder's pid
+  can be checked in `/proc`; elsewhere the runner refuses and names the
+  file to remove. A reused pid makes a stale lock look live (a refusal,
+  never an overrun).
+- The local cluster's password is readable by its owner, which is the
+  same user that runs the tests; root can read it as well.
