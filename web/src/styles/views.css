@@ -296,6 +296,7 @@
   .explorer .picker { order: 2; }
   .viewer { display: flex; flex-direction: column; height: auto; }
   .viewer-ring { min-height: 0; }
+  .ring { flex: none; }
   .ring-svg { height: auto; max-height: 75vh; }
   .viewer-timeline { height: 200px; }
   .viewer-narration { overflow: visible; }

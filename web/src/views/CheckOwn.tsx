@@ -9,6 +9,7 @@ import { Card } from "../components/Card";
 import { Chip } from "../components/Chip";
 import { EmptyState } from "../components/EmptyState";
 import { toast } from "../components/Toast";
+import { Tooltip } from "../components/Tooltip";
 import { className, CycleViewer } from "../explorer/CycleViewer";
 import { CheckClient, type ClientEvent, type WorkerFactory } from "../worker/client";
 import { type CheckResult, DEFAULT_MAX_BYTES } from "../worker/protocol";
@@ -240,7 +241,14 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
             </label>
             <div class="own-options">
               <label class="field">
-                <span class="field-label">Cycle-search budget</span>
+                <span class="field-label">
+                  Cycle-search budget{" "}
+                  <Tooltip text="The checker stops searching for cycles after this many steps and says so. The browser build counts steps because it has no clock.">
+                    <span class="hint" tabIndex={0} aria-label="About the budget">
+                      ?
+                    </span>
+                  </Tooltip>
+                </span>
                 <select
                   class="select"
                   disabled={busy()}
