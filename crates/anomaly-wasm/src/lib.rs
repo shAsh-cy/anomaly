@@ -57,15 +57,18 @@ pub fn error_json(kind: ErrorKind, line: u64, message: &str) -> String {
 }
 
 fn parse_error_json(e: &ParseError) -> String {
+    // The line travels in its own field, so messages omit the "line N:" prefix.
     match e {
         ParseError::MissingHeader => error_json(ErrorKind::Malformed, 1, &e.to_string()),
-        ParseError::Limit { line, what } if *what == "file size" => {
-            error_json(ErrorKind::TooLarge, *line, &e.to_string())
+        ParseError::Limit { line, what } if *what == "file size" => error_json(
+            ErrorKind::TooLarge,
+            *line,
+            &format!("limit exceeded: {what}"),
+        ),
+        ParseError::Limit { line, what } => {
+            error_json(ErrorKind::Limit, *line, &format!("limit exceeded: {what}"))
         }
-        ParseError::Limit { line, .. } => error_json(ErrorKind::Limit, *line, &e.to_string()),
-        ParseError::Malformed { line, .. } => {
-            error_json(ErrorKind::Malformed, *line, &e.to_string())
-        }
+        ParseError::Malformed { line, msg } => error_json(ErrorKind::Malformed, *line, msg),
     }
 }
 
@@ -189,6 +192,7 @@ mod tests {
         let out = check(&input, "{}");
         assert_eq!(kind(&out).as_deref(), Some("malformed"));
         assert_eq!(line(&out), Some(3));
+        assert!(!out.contains("line 3:"));
         assert_eq!(kind(&check("", "")).as_deref(), Some("malformed"));
     }
 
