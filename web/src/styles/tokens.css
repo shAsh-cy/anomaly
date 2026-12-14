@@ -1,0 +1,127 @@
+/*
+ * Design tokens. Type scale (ratio 1.2 from 14 px), a 4 px spacing grid,
+ * light and dark themes. The dark theme applies through the OS setting
+ * unless the page carries data-theme="light", or through data-theme="dark".
+ * Edge colours follow the first three categorical slots of the chart
+ * palette (validated for colour-vision deficiency as a set) plus neutral
+ * ink for order edges; every edge also has a text label and a line style.
+ */
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+:root {
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+
+  --text-xs: 0.75rem;   /* 12 */
+  --text-sm: 0.8125rem; /* 13 */
+  --text-md: 0.875rem;  /* 14, body */
+  --text-lg: 1.0625rem; /* 17 */
+  --text-xl: 1.25rem;   /* 20 */
+  --text-2xl: 1.5rem;   /* 24 */
+  --leading-tight: 1.25;
+  --leading-body: 1.5;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --focus-width: 3px;
+  --duration: 160ms;
+
+  color-scheme: light;
+  --surface-page: #f6f6f4;
+  --surface-1: #ffffff;
+  --surface-2: #f0f0ed;
+  --surface-3: #e5e5e1;
+  --ink-1: #191919;
+  --ink-2: #555555;
+  --ink-3: #6b6b6b;
+  --line: #d6d6d2;
+  --line-strong: #a8a8a4;
+  --accent: #1b64be;
+  --accent-ink: #ffffff;
+  --accent-soft: #dce9fb;
+  --focus: #1b64be;
+  --edge-ww: #257de0;
+  --edge-wr: #00a17f;
+  --edge-rw: #e35f1b;
+  --edge-order: #6b6b6b;
+  --edge-dim: #c9c9c5;
+  --good: #006c10;
+  --good-soft: #e1f3e3;
+  --bad: #b42b2c;
+  --bad-soft: #fbe5e5;
+  --warn: #8a5a00;
+  --warn-soft: #fbf0d9;
+  --shadow: 0 1px 2px rgba(11, 11, 11, 0.08), 0 4px 12px rgba(11, 11, 11, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --surface-page: #0e0e0e;
+    --surface-1: #191919;
+    --surface-2: #232323;
+    --surface-3: #2e2e2e;
+    --ink-1: #efefef;
+    --ink-2: #b4b4b4;
+    --ink-3: #9c9c9c;
+    --line: #363636;
+    --line-strong: #5a5a5a;
+    --accent: #6aabf1;
+    --accent-ink: #0b0b0b;
+    --accent-soft: #1d3150;
+    --focus: #84b9f3;
+    --edge-ww: #519ced;
+    --edge-wr: #00b894;
+    --edge-rw: #e76624;
+    --edge-order: #9c9c9c;
+    --edge-dim: #474747;
+    --good: #53c556;
+    --good-soft: #15301a;
+    --bad: #f07a7a;
+    --bad-soft: #3a1919;
+    --warn: #e6b04a;
+    --warn-soft: #3a2e12;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-page: #0e0e0e;
+  --surface-1: #191919;
+  --surface-2: #232323;
+  --surface-3: #2e2e2e;
+  --ink-1: #efefef;
+  --ink-2: #b4b4b4;
+  --ink-3: #9c9c9c;
+  --line: #363636;
+  --line-strong: #5a5a5a;
+  --accent: #6aabf1;
+  --accent-ink: #0b0b0b;
+  --accent-soft: #1d3150;
+  --focus: #84b9f3;
+  --edge-ww: #519ced;
+  --edge-wr: #00b894;
+  --edge-rw: #e76624;
+  --edge-order: #9c9c9c;
+  --edge-dim: #474747;
+  --good: #53c556;
+  --good-soft: #15301a;
+  --bad: #f07a7a;
+  --bad-soft: #3a1919;
+  --warn: #e6b04a;
+  --warn-soft: #3a2e12;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
