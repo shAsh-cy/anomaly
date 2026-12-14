@@ -25,9 +25,9 @@ test("a malformed history reports its line number", async ({ page }) => {
   await expect(page.getByText(/bad\.jsonl, line 3:/)).toBeVisible();
 });
 
-test("an Elle history is recognised", async ({ page }) => {
+test("an Elle history is imported and checked", async ({ page }) => {
   await input(page).setInputFiles({ name: "h.edn", mimeType: "text/plain", buffer: history("elle.edn") });
-  await expect(page.getByText("Format not supported yet")).toBeVisible();
+  await expect(page.locator("table.verdicts")).toBeVisible();
 });
 
 test("a file over the size cap is refused before reading", async ({ page }) => {

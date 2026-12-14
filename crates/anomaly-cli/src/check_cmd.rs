@@ -49,7 +49,7 @@ pub fn check_file(path: &Path, models: &[String], budget_ms: Option<u64>) -> Res
         &CheckOptions {
             models: models.to_vec(),
             budget_ms,
-            step_budget: None,
+            ..CheckOptions::default()
         },
     ))
 }

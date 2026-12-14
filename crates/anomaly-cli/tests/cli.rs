@@ -69,8 +69,8 @@ fn check_explain_and_placeholders() {
     let d = root("check");
     std::fs::write(d.join("h.jsonl"), HISTORY).unwrap();
     let o = anomaly(&d, &["check", "h.jsonl", "--model", "serializable"], &[]);
-    // The checker is a stub that answers unknown until it lands.
-    assert_eq!(code(&o), 2, "{}", text(&o));
+    // One committed append: consistent with every model.
+    assert_eq!(code(&o), 0, "{}", text(&o));
     assert!(text(&o).contains("serializable"));
     let o = anomaly(
         &d,

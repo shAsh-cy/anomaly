@@ -75,8 +75,8 @@ test("screenshots: check your own states", async ({ page }, info) => {
   await expect(page.getByText("This file is not a valid history")).toBeVisible();
   await shot(page, info, "check-malformed");
   await input.setInputFiles({ name: "h.edn", mimeType: "text/plain", buffer: history("elle.edn") });
-  await expect(page.getByText("Format not supported yet")).toBeVisible();
-  await shot(page, info, "check-unsupported");
+  await expect(page.locator("table.verdicts")).toBeVisible();
+  await shot(page, info, "check-elle");
   await input.setInputFiles(oversized());
   await expect(page.getByText("File too large")).toBeVisible();
   await shot(page, info, "check-too-large");
