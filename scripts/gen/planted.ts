@@ -1,0 +1,182 @@
+// docs/PLANTED_BUGS.md and web/public/data/planted.json from
+// evidence/planted/results.json (written by `anomaly plant`).
+import { type Json, type Obj, a, generatedAt, n, o, pct, readObj, rel, s, table, writeJson, writeText } from "./lib.ts";
+
+const SELF = "node scripts/gen/all.ts";
+
+function cell(t: Obj): string {
+  const ran = n(t["ran"]) ?? 0;
+  if (ran === 0) return "not run";
+  const det = n(t["detected"]) ?? 0;
+  return `${det}/${ran} (${pct(det, ran)})`;
+}
+
+function median(t: Obj): string {
+  const m = n(t["median_first_ops"]);
+  return m === null ? "-" : String(m);
+}
+
+function classes(t: Obj): string {
+  const c = o(t["classes"]);
+  const parts = Object.keys(c).map((k) => `${k} (${n(c[k]) ?? 0})`);
+  return parts.length === 0 ? "-" : parts.join(", ");
+}
+
+/** Runs of one bug that violate some model, and the models violated. */
+function anyModel(runs: Json[], bug: string): { hits: number; total: number; models: Obj } {
+  let hits = 0;
+  let total = 0;
+  const models: Obj = {};
+  for (const r of runs.map(o)) {
+    if (s(o(r["run"])["bug"]) !== bug) continue;
+    total++;
+    const v = a(o(r["anomaly"])["violated_models"]).map(s);
+    if (v.length > 0) hits++;
+    for (const m of v) models[m] = (n(models[m]) ?? 0) + 1;
+  }
+  return { hits, total, models };
+}
+
+function mainTable(bugs: Obj[]): string {
+  const rows = bugs.map((b) => {
+    const ck = o(b["checkers"]);
+    const an = o(ck["anomaly"]);
+    return [
+      s(b["bug"]),
+      `${s(b["level"])} (${s(b["claimed_model"])})`,
+      cell(an),
+      median(an),
+      cell(o(ck["adya"])),
+      median(o(ck["adya"])),
+      cell(o(ck["elle"])),
+      `${n(an["predicted_class_fired"]) ?? 0}/${n(an["detected"]) ?? 0}`,
+      classes(an),
+    ];
+  });
+  return table(
+    ["Bug", "Level (claimed model)", "Anomaly", "Anomaly median ops", "adya", "adya median ops", "Elle", "Predicted class fired", "Classes fired (Anomaly)"],
+    rows,
+  );
+}
+
+function familyTable(bugs: Obj[]): string {
+  const rows: string[][] = [];
+  for (const b of bugs) {
+    for (const f of a(b["by_family"]).map(o)) {
+      const ck = o(f["checkers"]);
+      rows.push([s(b["bug"]), s(f["family"]), cell(o(ck["anomaly"])), cell(o(ck["adya"])), classes(o(ck["adya"]))]);
+    }
+  }
+  return table(["Bug", "Family", "Anomaly", "adya", "Classes reported by adya"], rows);
+}
+
+function anyModelTable(bugs: Obj[], runs: Json[]): string {
+  const rows = bugs.map((b) => {
+    const r = anyModel(runs, s(b["bug"]));
+    const ms = Object.keys(r.models).map((k) => `${k} (${n(r.models[k]) ?? 0})`);
+    return [s(b["bug"]), `${r.hits}/${r.total}`, ms.length === 0 ? "-" : ms.join(", ")];
+  });
+  return table(["Bug", "Runs violating some model", "Models violated (runs)"], rows);
+}
+
+function controlsTable(controls: Obj[]): string {
+  const rows = controls.map((c) => {
+    const ck = o(c["checkers"]);
+    return [`${s(c["level"])} (${s(c["claimed_model"])})`, s(c["family"]), cell(o(ck["anomaly"])), cell(o(ck["adya"])), cell(o(ck["elle"]))];
+  });
+  return table(["Level (claimed model)", "Family", "Anomaly detections", "adya detections", "Elle detections"], rows);
+}
+
+function predictions(bugs: Obj[]): string {
+  const lines: string[] = [];
+  for (const b of bugs) {
+    const an = o(o(b["checkers"])["anomaly"]);
+    const det = n(an["detected"]) ?? 0;
+    const fired = n(an["predicted_class_fired"]) ?? 0;
+    const predicted = a(b["predicted"]).map(s).join(", ");
+    if (det === 0) {
+      lines.push(`- ${s(b["bug"])}: not detected against ${s(b["claimed_model"])} in any run (predicted ${predicted}).`);
+    } else if (fired < det) {
+      lines.push(`- ${s(b["bug"])}: predicted ${predicted}; it fired in ${fired} of ${det} detecting runs. Classes that fired: ${classes(an)}.`);
+    }
+  }
+  return lines.length === 0 ? "None.\n" : lines.join("\n") + "\n";
+}
+
+function timingTable(t: Obj | null): string {
+  if (t === null) return "No timings file.\n";
+  const rows = a(t["bugs"]).map(o).map((b) => {
+    const ck = o(b["checkers"]);
+    const f = (k: string): string => {
+      const m = n(o(ck[k])["median_seconds"]);
+      return m === null ? "-" : (m * 1000).toFixed(2);
+    };
+    return [s(b["bug"]), f("anomaly"), f("adya")];
+  });
+  return (
+    `Wall time ${(n(t["wall_seconds"]) ?? 0).toFixed(0)} s with ${n(t["threads"]) ?? 0} threads; load average ` +
+    `${s(t["load_average_start"])} at the start and ${s(t["load_average_end"])} at the end (shared host, so times are noisy).\n\n` +
+    table(["Bug", "Anomaly median ms per history (full check)", "adya median ms per history (process)"], rows)
+  );
+}
+
+/** Generate the markdown table and planted.json. */
+export function planted(): string[] {
+  const r = readObj(rel("evidence/planted/results.json"));
+  if (r === null) return ["evidence/planted/results.json missing: planted outputs not written"];
+  const t = readObj(rel("evidence/planted/timings.json"));
+  const bugs = a(r["bugs"]).map(o);
+  const controls = a(r["controls"]).map(o);
+  const runs = a(r["runs"]);
+  const p = o(r["params"]);
+  const ck = o(r["checkers"]);
+  const fp = o(r["false_positives"]);
+  const kept = a(r["histories"]).map(o).map((h) => `- ${s(h["bug"])}: \`evidence/planted/${s(h["file"])}\` (claimed model ${s(h["claimed_model"])})`);
+  const md = [
+    "# Planted bugs: detection results\n",
+    `Generated by \`${SELF}\` from \`evidence/planted/results.json\`, which was written by \`${s(r["generated_by"])}\`. Do not edit by hand.\n`,
+    `Parameters: ${n(p["seeds"]) ?? 0} seeds per configuration, ${n(p["budget_txns"]) ?? 0} transactions per run, ${n(p["processes"]) ?? 0} client processes, ${n(p["abort_permille"]) ?? 0} per mille client aborts, ${n(p["replicas_family_e"]) ?? 0} replicas in family E. Each bug runs at the level it targets on every family that can expose it (\`docs/PLANTED_BUGS_DESIGN.md\`; the configuration table is \`crates/anomaly-cli/src/plant/config.rs\`).\n`,
+    `Checkers: ${s(ck["anomaly"])}; ${s(ck["adya"])} on the item projection; Elle: ${s(ck["elle"])}.\n`,
+    "Detection means the checker reports the history inconsistent with the model the engine level claims (read committed, snapshot isolation or serializable). Median ops is the shortest prefix of the history, in operations (invocations and completions), on which the checker still detects the bug, found by bisection, median over detecting runs.\n",
+    "## Per bug\n",
+    mainTable(bugs),
+    "\n## Per bug and family\n",
+    familyTable(bugs),
+    "\n## Anomaly against every model\n",
+    "Runs whose history Anomaly finds inconsistent with at least one of its eight models, whether or not that is the claimed one.\n\n",
+    anyModelTable(bugs, runs),
+    "\n## Controls (no mutation)\n",
+    `Any detection here is a false positive. Totals: Anomaly ${n(fp["anomaly"]) ?? 0}, adya ${n(fp["adya"]) ?? 0}.\n\n`,
+    controlsTable(controls),
+    "\n## Wrong or missed predictions\n",
+    predictions(bugs),
+    "\n## Replayable histories\n",
+    "The first detecting history per bug (and any control with a detection):\n\n",
+    kept.join("\n") + "\n",
+    "\nReplay with `anomaly check <file>`.\n",
+    "\n## Checker time\n",
+    timingTable(t),
+  ].join("\n");
+  writeText(rel("docs/PLANTED_BUGS.md"), md);
+  const data: Json = {
+    v: 1,
+    generated_by: `${s(r["generated_by"])}; ${SELF}`,
+    generated_at: generatedAt(),
+    checkers: ["anomaly", "adya", "elle"],
+    bugs: bugs.map((b) => {
+      const c = o(b["checkers"]);
+      const res = (k: string): string => {
+        const t2 = o(c[k]);
+        if ((n(t2["ran"]) ?? 0) === 0) return "not-run";
+        return (n(t2["detected"]) ?? 0) > 0 ? "detected" : "missed";
+      };
+      return {
+        id: s(b["bug"]),
+        description: `${s(b["description"])}. Level ${s(b["level"])}; detections: Anomaly ${cell(o(c["anomaly"]))}, adya ${cell(o(c["adya"]))}.`,
+        results: { anomaly: res("anomaly"), adya: res("adya"), elle: res("elle") },
+      };
+    }),
+  };
+  writeJson(rel("web/public/data/planted.json"), data);
+  return ["docs/PLANTED_BUGS.md", "web/public/data/planted.json"];
+}
