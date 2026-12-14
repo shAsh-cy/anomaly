@@ -15,21 +15,22 @@ Phase 2 integration in progress (2026-12-14).
   --nocapture`). Split of G-nonadjacent per ADR 0009.
 - W3 reference engine and workloads: integrated. Five levels, 14
   mutations, exhaustive `explore`; 98.4% line coverage.
-- Open P0: cross-check of the checker against unmutated reference-engine
-  runs finds false positives at read-uncommitted only (35 of 320 runs:
-  `incompatible-order`, `aggregate-mismatch` caused by reads of aborted
-  writers). Being fixed in the checker; the cross-check test lands with
-  the fix.
+- Closed P0 (2026-12-14): false positives at read-uncommitted found by
+  the reference-engine cross-check. Fixed in the checker; the cross-check
+  (`cargo test --release -p anomaly-core --test refdb_crosscheck --
+  --include-ignored`, 8 and 100 seeds) now passes.
 - W1 oracle: integrated, including ADR 0010 (updates read the prior
-  version). Soundness gate against the current checker, violations per
-  model RU / RC / RR / SI / SER / SS-SI / SS-SER / strict:
-  tiny (17,685 histories), deletes (2,362) and wide (985,085): 0
-  everywhere; small (395,222): 2304 / 0 / 0 / 0 / 0 / 0 / 0 / 0; random
-  (1,000,000): 314 / 25 / 0 / 0 / 0 / 935 / 885 / 847. All violations are
-  checker defects at read-uncommitted, in session and realtime order
-  edges between overlapping transactions, and in internal checks after an
-  unobserved update; being fixed in the checker. C1 is not met until all
-  sets reach 0.
+  version).
+- C1 soundness gate (2026-12-14, `ANOMALY_RANDOM_COUNT=1000000 cargo test
+  --release -p anomaly-oracle-brute --test soundness_gate -- --ignored`,
+  2 min 19 s on the loaded host): 0 violations at every model on tiny
+  (17,685 histories), deletes (2,362), small (395,222), wide (985,085)
+  and random (1,000,000). Checker inconsistent versus oracle
+  inconsistent, read-uncommitted / strict-serializable: tiny 12,834 of
+  14,468 / 14,527 of 16,370; small 188,854 of 231,110 / 222,498 of
+  253,176; wide 907,443 of 926,073 / 951,180 of 977,573; random 47,732 of
+  99,685 / 53,371 of 106,458. The gap is incompleteness, reported in
+  `docs/theory/ENUMERATION.md`.
 - W4 runner, adapters, fault proxy and CLI: integrated. Line coverage of
   the four crates 91.2%. Local PostgreSQL smoke run with terminate-backend
   and proxy faults: 411 invokes (347 ok, 64 fail, 0 info). Turso child
@@ -37,7 +38,8 @@ Phase 2 integration in progress (2026-12-14).
 - W6 UI and WASM: integrated. 106 unit tests; Playwright end-to-end suite
   passes in light and dark themes at 390, 1366 and 1440 px. WASM checker
   with the full anomaly-core: 157.4 KiB brotli (526.3 KiB raw).
-- Running: W2 checker fixes, W7 evidence
+- W2 checker fixes: integrated.
+- Running: W7 evidence
   tooling (planted bugs, C2 on local PostgreSQL, adya differential,
   benchmarks).
 
