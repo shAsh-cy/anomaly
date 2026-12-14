@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Gate stage: e2e. Phase 0 placeholder; replaced when the stage is built.
-# Listed in docs/STATUS.md under "Gate stages not yet live".
+# Gate stage: Playwright end-to-end tests of the web UI in both themes.
 set -euo pipefail
-echo "gate stage 'e2e' ($*): not built yet, see docs/STATUS.md"
+cd "$(dirname "$0")/../.."
+web/scripts/build-wasm.sh >/dev/null
+cd web
+scripts/pw-env.sh npx --no-install playwright test

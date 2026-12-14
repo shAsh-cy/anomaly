@@ -68,7 +68,9 @@ fn parse_error_json(e: &ParseError) -> String {
         ParseError::Limit { line, what } => {
             error_json(ErrorKind::Limit, *line, &format!("limit exceeded: {what}"))
         }
-        ParseError::Malformed { line, msg } => error_json(ErrorKind::Malformed, *line, msg),
+        ParseError::Malformed { line, msg } | ParseError::Io { line, msg } => {
+            error_json(ErrorKind::Malformed, *line, msg)
+        }
     }
 }
 
@@ -93,21 +95,18 @@ pub fn check_str(input: &str, options_json: &str) -> String {
             ),
         );
     }
-    match detect(input) {
-        InputFormat::Jsonl => {}
-        InputFormat::ElleEdn | InputFormat::ElleJson => {
-            // TODO(integration): call `anomaly_history::elle` once the checker
-            // workstream lands it, then check the converted history here.
-            return error_json(
-                ErrorKind::Unsupported,
-                1,
-                "Elle histories are recognised but this build cannot import them yet",
-            );
+    let parsed = match detect(input) {
+        InputFormat::Jsonl => read_history(input, &opts.limits).map_err(|e| parse_error_json(&e)),
+        InputFormat::ElleEdn => {
+            anomaly_history::elle::import_edn(input, &opts.limits).map_err(|e| elle_error_json(&e))
         }
-    }
-    let history = match read_history(input, &opts.limits) {
+        InputFormat::ElleJson => {
+            anomaly_history::elle::import_json(input, &opts.limits).map_err(|e| elle_error_json(&e))
+        }
+    };
+    let history = match parsed {
         Ok(h) => h,
-        Err(e) => return parse_error_json(&e),
+        Err(json) => return json,
     };
     let report = run_check(&history, &opts.check);
     serde_json::to_string(&report).unwrap_or_else(|e| {
@@ -121,15 +120,26 @@ pub fn check_str(input: &str, options_json: &str) -> String {
 
 /// Narrate one anomaly of a report as plain text, or return an error object.
 pub fn narrate_str(report_json: &str, id: u32) -> String {
-    let _ = (report_json, id);
-    // TODO(integration): call `anomaly_core::narrate(&report, id)` once the
-    // checker workstream lands it. The UI renders narration from the
-    // structured proof meanwhile.
-    error_json(
-        ErrorKind::Unavailable,
-        0,
-        "narration is not available in this build",
-    )
+    let report: anomaly_history::Report = match serde_json::from_str(report_json) {
+        Ok(r) => r,
+        Err(e) => return error_json(ErrorKind::Malformed, 0, &format!("not a report: {e}")),
+    };
+    match anomaly_core::narrate(&report, id) {
+        Some(text) => serde_json::to_string(&text).unwrap_or_default(),
+        None => error_json(ErrorKind::Malformed, 0, &format!("no anomaly with id {id}")),
+    }
+}
+
+/// Map an Elle import error to an error object.
+fn elle_error_json(e: &anomaly_history::elle::ElleError) -> String {
+    use anomaly_history::elle::ElleError;
+    match e {
+        ElleError::Syntax { line, msg } => error_json(ErrorKind::Malformed, *line, msg),
+        ElleError::Limit { what } => {
+            error_json(ErrorKind::Limit, 0, &format!("limit exceeded: {what}"))
+        }
+        other => error_json(ErrorKind::Malformed, 0, &other.to_string()),
+    }
 }
 
 /// `wasm-bindgen` export of [`check_str`].
@@ -213,16 +223,27 @@ mod tests {
     }
 
     #[test]
-    fn recognises_elle_inputs() {
-        let edn = r"{:type :invoke, :f :txn, :value [[:append 1 2]], :process 0}";
-        assert_eq!(kind(&check(edn, "")).as_deref(), Some("unsupported"));
-        let json = r#"{"type":"invoke","f":"txn","value":[["append",1,2]],"process":0}"#;
-        assert_eq!(kind(&check(json, "")).as_deref(), Some("unsupported"));
+    fn imports_elle_inputs() {
+        // A complete append and read in EDN.
+        let edn = concat!(
+            "{:type :invoke, :f :txn, :value [[:append 1 2]], :process 0, :index 0}\n",
+            "{:type :ok, :f :txn, :value [[:append 1 2]], :process 0, :index 1}\n",
+            "{:type :invoke, :f :txn, :value [[:r 1 nil]], :process 1, :index 2}\n",
+            "{:type :ok, :f :txn, :value [[:r 1 [2]]], :process 1, :index 3}\n",
+        );
+        let out = check(edn, "");
+        assert_eq!(kind(&out), None, "{out}");
+        let rep: anomaly_history::Report = serde_json::from_str(&out).unwrap();
+        assert_eq!(rep.anomalies.len(), 0);
+        let bad = "{:type :invoke, :f :txn, :value [[:append 1";
+        assert_eq!(kind(&check(bad, "")).as_deref(), Some("malformed"));
     }
 
     #[test]
-    fn narrate_is_unavailable() {
-        assert_eq!(kind(&narrate("{}", 0)).as_deref(), Some("unavailable"));
+    fn narrates_from_a_report() {
+        assert_eq!(kind(&narrate("{}", 0)).as_deref(), Some("malformed"));
+        let rep = check(&format!("{HEADER}\n{OP}\n"), "");
+        assert_eq!(kind(&narrate(&rep, 99)).as_deref(), Some("malformed"));
         assert_eq!(report_version(), anomaly_history::REPORT_VERSION);
     }
 }
