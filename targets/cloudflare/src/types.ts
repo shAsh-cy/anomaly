@@ -24,6 +24,8 @@ export type ErrorCode =
   | "unauthorized"
   | "too-large"
   | "no-sentinel"
+  | "quota-exhausted"
+  | "result-too-large"
   | "internal";
 
 /** Body of every JSON response. */
@@ -41,6 +43,8 @@ export type SqlParam = string | number;
 export interface Stmt {
   sql: string;
   params: SqlParam[];
+  /** When set, more rows than this make the whole transaction fail. */
+  maxRows?: number;
 }
 
 /** A row as returned by D1 or Durable Object SQL storage. */
@@ -49,4 +53,4 @@ export type Row = Record<string, string | number | null | ArrayBuffer>;
 /** Outcome of running a planned transaction on a backend. */
 export type ExecResult =
   | { ok: true; rows: Row[][]; bookmark: string | null }
-  | { ok: false; code: "unique-violation" | "internal" | "bad-request" | "no-sentinel" };
+  | { ok: false; code: "unique-violation" | "internal" | "bad-request" | "no-sentinel" | "result-too-large" };

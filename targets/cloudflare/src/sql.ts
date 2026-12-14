@@ -3,7 +3,17 @@
  * by the D1 and Durable Object backends. The table name is the only
  * interpolated value and must have passed `tableAllowed` first.
  */
-import type { Mop, Pred, SqlParam, Stmt } from "./types";
+import { MAX_PR_ROWS } from "./limits";
+import type { Mop, Pred, Row, SqlParam, Stmt } from "./types";
+
+/** Raised when a statement returns more rows than its `maxRows`. */
+export class ResultTooLarge extends Error {}
+
+/** Throw `ResultTooLarge` when `rows` exceeds the statement's cap. */
+export function checkRows(s: Stmt, rows: readonly Row[]): readonly Row[] {
+  if (s.maxRows !== undefined && rows.length > s.maxRows) throw new ResultTooLarge("rows");
+  return rows;
+}
 
 /** `WHERE` clause and parameters for a predicate. */
 export function predWhere(p: Pred): Stmt {
@@ -67,12 +77,15 @@ export function planMop(m: Mop, t: string): Stmt {
 function planPredicate(m: Extract<Mop, { f: "pr" | "agg" }>, t: string): Stmt {
   const w = predWhere(m.pred);
   let cols = "w";
-  let order = "";
   if (m.f === "pr") {
-    cols = "id, trace, attr";
-    order = " ORDER BY id";
-  } else if (m.func === "count") {
-    cols = "COUNT(*) AS n";
+    // One row past the cap is fetched so that an oversized result is
+    // detected and refused, never returned truncated.
+    return {
+      sql: `SELECT id, trace, attr FROM ${t} WHERE ${w.sql} ORDER BY id LIMIT ${MAX_PR_ROWS + 1}`,
+      params: w.params,
+      maxRows: MAX_PR_ROWS,
+    };
   }
-  return { sql: `SELECT ${cols} FROM ${t} WHERE ${w.sql}${order}`, params: w.params };
+  if (m.func === "count") cols = "COUNT(*) AS n";
+  return { sql: `SELECT ${cols} FROM ${t} WHERE ${w.sql}`, params: w.params };
 }

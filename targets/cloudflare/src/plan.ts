@@ -1,7 +1,7 @@
 /** Turn a validated request into statements, and statement rows into results. */
 import { fillOut } from "./results";
 import { planMop } from "./sql";
-import { ddlForAll, initDdl, SENTINEL_TABLE } from "./tables";
+import { ddlForAll, initDdl, isIndexed, SENTINEL_TABLE } from "./tables";
 import type { Mop, Row, Stmt, TxnRequest } from "./types";
 
 /** Statements for one transaction: lazy DDL first, then one per micro-operation. */
@@ -11,6 +11,26 @@ export interface Plan {
   ddl: number;
   /** Whether the backend must find the sentinel table before running anything. */
   requireSentinel: boolean;
+  /** Whether no micro-operation writes. */
+  readOnly: boolean;
+  /**
+   * Rows charged to the daily quota: one per write, one more on an indexed
+   * table (D1 bills index updates), and one per DDL statement of an init
+   * request. An upper bound, never an undercount.
+   */
+  rowsWritten: number;
+}
+
+const WRITES: ReadonlySet<Mop["f"]> = new Set(["ap", "mv", "ins", "del", "ups"]);
+
+/** Rows charged for the writes of a request (see `Plan.rowsWritten`). */
+export function writtenRows(req: TxnRequest): number {
+  let n = 0;
+  for (const m of req.txn) {
+    if (!WRITES.has(m.f)) continue;
+    n += isIndexed(tableOf(req, m)) ? 2 : 1;
+  }
+  return n;
 }
 
 /**
@@ -27,7 +47,14 @@ export function buildPlan(req: TxnRequest): Plan {
   const init = isInitRequest(req);
   const ddl = init ? initDdl(req.tables) : ddlForAll(req.tables);
   const steps = req.txn.map((m) => planMop(m, tableOf(req, m)));
-  return { stmts: [...ddl, ...steps], ddl: ddl.length, requireSentinel: !init };
+  const writes = writtenRows(req);
+  return {
+    stmts: [...ddl, ...steps],
+    ddl: ddl.length,
+    requireSentinel: !init,
+    readOnly: writes === 0,
+    rowsWritten: writes + (init ? ddl.length : 0),
+  };
 }
 
 function tableOf(req: TxnRequest, m: Mop): string {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { runD1 } from "./d1";
 import { RateLimiter } from "./limiter-do";
+import { QuotaKeeper } from "./quota-do";
 import { runSql } from "./store";
 import { TxnStore } from "./store-do";
 import { ddlFor, SENTINEL_TABLE } from "./tables";
@@ -69,6 +70,16 @@ describe("Durable Object classes", () => {
     const store = new TxnStore(ctx, {});
     expect(store.run([...sentinel, ...ddlFor(T), ins(3), read], false)).toMatchObject({ ok: true, rows: [[], [], [], [], [{ id: 3 }]] });
     expect(store.run([read], true)).toMatchObject({ ok: true, rows: [[{ id: 3 }]] });
+  });
+  it("QuotaKeeper persists the day's count in its storage", () => {
+    const storage = fakeStorage();
+    const ctx = { storage } as unknown as DurableObjectState;
+    expect(new QuotaKeeper(ctx, {}).charge("d1", 9_999)).toBe(true);
+    // A fresh instance over the same storage (an evicted object) keeps the count.
+    const again = new QuotaKeeper(ctx, {});
+    expect(again.charge("d1", 2)).toBe(false);
+    expect(again.charge("d1", 1)).toBe(true);
+    expect(again.charge("do", 10_000)).toBe(true);
   });
   it("RateLimiter allows a burst of `rate` then refuses", () => {
     const lim = new RateLimiter({} as DurableObjectState, {});

@@ -2,6 +2,7 @@
 import { depsFromEnv, type Env } from "./env";
 import { handle } from "./handler";
 
+export { QuotaKeeper } from "./quota-do";
 export { RateLimiter } from "./limiter-do";
 export { TxnStore } from "./store-do";
 

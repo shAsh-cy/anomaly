@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { planMop, predWhere, weight } from "./sql";
+import { MAX_PR_ROWS } from "./limits";
+import { checkRows, planMop, predWhere, ResultTooLarge, weight } from "./sql";
 
 const T = "anomaly_t0";
 
@@ -37,8 +38,20 @@ describe("planMop", () => {
     expect(s.params).toEqual([7, "3", 1, "1", 0, "3"]);
   });
   it("plans predicate reads and aggregates", () => {
-    expect(planMop({ f: "pr", tbl: 0, pred: { hi: 2 }, out: null }, T).sql).toBe(`SELECT id, trace, attr FROM ${T} WHERE attr <= ? ORDER BY id`);
+    expect(planMop({ f: "pr", tbl: 0, pred: { hi: 2 }, out: null }, T).sql).toBe(`SELECT id, trace, attr FROM ${T} WHERE attr <= ? ORDER BY id LIMIT 1001`);
     expect(planMop({ f: "agg", tbl: 0, pred: {}, func: "count", out: null }, T).sql).toBe(`SELECT COUNT(*) AS n FROM ${T} WHERE 1 = 1`);
     expect(planMop({ f: "agg", tbl: 0, pred: { grp: 1 }, func: "sum", out: null }, T)).toEqual({ sql: `SELECT w FROM ${T} WHERE grp = ?`, params: [1] });
+  });
+});
+
+describe("row caps", () => {
+  it("caps pr one row past the limit and refuses oversized results", () => {
+    const s = planMop({ f: "pr", tbl: 0, pred: {}, out: null }, "anomaly_t0");
+    expect(s.maxRows).toBe(MAX_PR_ROWS);
+    expect(s.sql.endsWith(`LIMIT ${MAX_PR_ROWS + 1}`)).toBe(true);
+    const rows = Array.from({ length: MAX_PR_ROWS }, () => ({}));
+    expect(checkRows(s, rows)).toBe(rows);
+    expect(() => checkRows(s, [...rows, {}])).toThrow(ResultTooLarge);
+    expect(checkRows({ sql: "x", params: [] }, [...rows, {}])).toHaveLength(MAX_PR_ROWS + 1);
   });
 });

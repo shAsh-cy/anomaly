@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { runD1 } from "./d1";
 import { handle, type Deps } from "./handler";
-import { MAX_BODY_BYTES } from "./limits";
+import { MAX_BODY_BYTES, MAX_PR_ROWS } from "./limits";
 import { runSql } from "./store";
 import { parseAllowlist } from "./tables";
 import { fakeD1, fakeStorage } from "./testing/sqlite";
@@ -30,9 +30,10 @@ function deps(over: Partial<Deps> = {}): Deps {
     secret: SECRET,
     allow: parseAllowlist("anomaly_t0,anomaly_t0_ix"),
     limit: () => Promise.resolve(true),
+    charge: () => Promise.resolve(true),
     run: (backend, plan, bookmark) =>
       backend === "d1"
-        ? runD1(d1, plan.stmts, bookmark, plan.requireSentinel)
+        ? runD1(d1, plan.stmts, bookmark, plan.requireSentinel, plan.readOnly)
         : Promise.resolve(runSql(storage, plan.stmts, plan.requireSentinel)),
     ...over,
   };
@@ -166,5 +167,98 @@ describe("sentinel", () => {
     expect((await send(probe(backend), d)).txn).toEqual([{ f: "r", tbl: 0, id: 0, out: [0] }]);
     const lazy = await send({ ...readReq, backend, tables: ["anomaly_t0"] }, d);
     expect(lazy).toMatchObject({ status: "ok", txn: [{ out: [] }] });
+  });
+});
+
+describe("daily quota", () => {
+  const ins = { backend: "do", tables: ["anomaly_t0_ix"], bookmark: null, level: "serializable", txn: [{ f: "ins", tbl: 0, id: 1, tok: 1, attr: 0, wbit: 0, grp: 0 }] };
+  const exhausted = { status: "fail", txn: [], error: "quota-exhausted", bookmark: null };
+  it("charges each transaction with its written rows before running it", async () => {
+    const charged: [string, number][] = [];
+    let ran = 0;
+    const d = deps({
+      charge: (b, rows) => {
+        charged.push([b, rows]);
+        return Promise.resolve(true);
+      },
+      run: () => {
+        ran += 1;
+        return Promise.resolve({ ok: true, rows: [[], [], []], bookmark: null });
+      },
+    });
+    const res = await handle(post(ins), d);
+    expect(res.status).toBe(200);
+    expect(charged).toEqual([["do", 2]]);
+    expect(ran).toBe(1);
+  });
+  it("answers 429 quota-exhausted and runs nothing when over a cap", async () => {
+    let ran = 0;
+    const d = deps({
+      charge: () => Promise.resolve(false),
+      run: () => {
+        ran += 1;
+        return Promise.resolve({ ok: true, rows: [], bookmark: null });
+      },
+    });
+    const res = await handle(post(ins), d);
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual(exhausted);
+    expect(ran).toBe(0);
+  });
+  it("fails closed when the quota cannot be checked", async () => {
+    const res = await handle(post(ins), deps({ charge: () => Promise.reject(new Error("down")) }));
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual(exhausted);
+  });
+});
+
+describe("pr row cap", () => {
+  const t = ["anomaly_t0"];
+  const insAll = Array.from({ length: 64 }, (_, i) => ({ f: "ins", tbl: 0, id: i + 1, tok: i + 1, attr: 0, wbit: 0, grp: 0 }));
+  async function filled(backend: Backend, rows: number): Promise<Deps> {
+    const d = await initialised(backend);
+    for (let start = 0; start < rows; start += 64) {
+      const txn = insAll.slice(0, Math.min(64, rows - start)).map((m, i) => ({ ...m, id: start + i + 1, tok: start + i + 1 }));
+      const r = await handle(post({ backend, tables: t, txn, bookmark: null, level: "serializable" }), d);
+      expect((await r.json<TxnResponse>()).status).toBe("ok");
+    }
+    return d;
+  }
+  const pr = { f: "pr", tbl: 0, pred: {}, out: null };
+  it.each(["d1", "do"] as Backend[])("returns exactly the cap on %s", async (backend) => {
+    const d = await filled(backend, MAX_PR_ROWS);
+    const body = await (await handle(post({ backend, tables: t, txn: [pr], bookmark: null, level: "serializable" }), d)).json<TxnResponse>();
+    expect(body.status).toBe("ok");
+    expect((body.txn[0] as { out: unknown[] }).out).toHaveLength(MAX_PR_ROWS);
+  });
+  it.each(["d1", "do"] as Backend[])("refuses a read-only pr over the cap on %s", async (backend) => {
+    const d = await filled(backend, MAX_PR_ROWS + 1);
+    const res = await handle(post({ backend, tables: t, txn: [pr], bookmark: null, level: "serializable" }), d);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: "fail", txn: [], error: "result-too-large", bookmark: null });
+  });
+  it("rolls back writes on do and reports info on d1 when a pr is over the cap", async () => {
+    const write = { f: "ap", tbl: 0, id: 1, tok: 9999 };
+    const read = { f: "r", tbl: 0, id: 1, out: null };
+    const ddo = await filled("do", MAX_PR_ROWS + 1);
+    const res = await handle(post({ backend: "do", tables: t, txn: [write, pr], bookmark: null, level: "serializable" }), ddo);
+    expect(await res.json()).toEqual({ status: "fail", txn: [], error: "result-too-large", bookmark: null });
+    const after = await (await handle(post({ backend: "do", tables: t, txn: [read], bookmark: null, level: "serializable" }), ddo)).json<TxnResponse>();
+    expect(after.txn).toEqual([{ ...read, out: [1] }]);
+    const dd1 = await filled("d1", MAX_PR_ROWS + 1);
+    const r1 = await handle(post({ backend: "d1", tables: t, txn: [write, pr], bookmark: null, level: "serializable" }), dd1);
+    expect(r1.status).toBe(500);
+    expect(await r1.json()).toEqual({ status: "info", txn: [], error: "internal", bookmark: null });
+  });
+});
+
+describe("sentinel writes", () => {
+  it.each(["d1", "do"] as Backend[])("rejects deleting the sentinel row on %s", async (backend) => {
+    const d = await initialised(backend);
+    const del = { backend, tables: ["anomaly_sentinel"], txn: [{ f: "del", tbl: 0, id: 0, tok: 1 }], bookmark: null, level: "serializable" };
+    const res = await handle(post(del), d);
+    expect(res.status).toBe(400);
+    const probe = { backend, tables: ["anomaly_sentinel"], txn: [{ f: "r", tbl: 0, id: 0, out: null }], bookmark: null, level: "serializable" };
+    expect((await (await handle(post(probe), d)).json<TxnResponse>()).txn).toEqual([{ ...probe.txn[0], out: [0] }]);
   });
 });

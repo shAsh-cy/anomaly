@@ -1,4 +1,4 @@
-/** `POST /v1/txn`: routing, auth, rate limit, body cap, validation, execution. */
+/** `POST /v1/txn`: routing, auth, rate limit, body cap, validation, quota, execution. */
 import { authorize } from "./auth";
 import { parseJson, readCapped } from "./body";
 import { errorResponse, isJsonContentType, json, notFound } from "./http";
@@ -13,6 +13,11 @@ export interface Deps {
   allow: ReadonlySet<string>;
   /** Take one rate-limit token for the given key; false when over the limit. */
   limit(key: string): Promise<boolean>;
+  /**
+   * Charge one transaction writing `rows` rows to the backend's daily
+   * quota; false when over a cap. A rejection counts as false.
+   */
+  charge(backend: Backend, rows: number): Promise<boolean>;
   run(backend: Backend, plan: Plan, bookmark: string | null): Promise<ExecResult>;
 }
 
@@ -40,8 +45,18 @@ async function readRequest(req: Request, deps: Deps): Promise<TxnRequest | Respo
   return parsed;
 }
 
+/** Reserve the plan's cost; fails closed when the quota cannot be checked. */
+async function admitted(req: TxnRequest, plan: Plan, deps: Deps): Promise<boolean> {
+  try {
+    return await deps.charge(req.backend, plan.rowsWritten);
+  } catch {
+    return false;
+  }
+}
+
 async function execute(req: TxnRequest, deps: Deps): Promise<Response> {
   const plan = buildPlan(req);
+  if (!(await admitted(req, plan, deps))) return errorResponse("quota-exhausted");
   const res = await deps.run(req.backend, plan, req.bookmark);
   if (!res.ok) return errorResponse(res.code);
   const txn = finish(req.txn, plan, res.rows);

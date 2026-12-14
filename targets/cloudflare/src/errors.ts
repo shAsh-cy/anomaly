@@ -16,6 +16,8 @@ export const HTTP_STATUS: Readonly<Record<ErrorCode, number>> = {
   unauthorized: 401,
   "too-large": 413,
   "no-sentinel": 200,
+  "quota-exhausted": 429,
+  "result-too-large": 200,
   internal: 500,
 };
 

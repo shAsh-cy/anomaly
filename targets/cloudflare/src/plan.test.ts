@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPlan, isInitRequest } from "./plan";
+import { buildPlan, isInitRequest, writtenRows } from "./plan";
 import type { Mop, TxnRequest } from "./types";
 
 const insZero: Mop = { f: "ins", tbl: 0, id: 0, tok: 0, attr: 0, wbit: 0, grp: 0 };
@@ -29,5 +29,28 @@ describe("buildPlan", () => {
     expect(other.requireSentinel).toBe(true);
     expect(other.ddl).toBe(1);
     expect(other.stmts.some((s) => s.sql.includes("CREATE TABLE IF NOT EXISTS anomaly_sentinel"))).toBe(false);
+  });
+});
+
+describe("quota cost", () => {
+  it("charges one row per write, two on indexed tables, and the init DDL", () => {
+    const t = ["anomaly_t0", "anomaly_t0_ix"];
+    const txn: Mop[] = [
+      { f: "r", tbl: 0, id: 1, out: null },
+      { f: "ap", tbl: 0, id: 1, tok: 1 },
+      { f: "mv", tbl: 1, id: 1, tok: 2, attr: 1 },
+      { f: "del", tbl: 1, id: 2, tok: 3 },
+      { f: "ups", tbl: 0, id: 3, tok: 4, attr: 0, wbit: 0, grp: 0, out: null },
+      { f: "pr", tbl: 1, pred: {}, out: null },
+      { f: "agg", tbl: 0, pred: {}, func: "count", out: null },
+    ];
+    expect(writtenRows(req(t, txn))).toBe(6);
+    const p = buildPlan(req(t, txn));
+    expect(p.rowsWritten).toBe(6);
+    expect(p.readOnly).toBe(false);
+    const read = buildPlan(req(t, [{ f: "r", tbl: 0, id: 1, out: null }]));
+    expect(read).toMatchObject({ readOnly: true, rowsWritten: 0 });
+    const init = buildPlan(req(["anomaly_t0_ix", "anomaly_sentinel"], [{ ...insZero, tbl: 1 }]));
+    expect(init.rowsWritten).toBe(1 + 3);
   });
 });

@@ -26,6 +26,14 @@ class_name = "TxnStore"
 name = "LIMITER"
 class_name = "RateLimiter"
 
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "QuotaKeeper"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["TxnStore", "RateLimiter"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["QuotaKeeper"]
