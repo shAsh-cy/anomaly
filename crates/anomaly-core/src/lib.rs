@@ -5,6 +5,7 @@
 //! No I/O, no async; compiles to `wasm32-unknown-unknown`.
 #![forbid(unsafe_code)]
 
+pub mod check;
 pub mod models;
 
 pub use models::{MODELS, Model};

@@ -11,6 +11,27 @@ publish.workspace = true
 [dependencies]
 anomaly-history.workspace = true
 anomaly-target.workspace = true
+tokio.workspace = true
+tokio-postgres = { workspace = true, optional = true }
+tokio-postgres-rustls = { workspace = true, optional = true }
+rustls = { workspace = true, optional = true }
+webpki-roots = { workspace = true, optional = true }
+rusqlite = { workspace = true, optional = true }
+turso = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[features]
+default = ["postgres", "sqlite", "turso", "http"]
+postgres = ["dep:tokio-postgres", "dep:tokio-postgres-rustls", "dep:rustls", "dep:webpki-roots"]
+sqlite = ["dep:rusqlite"]
+turso = ["dep:turso"]
+http = ["dep:reqwest"]
+
+[dev-dependencies]
+anomaly-workload.workspace = true
 
 [lints]
 workspace = true

@@ -10,6 +10,13 @@ publish.workspace = true
 
 [dependencies]
 anomaly-history.workspace = true
+rustc-hash.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+anomaly-refdb.workspace = true
+anomaly-workload.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true

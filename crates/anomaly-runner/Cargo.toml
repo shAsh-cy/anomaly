@@ -11,6 +11,11 @@ publish.workspace = true
 [dependencies]
 anomaly-history.workspace = true
 anomaly-target.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+anomaly-faultproxy.workspace = true
 
 [lints]
 workspace = true

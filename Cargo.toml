@@ -41,6 +41,16 @@ schemars = "1"
 ts-rs = "11"
 rustc-hash = "2"
 proptest = "1"
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "time", "io-util", "sync", "process", "signal"] }
+tokio-postgres = "0.7.19"
+tokio-postgres-rustls = "0.14"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+rusqlite = { version = "0.44", features = ["bundled"] }
+turso = { version = "=0.8.4", default-features = false }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json"] }
+clap = { version = "4.6", features = ["derive"] }
+wasm-bindgen = "=0.2.130"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

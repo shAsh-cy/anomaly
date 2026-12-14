@@ -7,10 +7,12 @@
 
 pub mod class;
 pub mod header;
+pub mod io;
 pub mod op;
 pub mod pred;
 pub mod proof;
 pub mod report;
+pub mod rng;
 
 pub use class::{AnomalyClass, CycleBase, NonCycle, OrderTag};
 pub use header::{Family, HISTORY_VERSION, Header};

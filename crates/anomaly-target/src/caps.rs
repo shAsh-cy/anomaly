@@ -106,6 +106,7 @@ mod tests {
     use anomaly_history::{AggFn, Mop, Pred};
 
     #[test]
+    #[allow(clippy::too_many_lines)] // one table of cases
     fn kinds_and_support() {
         let p = Pred {
             lo: None,
