@@ -25,6 +25,7 @@ struct Row {
 #[derive(Debug, Default)]
 struct Db {
     rows: BTreeMap<(u16, u64), Row>,
+    order: Vec<(u16, u64)>,
 }
 
 impl Db {
@@ -33,6 +34,7 @@ impl Db {
     }
 
     fn insert(&mut self, tbl: u16, id: u64, tok: u64, attr: i64, wbit: u32, grp: i16) {
+        self.order.push((tbl, id));
         self.rows.insert(
             (tbl, id),
             Row {
@@ -153,23 +155,73 @@ fn op(index: u64, process: u32, kind: OpType, txn: Vec<Mop>) -> Op {
     }
 }
 
+/// Live rows per table above which the oldest rows are deleted.
+pub const LIVE_LIMIT: usize = 32;
+/// Delete tokens start here, above any generator token.
+const DELETE_TOKENS: u64 = 1 << 40;
+
+impl Db {
+    /// Delete micro-operations for the oldest live rows of tables holding
+    /// more than `LIVE_LIMIT`, at most eight.
+    fn cleanup(&self, next_tok: &mut u64) -> Vec<Mop> {
+        let mut per: BTreeMap<u16, Vec<u64>> = BTreeMap::new();
+        for (tbl, id) in &self.order {
+            if self.rows.get(&(*tbl, *id)).is_some_and(|r| r.live) {
+                per.entry(*tbl).or_default().push(*id);
+            }
+        }
+        let mut out = Vec::new();
+        for (tbl, ids) in per {
+            for id in ids
+                .iter()
+                .take(ids.len().saturating_sub(LIVE_LIMIT))
+                .take(8)
+            {
+                out.push(Mop::Del {
+                    tbl,
+                    id: *id,
+                    tok: *next_tok,
+                });
+                *next_tok += 1;
+            }
+        }
+        out.truncate(8);
+        out
+    }
+}
+
 /// A serial history of `family` with `txns` transactions after any setup.
+/// Except in family D, a transaction of deletes of the oldest rows runs
+/// whenever a table holds more than `LIVE_LIMIT` live rows, so predicate
+/// results, and the history, grow linearly with the number of
+/// transactions rather than quadratically.
 pub fn history(family: Family, seed: u64, txns: u64) -> History {
     let mut g = Generator::new(family, seed, GenParams::default());
     let mut header = g.header();
     header.target = "serial".into();
     let mut db = Db::default();
     let mut ops = Vec::with_capacity(usize::try_from(txns * 2).unwrap_or(0));
-    let setup = g.setup();
-    let plans = setup
-        .into_iter()
-        .chain((0..txns).map(|_| g.next_plan().txn));
-    for (i, txn) in plans.enumerate() {
-        let p = u32::try_from(i as u64 % u64::from(PROCESSES)).unwrap_or(0);
+    let mut del_tok = DELETE_TOKENS;
+    let mut pending = g.setup();
+    let mut done_txns = 0u64;
+    while done_txns < txns || pending.is_some() {
+        let txn = if let Some(t) = pending.take() {
+            t
+        } else {
+            done_txns += 1;
+            g.next_plan().txn
+        };
+        let p = u32::try_from((ops.len() as u64 / 2) % u64::from(PROCESSES)).unwrap_or(0);
         let done: Vec<Mop> = txn.iter().map(|m| db.exec(m)).collect();
         let n = ops.len() as u64;
         ops.push(op(n, p, OpType::Invoke, txn));
         ops.push(op(n + 1, p, OpType::Ok, done));
+        if family != Family::D {
+            let dels = db.cleanup(&mut del_tok);
+            if !dels.is_empty() {
+                pending = Some(dels);
+            }
+        }
     }
     History { header, ops }
 }
@@ -183,7 +235,7 @@ mod tests {
     #[test]
     fn serial_histories_are_strictly_serializable() {
         for f in [Family::A, Family::B, Family::C, Family::D] {
-            let h = history(f, 3, 150);
+            let h = history(f, 3, 400);
             assert_eq!(h.ops.len() % 2, 0);
             let r = check(&h, &CheckOptions::default());
             assert!(
