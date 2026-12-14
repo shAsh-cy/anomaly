@@ -242,3 +242,69 @@ async fn deadlock_is_a_failure() {
     assert!(ours || theirs, "no deadlock reported: {o:?} {side_res:?}");
     t.teardown(&tables).await.unwrap();
 }
+
+async fn connects(url: &str) -> bool {
+    tokio_postgres::connect(url, tokio_postgres::NoTls)
+        .await
+        .is_ok()
+}
+
+#[tokio::test]
+async fn cluster_requires_its_password() {
+    let Some(c) = support::main_cluster().await else {
+        return;
+    };
+    let port = c.port();
+    assert!(!connects(&format!("postgres://anomaly@127.0.0.1:{port}/anomaly")).await);
+    assert!(
+        !connects(&format!(
+            "postgres://anomaly:wrong@127.0.0.1:{port}/anomaly"
+        ))
+        .await
+    );
+    assert!(connects(&c.url("anomaly-test-auth")).await);
+    let sock = support::repo_root().join(format!(".local-data/pg/sock/.s.PGSQL.{port}"));
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&sock).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o700, "{}", sock.display());
+        let pw = std::fs::metadata(c.password_file())
+            .unwrap()
+            .permissions()
+            .mode();
+        assert_eq!(pw & 0o777, 0o600);
+    }
+}
+
+#[tokio::test]
+async fn trust_cluster_is_upgraded() {
+    let Some(bin) = std::env::var_os("ANOMALY_PG_BIN").map(std::path::PathBuf::from) else {
+        return;
+    };
+    let port: u16 = std::env::var("ANOMALY_PG_LEGACY_PORT")
+        .ok()
+        .and_then(|p| p.parse().ok())
+        .unwrap_or(54331);
+    let pg = support::repo_root().join(".local-data/pg");
+    let (data, sock) = (pg.join("legacy"), pg.join("ls"));
+    let _ = std::fs::remove_dir_all(&data);
+    let _ = std::fs::remove_file(data.with_extension("password"));
+    std::fs::create_dir_all(&data).unwrap();
+    // A cluster as created before authentication was required.
+    let out = std::process::Command::new(bin.join("initdb"))
+        .args(["-D", data.to_str().unwrap(), "-U", "anomaly", "-A", "trust"])
+        .arg("--no-instructions")
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    let c = anomaly_adapters::pg::PgCluster::new(&bin, &data, &sock, port);
+    c.ensure_running().await.unwrap();
+    let hba = std::fs::read_to_string(data.join("pg_hba.conf")).unwrap();
+    let ok = !connects(&format!("postgres://anomaly@127.0.0.1:{port}/anomaly")).await
+        && connects(&c.url("anomaly-test-legacy")).await
+        && !hba.contains("trust");
+    c.stop().await.unwrap();
+    let _ = std::fs::remove_dir_all(&data);
+    assert!(ok, "{hba}");
+}
