@@ -2,9 +2,11 @@
 //! anomalies (a read inconsistent with the transaction's own prior writes).
 //!
 //! A SQL `UPDATE` of a missing row changes nothing, so an `ap`, `mv` or
-//! `del` is only known to take effect when the transaction already saw the
-//! row live (a non-empty read or its own insert) and no other transaction
-//! may delete the row. `ins` and `ups` always take effect when committed.
+//! `del` is only known to take effect when the transaction's own earlier
+//! write of the row took effect and no other transaction may delete the
+//! row. Having read the row live is not enough: below snapshot isolation
+//! each statement may read any committed version, `absent` included.
+//! `ins` and `ups` always take effect when committed.
 //! Reads are only checked against own writes that certainly took effect.
 
 use crate::findings::Findings;
@@ -18,8 +20,6 @@ use anomaly_history::{Mop, NonCycle, Op, Pred, Token};
 const WROTE: u8 = 1;
 /// One of its writes may not have taken effect: stop checking.
 const UNCERTAIN: u8 = 2;
-/// It saw the row live (non-empty read or own insert).
-const LIVE_SEEN: u8 = 4;
 /// Its own delete took effect.
 const GONE: u8 = 8;
 /// It inserted the row, so the trace is exactly its own tokens.
@@ -127,9 +127,6 @@ impl Walk<'_> {
         {
             self.report(tbl, id, &show_trace(t), &why);
         }
-        if !t.is_empty() {
-            self.rows[i].set(LIVE_SEEN, true);
-        }
     }
 
     fn mop(&mut self, m: &Mop, mi: u16) {
@@ -235,7 +232,7 @@ impl Walk<'_> {
             }
             Mop::Ups { .. } => !st.has(GONE),
             Mop::Ap { .. } | Mop::Mv { .. } | Mop::Del { .. } => {
-                !st.has(GONE) && (st.has(LIVE_SEEN) || !st.own.is_empty()) && !other_del
+                !st.has(GONE) && !st.own.is_empty() && !other_del
             }
             _ => false,
         };
@@ -244,7 +241,6 @@ impl Walk<'_> {
             st.set(UNCERTAIN, true);
             return;
         }
-        st.set(LIVE_SEEN, true);
         st.own.push(tok);
         match m {
             Mop::Mv { attr, .. } => st.attr = Some(*attr),
