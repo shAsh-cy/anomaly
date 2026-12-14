@@ -138,6 +138,16 @@ fn edges_for(c: &mut Ctx<'_>, a: &Agg<'_>, row: u32, is_member: bool) {
     }
 }
 
+/// Rows of `tbl` whose version order is broken (they already carry their
+/// own finding). Their versions are unknown, so an aggregate may have
+/// counted any of them: they widen every bound and give no edges.
+fn broken_rows(c: &Ctx<'_>, tbl: u16) -> Vec<u32> {
+    (0..c.s.rows.len())
+        .filter(|&ri| c.s.rows[ri].tbl == tbl && c.s.rows[ri].broken)
+        .filter_map(|ri| u32::try_from(ri).ok())
+        .collect()
+}
+
 fn sum(c: &mut Ctx<'_>, idx: &mut Index, wbits: &FxHashMap<(u16, u32), u32>, a: &Agg<'_>, v: &str) {
     let Some(bits) = Bits::parse_decimal(v) else {
         return;
@@ -147,11 +157,16 @@ fn sum(c: &mut Ctx<'_>, idx: &mut Index, wbits: &FxHashMap<(u16, u32), u32>, a: 
         .into_iter()
         .filter(|&r| relevant(&c.s, &c.s.rows[r as usize], &a.pred))
         .collect();
-    let unknown_weight = rel.iter().any(|&r| c.s.rows[r as usize].wbit.is_none());
+    let broken = broken_rows(c, a.tbl);
+    let unknown_weight = rel
+        .iter()
+        .chain(&broken)
+        .any(|&r| c.s.rows[r as usize].wbit.is_none());
     let mut members = Vec::new();
     for b in bits.ones() {
         match wbits.get(&(a.tbl, b)) {
             Some(&NONE) => return,
+            Some(&row) if broken.contains(&row) => {}
             Some(&row) => members.push(row),
             None if !unknown_weight => {
                 let dirty = dirty_writes(c, a.tbl, &a.pred).1.contains(&b);
@@ -188,16 +203,18 @@ fn count(c: &mut Ctx<'_>, idx: &mut Index, a: &Agg<'_>, v: &str) {
         .filter(|&r| relevant(&c.s, &c.s.rows[r as usize], &a.pred))
         .collect();
     let total = rel.len() as u64;
-    if n > total {
+    let maybe = broken_rows(c, a.tbl).len() as u64;
+    if n > total + maybe {
         let why = format!("only {total} rows can match");
         let extra = dirty_writes(c, a.tbl, &a.pred)
             .0
             .iter()
             .filter(|r| !rel.contains(r))
             .count() as u64;
-        return mismatch(c, a, v, &why, n <= total + extra);
+        return mismatch(c, a, v, &why, n <= total + maybe + extra);
     }
-    if n != 0 && n != total {
+    // With broken rows in the table, only COUNT 0 says which rows matched.
+    if n != 0 && (n != total || maybe > 0) {
         return;
     }
     for &row in &rel {
