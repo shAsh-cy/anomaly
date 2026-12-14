@@ -1,9 +1,15 @@
 //! Budget enforcement: a persisted usage ledger per target and period
-//! (`runs/budget/<target>.json`), a cost model that estimates what a
-//! transaction consumes, and a pacer that caps transactions per second.
+//! (`<budget dir>/<target>.json`, one directory per user, see
+//! [`user_budget_dir`]), a cost model that estimates what a transaction
+//! consumes, and a pacer that caps transactions per second.
+//!
+//! A ledger holds `<target>.lock` for as long as it is open, so only one
+//! run per target and user spends the budget at a time; `max_tps` is
+//! therefore a per-target rate as well as a per-run one.
 
 use crate::clock::UtcStamp;
 use crate::error::RunnerError;
+use crate::lock::LockFile;
 use anomaly_history::Mop;
 use anomaly_target::{Budget, BudgetPeriod, Usage};
 use serde::{Deserialize, Serialize};
@@ -41,11 +47,17 @@ impl Default for CostModel {
 }
 
 impl CostModel {
-    /// Usage charged before a transaction is sent: rows and requests.
+    /// Usage charged before a transaction is sent: rows and requests,
+    /// including the cleanup delete of every row it may insert, so that
+    /// cleanup never takes a run past its budget.
     pub fn before(&self, txn: &[Mop]) -> Usage {
         let writes = txn.iter().filter(|m| m.written_token().is_some()).count() as u64;
+        let inserts = txn
+            .iter()
+            .filter(|m| matches!(m, Mop::Ins { .. } | Mop::Ups { .. }))
+            .count() as u64;
         Usage {
-            rows_written: writes * self.rows_per_write,
+            rows_written: (writes + inserts) * self.rows_per_write,
             requests: self.requests_per_txn,
             milli_cu_hours: 0,
             egress_bytes: 0,
@@ -112,13 +124,15 @@ struct LedgerFile {
 #[derive(Debug)]
 pub struct Ledger {
     path: PathBuf,
+    _lock: LockFile,
     budget: Budget,
     file: LedgerFile,
     run: RunCharge,
 }
 
 impl Ledger {
-    /// Load (or start) the ledger in `dir` for `target`. Usage from an
+    /// Load (or start) the ledger in `dir` for `target` and hold its lock
+    /// until dropped. Refuses while another run holds it. Usage from an
     /// earlier period is discarded.
     pub fn open(
         dir: &Path,
@@ -131,6 +145,8 @@ impl Ledger {
             BudgetPeriod::Day => now.day_key(),
             BudgetPeriod::Month => now.month_key(),
         };
+        std::fs::create_dir_all(dir).map_err(|e| RunnerError::Io(e.to_string()))?;
+        let lock = LockFile::acquire(&dir.join(format!("{target}.lock")))?;
         let path = dir.join(format!("{target}.json"));
         let fresh = LedgerFile {
             target: target.to_string(),
@@ -157,13 +173,13 @@ impl Ledger {
                 )));
             }
         };
-        std::fs::create_dir_all(dir).map_err(|e| RunnerError::Io(e.to_string()))?;
         let run = RunCharge {
             run: run.to_string(),
             usage: Usage::default(),
         };
         Ok(Ledger {
             path,
+            _lock: lock,
             budget: budget.clone(),
             file,
             run,
@@ -217,11 +233,33 @@ impl Ledger {
         f.runs.retain(|r| r.run != self.run.run);
         f.runs.push(self.run.clone());
         let text = serde_json::to_string_pretty(&f).map_err(|e| RunnerError::Io(e.to_string()))?;
-        let tmp = self.path.with_extension("json.tmp");
+        let tmp = self
+            .path
+            .with_extension(format!("json.{}.tmp", std::process::id()));
         std::fs::write(&tmp, text)
             .and_then(|()| std::fs::rename(&tmp, &self.path))
             .map_err(|e| RunnerError::Io(format!("budget file {}: {e}", self.path.display())))
     }
+}
+
+/// The per-user ledger directory: `$XDG_STATE_HOME/anomaly/budget`, or
+/// `$HOME/.local/state/anomaly/budget` when `XDG_STATE_HOME` is unset,
+/// empty or relative. Every checkout and working directory of the same
+/// user shares it, so budgets are not multiplied by worktrees.
+pub fn user_budget_dir() -> Result<PathBuf, RunnerError> {
+    budget_dir_from(std::env::var_os("XDG_STATE_HOME"), std::env::var_os("HOME")).ok_or_else(|| {
+        RunnerError::Budget("neither XDG_STATE_HOME nor HOME is set; no budget directory".into())
+    })
+}
+
+fn budget_dir_from(
+    xdg: Option<std::ffi::OsString>,
+    home: Option<std::ffi::OsString>,
+) -> Option<PathBuf> {
+    let abs = |v: std::ffi::OsString| Some(PathBuf::from(v)).filter(|p| p.is_absolute());
+    xdg.and_then(abs)
+        .or_else(|| home.and_then(abs).map(|h| h.join(".local/state")))
+        .map(|d| d.join("anomaly/budget"))
 }
 
 /// Spaces transactions so that a run never exceeds `max_tps`.
@@ -289,6 +327,16 @@ mod tests {
         ];
         let u = m.before(&txn);
         assert_eq!((u.rows_written, u.requests), (2, 1));
+        // An insert also reserves its cleanup delete.
+        let ins = [Mop::Ins {
+            tbl: 0,
+            id: 2,
+            tok: 2,
+            attr: 0,
+            wbit: 0,
+            grp: 0,
+        }];
+        assert_eq!(m.before(&ins).rows_written, 4);
         assert!(m.egress(&txn) > 512);
         assert_eq!(m.compute(Duration::from_secs(3600)), 2000);
         assert_eq!(m.compute(Duration::from_millis(1)), 1);
@@ -309,9 +357,11 @@ mod tests {
         l.try_charge(&six).unwrap();
         assert!(l.try_charge(&six).is_err());
         l.persist().unwrap();
+        drop(l);
         let l2 = Ledger::open(&dir, "d1", &budget(), &now, "run2").unwrap();
         assert_eq!(l2.usage().rows_written, 6);
         assert_eq!(l2.exhausted(), None);
+        drop(l2);
         let mut l3 = Ledger::open(&dir, "d1", &budget(), &now, "run3").unwrap();
         l3.charge(&Usage {
             rows_written: 4,
@@ -319,6 +369,7 @@ mod tests {
         });
         assert_eq!(l3.exhausted(), Some("rows written"));
         assert_eq!(l3.run_usage().rows_written, 4);
+        drop(l3);
         // A new day starts from zero.
         let tomorrow = UtcStamp::from_unix(1_797_262_212 + 86_400);
         assert_eq!(
@@ -356,6 +407,82 @@ mod tests {
         std::fs::write(dir.join("bad.json"), "{").unwrap();
         assert!(Ledger::open(&dir, "bad", &budget(), &now, "r").is_err());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn concurrent_ledgers_share_one_budget() {
+        // Two runs used to read the file once each and both spend the
+        // whole limit. Now the second waits for (or is refused by) the
+        // first, and sees what it charged.
+        let dir = std::env::temp_dir().join(format!("anomaly-ledger-c-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let now = UtcStamp::from_unix(1_797_262_212);
+        let a = Ledger::open(&dir, "d1", &budget(), &now, "a").unwrap();
+        let refused = Ledger::open(&dir, "d1", &budget(), &now, "b").unwrap_err();
+        assert!(matches!(refused, RunnerError::Budget(ref m) if m.contains("d1.lock")));
+        assert!(Ledger::open(&dir, "do", &budget(), &now, "c").is_ok());
+        drop(a);
+        let one = Usage {
+            rows_written: 1,
+            ..Usage::default()
+        };
+        let handles: Vec<_> = (0..8)
+            .map(|i| {
+                let dir = dir.clone();
+                let one = one.clone();
+                std::thread::spawn(move || {
+                    let mut charged = 0u64;
+                    for _ in 0..200 {
+                        let Ok(mut l) = Ledger::open(&dir, "d1", &budget(), &now, &format!("t{i}"))
+                        else {
+                            std::thread::yield_now();
+                            continue;
+                        };
+                        while l.try_charge(&one).is_ok() {
+                            charged += 1;
+                            if charged.is_multiple_of(3) {
+                                break;
+                            }
+                        }
+                        l.persist().unwrap();
+                    }
+                    charged
+                })
+            })
+            .collect();
+        let total: u64 = handles.into_iter().map(|h| h.join().unwrap()).sum();
+        assert_eq!(total, 10);
+        let l = Ledger::open(&dir, "d1", &budget(), &now, "z").unwrap();
+        assert_eq!(l.usage().rows_written, 10);
+        drop(l);
+        let leftovers: Vec<_> = std::fs::read_dir(&dir)
+            .unwrap()
+            .filter_map(Result::ok)
+            .filter(|e| e.file_name().to_string_lossy().ends_with(".tmp"))
+            .collect();
+        assert!(leftovers.is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn budget_dir_per_user() {
+        use std::ffi::OsString;
+        let p = |s: &str| Some(OsString::from(s));
+        assert_eq!(
+            budget_dir_from(p("/x/state"), p("/home/u")),
+            Some(PathBuf::from("/x/state/anomaly/budget"))
+        );
+        assert_eq!(
+            budget_dir_from(p("relative"), p("/home/u")),
+            Some(PathBuf::from("/home/u/.local/state/anomaly/budget"))
+        );
+        assert_eq!(
+            budget_dir_from(p(""), p("/home/u")),
+            Some(PathBuf::from("/home/u/.local/state/anomaly/budget"))
+        );
+        assert_eq!(budget_dir_from(None, p("rel")), None);
+        assert_eq!(budget_dir_from(None, None), None);
+        assert!(user_budget_dir().is_ok_and(|d| d.ends_with("anomaly/budget")));
     }
 
     #[tokio::test]

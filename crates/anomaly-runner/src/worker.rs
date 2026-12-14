@@ -23,7 +23,8 @@ pub(crate) struct Budgeting {
 }
 
 impl Budgeting {
-    /// Reserve the cost of `txn` plus compute accrued so far.
+    /// Reserve the cost of `txn` (its cleanup included) plus compute
+    /// accrued so far.
     fn reserve(&mut self, txn: &[Mop]) -> Result<(), String> {
         let mut u = self.cost.before(txn);
         let total = self
@@ -58,7 +59,6 @@ pub(crate) struct Ctx<S> {
     pub(crate) reason: Mutex<Option<String>>,
     pub(crate) fatal: Mutex<Option<String>>,
     pub(crate) started: AtomicU64,
-    pub(crate) inserted: AtomicU64,
     pub(crate) next_session: AtomicU32,
     pub(crate) budget: Option<Mutex<Budgeting>>,
     pub(crate) pacer: Option<Pacer>,
@@ -75,6 +75,8 @@ fn retryable(error: &str) -> bool {
         "too-large",
         "not-found",
         "row-missing",
+        "quota-exhausted",
+        "result-too-large",
     ]
     .iter()
     .any(|p| error.starts_with(p))
@@ -163,14 +165,7 @@ impl<S: TxnSource> Ctx<S> {
         }
     }
 
-    fn settle(&self, txn: &[Mop], outcome: &TxnOutcome) {
-        if matches!(outcome, TxnOutcome::Ok(_) | TxnOutcome::Info { .. }) {
-            let ins = txn
-                .iter()
-                .filter(|m| matches!(m, Mop::Ins { .. } | Mop::Ups { .. }))
-                .count();
-            self.inserted.fetch_add(ins as u64, Ordering::SeqCst);
-        }
+    fn settle(&self, outcome: &TxnOutcome) {
         if let (Some(b), TxnOutcome::Ok(done)) = (&self.budget, outcome)
             && let Ok(mut g) = b.lock()
         {
@@ -234,6 +229,11 @@ pub(crate) async fn run_process<S: TxnSource>(ctx: Arc<Ctx<S>>, w: u32) {
             break;
         }
         let outcome = execute(&ctx, &mut c, &txn).await;
+        if matches!(&outcome, TxnOutcome::Fail { error } if error.starts_with("quota-exhausted")) {
+            // The Worker's own daily cap: nothing more will run today.
+            ctx.halt("budget: the Worker's daily quota is exhausted");
+            break;
+        }
         if let TxnOutcome::Fail { error } = &outcome
             && attempt < ctx.cfg.faults.retries
             && retryable(error)
@@ -290,7 +290,7 @@ async fn execute<S: TxnSource>(ctx: &Ctx<S>, c: &mut Client, txn: &[Mop]) -> Txn
         }
     };
     ctx.rec.record(&e);
-    ctx.settle(txn, &outcome);
+    ctx.settle(&outcome);
     if matches!(outcome, TxnOutcome::Info { .. }) {
         c.conn = None;
         c.process += ctx.cfg.processes;
@@ -347,5 +347,8 @@ mod tests {
         assert!(retryable("connection: reset"));
         assert!(!retryable("unique-violation"));
         assert!(!retryable("row-missing"));
+        assert!(!retryable("quota-exhausted"));
+        assert!(!retryable("result-too-large"));
+        assert!(retryable("rate-limited"));
     }
 }

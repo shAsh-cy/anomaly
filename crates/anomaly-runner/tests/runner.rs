@@ -25,6 +25,7 @@ struct Fake {
     sentinel: bool,
     delay: Duration,
     fail_first: AtomicU32,
+    fail_error: &'static str,
     tables_created: Mutex<Vec<String>>,
 }
 
@@ -42,6 +43,7 @@ impl Fake {
             sentinel: true,
             delay: Duration::ZERO,
             fail_first: AtomicU32::new(0),
+            fail_error: "serialization-failure: fake",
             tables_created: Mutex::default(),
         }
     }
@@ -63,7 +65,7 @@ impl Session for FakeSession {
                 .is_ok()
             {
                 return TxnOutcome::Fail {
-                    error: "serialization-failure: fake".into(),
+                    error: self.target.fail_error.into(),
                 };
             }
             let done = txn
@@ -151,6 +153,7 @@ fn config(dir: &Path) -> RunConfig {
         txn_timeout: Duration::from_secs(5),
         faults: FaultPlan::default(),
         runs_dir: dir.join("runs"),
+        budget_dir: dir.join("runs/budget"),
         repo_root: dir.to_path_buf(),
         retention: Retention::default(),
         cost: CostModel::default(),
@@ -296,16 +299,79 @@ async fn budget_stops_the_run_and_persists() {
     let ledger: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(dir.join("runs/budget/fake.json")).unwrap())
             .unwrap();
-    assert!(ledger["usage"]["rows_written"].as_u64().unwrap() >= 20);
+    // Inserts reserve their cleanup delete: the limit is never passed.
+    assert!(ledger["usage"]["rows_written"].as_u64().unwrap() <= 20);
     assert_eq!(ledger["runs"].as_array().unwrap().len(), 1);
     let meta: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(s.dir.join("run.json")).unwrap()).unwrap();
     assert!(meta["budget"]["run"]["rows_written"].as_u64().unwrap() > 0);
-    // The period's budget is now spent: the next run refuses to start.
-    assert!(matches!(
-        run(t, src(), cfg, None).await,
-        Err(RunnerError::Budget(_))
-    ));
+    // The next run either refuses to start or stops at the budget, and
+    // the period total still stays within the limit.
+    match run(t, src(), cfg, None).await {
+        Err(RunnerError::Budget(_)) => {}
+        Ok(s) => assert!(s.stop_reason.starts_with("budget"), "{}", s.stop_reason),
+        Err(e) => panic!("{e}"),
+    }
+    let ledger: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join("runs/budget/fake.json")).unwrap())
+            .unwrap();
+    assert!(ledger["usage"]["rows_written"].as_u64().unwrap() <= 20);
+}
+
+#[tokio::test]
+async fn cleanup_rows_are_reserved_before_inserts() {
+    // Ten inserts at two rows each (write plus cleanup) fill a budget of
+    // 20; before, cleanup was charged after the check and overran it.
+    let dir = tmp("cleanup");
+    let mut f = Fake::new();
+    f.caps.hosted = true;
+    f.budget = Some(budget(20));
+    let (_, t) = target(f);
+    let mut cfg = config(&dir);
+    cfg.max_txns = None;
+    cfg.processes = 1;
+    let s = run(t, ListAppendSource::new(3, 1, 30, None), cfg, None)
+        .await
+        .unwrap();
+    assert!(s.stop_reason.starts_with("budget"), "{}", s.stop_reason);
+    let used = s.usage.unwrap();
+    assert_eq!(used.rows_written, 20);
+    assert_eq!(s.counts.ok, 10);
+}
+
+#[tokio::test]
+async fn a_second_concurrent_run_is_refused() {
+    let dir = tmp("concurrent");
+    let mut f = Fake::new();
+    f.caps.hosted = true;
+    f.budget = Some(budget(1000));
+    let (_, t) = target(f);
+    let cfg = config(&dir);
+    let now = anomaly_runner::clock::UtcStamp::now();
+    let held =
+        anomaly_runner::ledger::Ledger::open(&cfg.budget_dir, "fake", &budget(1000), &now, "other")
+            .unwrap();
+    match run(Arc::clone(&t), src(), cfg.clone(), None).await {
+        Err(RunnerError::Budget(m)) => assert!(m.contains("fake.lock"), "{m}"),
+        other => panic!("{other:?}"),
+    }
+    drop(held);
+    assert!(run(t, src(), cfg, None).await.is_ok());
+}
+
+#[tokio::test]
+async fn worker_quota_exhausted_stops_the_run() {
+    let dir = tmp("quota");
+    let (_, t) = target(Fake {
+        fail_first: AtomicU32::new(1000),
+        fail_error: "quota-exhausted",
+        ..Fake::new()
+    });
+    let mut cfg = config(&dir);
+    cfg.faults.retries = 3;
+    let s = run(t, src(), cfg, None).await.unwrap();
+    assert!(s.stop_reason.contains("daily quota"), "{}", s.stop_reason);
+    assert!(s.counts.fail <= 3 && s.counts.ok == 0);
 }
 
 #[tokio::test]

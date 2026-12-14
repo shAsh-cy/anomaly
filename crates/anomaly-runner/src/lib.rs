@@ -6,6 +6,7 @@ pub mod clock;
 pub mod error;
 pub mod fault;
 pub mod ledger;
+mod lock;
 pub mod preflight;
 pub mod recorder;
 pub mod retention;

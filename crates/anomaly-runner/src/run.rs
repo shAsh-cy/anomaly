@@ -14,7 +14,7 @@ use anomaly_history::rng::SplitMix64;
 use anomaly_target::{Budget, Isolation, Target, TargetError, Usage};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU32, AtomicU64};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::sync::watch;
@@ -38,8 +38,11 @@ pub struct RunConfig {
     pub txn_timeout: Duration,
     /// Faults.
     pub faults: FaultPlan,
-    /// Directory holding run directories and `budget/`.
+    /// Directory holding run directories.
     pub runs_dir: PathBuf,
+    /// Directory holding the budget ledgers and their locks; one per user
+    /// in normal use (`crate::ledger::user_budget_dir`).
+    pub budget_dir: PathBuf,
     /// Repository root, for the `.env` check.
     pub repo_root: PathBuf,
     /// Retention limits.
@@ -134,6 +137,9 @@ async fn refuse(target: &dyn Target, cfg: &RunConfig) -> Result<(), RunnerError>
     Ok(())
 }
 
+/// Requests charged per run for table setup and cleanup.
+const CLEANUP_REQUESTS: u64 = 2;
+
 fn open_ledger(
     target: &dyn Target,
     cfg: &RunConfig,
@@ -143,19 +149,21 @@ fn open_ledger(
     let Some(budget) = target.budget() else {
         return Ok(None);
     };
-    let ledger = Ledger::open(
-        &cfg.runs_dir.join("budget"),
-        target.name(),
-        budget,
-        now,
-        run,
-    )?;
+    let mut ledger = Ledger::open(&cfg.budget_dir, target.name(), budget, now, run)?;
     if let Some(axis) = ledger.exhausted() {
         return Err(RunnerError::Budget(format!(
             "{axis} budget for {} is spent",
             ledger.key()
         )));
     }
+    // The teardown requests at the start and end of the run are reserved
+    // up front; the rows cleanup deletes are reserved with each insert.
+    ledger
+        .try_charge(&Usage {
+            requests: CLEANUP_REQUESTS,
+            ..Usage::default()
+        })
+        .map_err(RunnerError::Budget)?;
     Ok(Some(Budgeting {
         ledger,
         cost: cfg.cost.clone(),
@@ -202,7 +210,6 @@ pub async fn run<S: TxnSource + 'static>(
         reason: Mutex::new(None),
         fatal: Mutex::new(None),
         started: AtomicU64::new(0),
-        inserted: AtomicU64::new(0),
         next_session: AtomicU32::new(cfg.processes),
         budget: budget.map(Mutex::new),
         pacer,
@@ -254,15 +261,14 @@ async fn finish<S: TxnSource>(
             let mut g = b
                 .lock()
                 .map_err(|_| RunnerError::Io("budget state poisoned".into()))?;
-            let rows = ctx.inserted.load(Ordering::SeqCst) * g.cost.rows_per_write;
+            // Rows and requests for cleanup were reserved; only compute
+            // accrued since the last transaction is charged here.
             let total = g.cost.compute(elapsed + g.cost.idle_tail);
             let compute = total.saturating_sub(g.compute_charged);
             g.compute_charged = total;
             g.ledger.charge(&Usage {
-                rows_written: rows,
-                requests: 2,
                 milli_cu_hours: compute,
-                egress_bytes: 0,
+                ..Usage::default()
             });
             g.ledger.persist()?;
             Some((
