@@ -1,9 +1,8 @@
 //! Soundness gate wiring and oracle self-checks.
 //!
-//! `checker_is_sound_on_bounded_and_random_histories` runs the real checker
-//! (`anomaly_core::check`) against the oracle. It is ignored until the
-//! checker lands; run it with
-//! `cargo test -p anomaly-oracle-brute --test soundness_gate -- --ignored`.
+//! The `gate_*` tests run the real checker (`anomaly_core::check`) against
+//! the oracle on each enumeration preset and on random histories. Run with
+//! `cargo test --release -p anomaly-oracle-brute --test soundness_gate -- --ignored --nocapture`.
 
 use anomaly_core::check::{CheckOptions, check};
 use anomaly_history::Verdict;
@@ -33,20 +32,67 @@ fn core_checker(h: &History) -> Vec<(String, bool)> {
         .collect()
 }
 
-#[test]
-#[ignore = "switch on when anomaly-core's checker lands"]
-fn checker_is_sound_on_bounded_and_random_histories() {
+/// Run the real checker against the oracle and report.
+fn gate(histories: impl Iterator<Item = History>) {
     let limits = OracleLimits::default();
-    let p = RandomParams::default();
-    let random = (0..20_000u64).map(|s| random_history(s, &p));
-    let histories = Enumerator::new(Bounds::tiny())
-        .chain(Enumerator::new(Bounds::deletes()))
-        .chain(random);
     let st = soundness_run(histories, core_checker, &NAMES, &limits);
+    for m in &st.models {
+        eprintln!(
+            "{} checker={} oracle={} both={} too_large={} violations={}",
+            m.model,
+            m.checker_inconsistent,
+            m.oracle_inconsistent,
+            m.both_inconsistent,
+            m.oracle_too_large,
+            m.violations
+        );
+    }
+    for f in &st.families {
+        eprintln!(
+            "family {:?} completeness permille {:?}",
+            f.family,
+            f.completeness_permille()
+        );
+    }
     for v in &st.kept {
         eprintln!("violation under {}:\n{}", v.model, v.jsonl);
     }
-    assert_eq!(st.violations(), 0, "{st:#?}");
+    assert_eq!(st.violations(), 0, "{} histories", st.histories);
+}
+
+fn preset(name: &str) -> Enumerator {
+    Enumerator::new(Bounds::preset(name).unwrap_or_else(Bounds::tiny))
+}
+
+#[test]
+#[ignore = "soundness gate against anomaly-core; run with --ignored --release"]
+fn gate_tiny() {
+    gate(preset("tiny"));
+}
+
+#[test]
+#[ignore = "soundness gate against anomaly-core; run with --ignored --release"]
+fn gate_deletes() {
+    gate(preset("deletes"));
+}
+
+#[test]
+#[ignore = "soundness gate against anomaly-core; run with --ignored --release"]
+fn gate_small() {
+    gate(preset("small"));
+}
+
+#[test]
+#[ignore = "soundness gate against anomaly-core; run with --ignored --release"]
+fn gate_wide() {
+    gate(preset("wide"));
+}
+
+#[test]
+#[ignore = "soundness gate against anomaly-core; run with --ignored --release"]
+fn gate_random() {
+    let p = RandomParams::default();
+    gate((0..20_000u64).map(|s| random_history(s, &p)));
 }
 
 #[test]
