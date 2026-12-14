@@ -190,13 +190,15 @@ fn g2_phantom_write_skew() {
     );
 }
 
-/// Stale read: T2 starts after T1 committed but misses its write.
+/// Stale read: T2 starts after T1 committed but misses its write. (A
+/// stale empty read would be predicate-tagged, ADR 0011.)
 #[test]
 fn realtime_and_process_variants() {
     let mut b = B::new(Family::D);
-    b.ok(1, &[ap(1, 1)]);
-    b.ok(2, &[r(1, &[])]);
-    b.ok(3, &[r(1, &[1])]);
+    b.ok(4, &[ap(1, 1)]);
+    b.ok(1, &[ap(1, 2)]);
+    b.ok(2, &[r(1, &[1])]);
+    b.ok(3, &[r(1, &[1, 2])]);
     let rep = run(&b.history());
     assert!(
         has_cycle(&rep, CycleBase::GSingle, OrderTag::Realtime),
@@ -205,10 +207,12 @@ fn realtime_and_process_variants() {
     );
     assert_eq!(verdict(&rep, "serializable"), Verdict::Consistent);
     assert_eq!(verdict(&rep, "strict-serializable"), Verdict::Inconsistent);
+    // Same process and session (the builder uses one id for both).
     let mut b = B::new(Family::D);
-    b.ok(1, &[ap(1, 1)]);
-    b.ok(1, &[r(1, &[])]);
-    b.ok(3, &[r(1, &[1])]);
+    b.ok(4, &[ap(1, 1)]);
+    b.ok(1, &[ap(1, 2)]);
+    b.ok(1, &[r(1, &[1])]);
+    b.ok(3, &[r(1, &[1, 2])]);
     let rep = run(&b.history());
     assert!(
         has_cycle(&rep, CycleBase::GSingle, OrderTag::Process),

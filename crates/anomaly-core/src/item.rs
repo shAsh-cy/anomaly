@@ -168,18 +168,18 @@ fn read_pred(
         // The next version is the upsert's own write.
         return;
     }
+    // ADR 0011: a point read that found no row is an empty predicate read
+    // of its key, so its anti-dependency is predicate-tagged.
+    // A returned row's anti-dependency is item-tagged (H1), so its source
+    // is item too: the source always names the tag of an rw edge.
+    let (label, src) = if k == 0 && kind == ReadKind::Item {
+        (Label::RwPred, EdgeSource::Predicate)
+    } else {
+        (Label::RwItem, EdgeSource::Item)
+    };
     for s in c.successors(row, k) {
         let extra = (p, None, s.tail);
-        c.edge(
-            t,
-            s.txn,
-            Label::RwItem,
-            EdgeSource::Item,
-            rule_rw,
-            row,
-            obs,
-            extra,
-        );
+        c.edge(t, s.txn, label, src, rule_rw, row, obs, extra);
     }
 }
 
