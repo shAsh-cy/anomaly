@@ -4,7 +4,10 @@ Updated at every gate so an interrupted session can resume from here.
 
 ## Current phase
 
-Phase 0 (contracts) complete. Next: Phase 1 workstreams.
+Phase 1 running: W1 oracle, W2 checker, W3 reference engine, W4 runner,
+W6 UI in worktrees. W5 (Cloudflare Worker) integrated on 2026-12-14:
+133 unit tests, 100% line coverage, 24 of 24 wrangler dev integration
+cases. W7 (evidence tooling) starts after W2 and W3 land.
 
 ## Preflight (2026-12-14)
 
@@ -44,16 +47,33 @@ Pending preflight items:
 ## Gate stages not yet live
 
 Placeholders per ADR 0007, in `scripts/gate/`: integration, wasm,
-enumerate (bounded, wide, random), differential, e2e, fuzz, planted, bench,
-worker, and the extra generated-file checks beyond the history types.
+enumerate (bounded, wide, random), differential, e2e, fuzz, planted, bench, and the extra generated-file checks beyond the history types.
+
+## Boundary incidents
+
+- 2026-12-14, about 20:27 UTC: the first manual `wrangler dev` run in the
+  W5 worktree started without opt-out variables, so wrangler enabled
+  anonymous telemetry in `~/.config/.wrangler/metrics.json`, fetched
+  `cf.json` from workers.cloudflare.com and a skills list from GitHub. No
+  login, account or deploy. All later runs set `WRANGLER_SEND_METRICS=false`,
+  `CLOUDFLARE_CF_FETCH_ENABLED=false` and `send_metrics = false`. Owner
+  action: run `npx wrangler telemetry disable` once.
 
 ## Novelty risk
 
-None recorded yet.
+A limited search (2026-12-14) found no polynomial, search-free, black-box
+predicate inference from a designed workload. Several papers (Troubadour,
+Emme and Enne, AWDIT) could not be read in full; see
+`docs/RELATED_WORK.md`.
 
 ## Unexercised paths
 
-None yet (no production paths exist).
+- Worker: D1 Sessions API replica routing and per-session sequential
+  consistency (local simulation has one instance; bookmarks are echoed
+  but not validated).
+- Worker: hosted D1 and Durable Objects behaviour.
+- Worker contract has no sentinel check or teardown; tables are created
+  lazily and persist between runs.
 
 ## Unfinished P1 and P2 items
 
