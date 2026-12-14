@@ -20,8 +20,26 @@ Phase 2 integration in progress (2026-12-14).
   `incompatible-order`, `aggregate-mismatch` caused by reads of aborted
   writers). Being fixed in the checker; the cross-check test lands with
   the fix.
-- Running: W1 oracle, W4 runner and adapters, W6 UI. W7 evidence tooling
-  not started.
+- W1 oracle: integrated, including ADR 0010 (updates read the prior
+  version). Soundness gate against the current checker, violations per
+  model RU / RC / RR / SI / SER / SS-SI / SS-SER / strict:
+  tiny (17,685 histories), deletes (2,362) and wide (985,085): 0
+  everywhere; small (395,222): 2304 / 0 / 0 / 0 / 0 / 0 / 0 / 0; random
+  (1,000,000): 314 / 25 / 0 / 0 / 0 / 935 / 885 / 847. All violations are
+  checker defects at read-uncommitted, in session and realtime order
+  edges between overlapping transactions, and in internal checks after an
+  unobserved update; being fixed in the checker. C1 is not met until all
+  sets reach 0.
+- W4 runner, adapters, fault proxy and CLI: integrated. Line coverage of
+  the four crates 91.2%. Local PostgreSQL smoke run with terminate-backend
+  and proxy faults: 411 invokes (347 ok, 64 fail, 0 info). Turso child
+  process with 3 SIGKILLs: 79 invokes (67 ok, 3 fail, 9 info).
+- W6 UI and WASM: integrated. 106 unit tests; Playwright end-to-end suite
+  passes in light and dark themes at 390, 1366 and 1440 px. WASM checker
+  with the full anomaly-core: 157.4 KiB brotli (526.3 KiB raw).
+- Running: W2 checker fixes, W5 sentinel precondition, W7 evidence
+  tooling (planted bugs, C2 on local PostgreSQL, adya differential,
+  benchmarks).
 
 ## Preflight (2026-12-14)
 
@@ -60,8 +78,10 @@ Pending preflight items:
 
 ## Gate stages not yet live
 
-Placeholders per ADR 0007, in `scripts/gate/`: integration, wasm,
-enumerate (bounded, wide, random), differential, e2e, fuzz, planted, bench, and the extra generated-file checks beyond the history types.
+Placeholders per ADR 0007, in `scripts/gate/`: differential, fuzz,
+planted, bench, and the extra generated-file checks beyond the history
+types. Live: integration, wasm, e2e, enumerate (bounded, wide, random),
+worker, coverage.
 
 ## Boundary incidents
 
@@ -86,8 +106,18 @@ Emme and Enne, AWDIT) could not be read in full; see
   consistency (local simulation has one instance; bookmarks are echoed
   but not validated).
 - Worker: hosted D1 and Durable Objects behaviour.
-- Worker contract has no sentinel check or teardown; tables are created
-  lazily and persist between runs.
+- Worker contract has no teardown; workload tables persist between runs.
+  The sentinel became a precondition on 2026-12-14 (contract amendment);
+  before that it was created lazily, so the sentinel check proved nothing.
+- Neon over TLS (rustls, `sslmode=require`): unit tests only.
+- Neon pooler and replica endpoints: tested only as a second URL to the
+  local cluster.
+- Turso Cloud (Hrana over HTTP): tested against an in-test server backed
+  by rusqlite, not libSQL.
+- Hosted budget accounting: the ledger uses the adapter's cost model
+  (2 rows per write; Neon 2000 milli-CU per hour plus a 300 s idle tail),
+  not vendor metering.
+- Turso MVCC with plain `BEGIN`: not tested, not declared.
 
 ## Unfinished P1 and P2 items
 
