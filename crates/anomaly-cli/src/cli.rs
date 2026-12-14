@@ -1,0 +1,248 @@
+//! Command-line syntax.
+
+use crate::run_cmd::{self, RunArgs};
+use clap::{Args, Parser, Subcommand};
+use std::path::PathBuf;
+
+#[derive(Parser)]
+#[command(
+    name = "anomaly",
+    version,
+    about = "Black-box transactional isolation checker"
+)]
+pub struct Cli {
+    #[command(subcommand)]
+    pub cmd: Cmd,
+}
+
+/// `anomaly check`.
+#[derive(Args)]
+pub struct CheckArgs {
+    /// History (JSONL).
+    pub file: PathBuf,
+    /// Model to report on; repeat for several (default: all).
+    #[arg(long = "model")]
+    pub models: Vec<String>,
+    /// Print the JSON report.
+    #[arg(long)]
+    pub json: bool,
+    /// Cycle-search budget in milliseconds.
+    #[arg(long)]
+    pub budget_ms: Option<u64>,
+}
+
+/// `anomaly run`.
+#[derive(Args)]
+pub struct RunCli {
+    /// Target (postgres, neon, sqlite, turso, turso-mvcc, turso-child,
+    /// turso-mvcc-child, turso-cloud, d1, do).
+    #[arg(long)]
+    pub target: String,
+    /// Workload family: a, b, c, d, e (E over A) or e-d (E over D).
+    #[arg(long)]
+    pub workload: String,
+    /// Seed.
+    #[arg(long, default_value_t = 1)]
+    pub seed: u64,
+    /// Duration: seconds, or with an `s` or `m` suffix.
+    #[arg(long, default_value = "10s")]
+    pub duration: String,
+    /// Fault profiles, comma-separated: none, timeout, retry, hop,
+    /// reset, delay, drop, terminate, restart, kill.
+    #[arg(long, default_value = "none")]
+    pub faults: String,
+    /// Isolation level: rc, rr, si, ser (default: the strongest the
+    /// target supports).
+    #[arg(long)]
+    pub level: Option<String>,
+    /// Client processes.
+    #[arg(long, default_value_t = 4)]
+    pub processes: u32,
+    /// Stop after this many transactions.
+    #[arg(long)]
+    pub max_txns: Option<u64>,
+    /// Keep the workload tables after a local run.
+    #[arg(long)]
+    pub keep_tables: bool,
+    /// Drop the `attr` index (the header then lists no indexed table).
+    #[arg(long)]
+    pub unindexed: bool,
+}
+
+impl RunCli {
+    /// Parsed arguments.
+    pub fn into_args(self, runs_dir: PathBuf) -> anyhow::Result<RunArgs> {
+        Ok(RunArgs {
+            target: self.target,
+            workload: self.workload,
+            seed: self.seed,
+            duration: run_cmd::parse_duration(&self.duration)?,
+            faults: run_cmd::parse_faults(&self.faults)?,
+            level: self
+                .level
+                .as_deref()
+                .map(run_cmd::parse_level)
+                .transpose()?,
+            processes: self.processes,
+            max_txns: self.max_txns,
+            keep_tables: self.keep_tables,
+            unindexed: self.unindexed,
+            runs_dir,
+            budget_dir: anomaly_runner::ledger::user_budget_dir()?,
+        })
+    }
+}
+
+#[derive(Subcommand)]
+pub enum Cmd {
+    /// Check a history file.
+    Check(CheckArgs),
+    /// Explain one anomaly of a report.
+    Explain {
+        /// Report (JSON) written by `check --json`.
+        report: PathBuf,
+        /// Anomaly id.
+        id: u32,
+    },
+    /// Run a workload against a target and record a history.
+    Run(RunCli),
+    /// Create the workload tables and the sentinel on a target.
+    Init {
+        /// Target.
+        #[arg(long)]
+        target: String,
+    },
+    /// Convert a history for an external checker.
+    Convert {
+        /// History (JSONL).
+        file: PathBuf,
+        /// Format: elle (EDN of the item projection, read by Elle and
+        /// adya) or register (plain text of the register projection).
+        #[arg(long, default_value = "elle")]
+        to: String,
+        /// Output file (default: standard output).
+        #[arg(short, long)]
+        out: Option<PathBuf>,
+    },
+    /// Soundness comparison of the checker against the brute-force oracle.
+    Enumerate {
+        /// Bounds preset: tiny, deletes, small or wide.
+        #[arg(long, default_value = "tiny")]
+        preset: String,
+        /// Use this many random adversarial histories (seeds 0..N) instead.
+        #[arg(long)]
+        random: Option<u64>,
+        /// Print JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Planted-bug table: reference-engine runs with each mutation, checked
+    /// by Anomaly, adya and Elle, with unmutated controls.
+    Plant {
+        /// Seeds per configuration (0..K).
+        #[arg(long, default_value_t = 20)]
+        seeds: u64,
+        /// Transactions per run.
+        #[arg(long, default_value_t = 200)]
+        budget: u64,
+        /// Output directory.
+        #[arg(long, default_value = "evidence/planted")]
+        out: PathBuf,
+        /// Worker threads.
+        #[arg(long, default_value_t = 3)]
+        jobs: usize,
+        /// Only these bug codes, comma-separated (for example B1,P1).
+        #[arg(long, value_delimiter = ',')]
+        only: Vec<String>,
+        /// Print the JSON results.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Field experiments on local targets.
+    #[command(subcommand)]
+    Experiment(Experiment),
+    /// Anomaly against adya (and Elle) on family D histories, per model.
+    Differential {
+        /// Seeds per reference-engine level.
+        #[arg(long, default_value_t = 20)]
+        seeds: u64,
+        /// Transactions per engine run.
+        #[arg(long, default_value_t = 100)]
+        budget: u64,
+        /// Output directory.
+        #[arg(long, default_value = "evidence/differential")]
+        out: PathBuf,
+        /// Extra family D history files (for example local PostgreSQL runs).
+        histories: Vec<PathBuf>,
+    },
+    /// Checker cost against a measured floor, and adya on the same files.
+    Bench {
+        /// Sizes in history operations, comma-separated.
+        #[arg(
+            long,
+            value_delimiter = ',',
+            default_value = "1000,10000,100000,1000000"
+        )]
+        sizes: Vec<u64>,
+        /// Runs per measurement.
+        #[arg(long, default_value_t = 5)]
+        runs: usize,
+        /// History cache directory.
+        #[arg(long, default_value = "bench/data")]
+        data: PathBuf,
+        /// Raw JSON output.
+        #[arg(long, default_value = "evidence/bench/bench.json")]
+        out: PathBuf,
+        /// Seconds before an adya run is abandoned.
+        #[arg(long, default_value_t = 900)]
+        adya_timeout: u64,
+    },
+    /// One benchmark measurement in a fresh process (JSON on stdout).
+    #[command(hide = true)]
+    BenchChild { file: PathBuf },
+    /// Curated explorer scenarios from real histories.
+    Scenarios {
+        /// Output directory.
+        #[arg(long, default_value = "web/public/data/scenarios")]
+        out: PathBuf,
+        /// A C2 history with predicate G2 on PostgreSQL REPEATABLE READ.
+        #[arg(long)]
+        pg: Option<PathBuf>,
+    },
+    /// Child-process Turso engine speaking JSON lines on stdin and stdout.
+    #[command(hide = true)]
+    ServeTurso {
+        #[arg(long)]
+        path: PathBuf,
+        #[arg(long, default_value = "default")]
+        mode: String,
+        #[arg(long)]
+        tables: String,
+        #[arg(long, default_value = "")]
+        indexed: String,
+    },
+}
+
+/// `anomaly experiment`.
+#[derive(Subcommand)]
+pub enum Experiment {
+    /// Families A and C on local PostgreSQL at RC, RR and SER, with and
+    /// without the attr index, checked by Anomaly, adya and Elle.
+    C2 {
+        /// Seeds per configuration.
+        #[arg(long, default_value_t = 3)]
+        seeds: u64,
+        /// Wall time per run.
+        #[arg(long, default_value = "20s")]
+        duration: String,
+        /// Transaction cap per run.
+        #[arg(long, default_value_t = 300)]
+        max_txns: u64,
+        /// Client processes.
+        #[arg(long, default_value_t = 4)]
+        processes: u32,
+        /// Output directory.
+        #[arg(long, default_value = "evidence/c2")]
+        out: PathBuf,
+    },
+}

@@ -83,12 +83,14 @@ pub fn summary(r: &Report) -> String {
     s
 }
 
-/// Text for `explain`: the anomaly's transactions and witness edges.
-// TODO(lead): replace the body with `anomaly_core::narrate(&report, id)`
-// once the checker workstream lands it; keep this as the fallback.
+/// Text for `explain`: the checker's narration (`anomaly_core::narrate`),
+/// then the anomaly's transactions and witness edges.
 pub fn explain(report: &Report, id: u32) -> Option<String> {
     let a = report.anomalies.iter().find(|a| a.id == id)?;
-    let mut s = String::new();
+    let mut s = anomaly_core::narrate(report, id).unwrap_or_default();
+    if !s.is_empty() && !s.ends_with('\n') {
+        s.push('\n');
+    }
     let _ = writeln!(s, "anomaly #{} {}", a.id, a.name);
     if !a.detail.is_empty() {
         let _ = writeln!(s, "{}", a.detail);

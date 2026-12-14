@@ -107,11 +107,29 @@ fn check_explain_and_placeholders() {
         text(&o).contains("G1a") && text(&o).contains("T0") && text(&o).contains("aborted read")
     );
     assert_eq!(code(&anomaly(&d, &["explain", "r.json", "9"], &[])), 3);
-    for cmd in ["convert", "enumerate", "plant", "bench"] {
-        let o = anomaly(&d, &[cmd], &[]);
-        assert_eq!(code(&o), 3);
-        assert!(text(&o).contains("not built yet"));
-    }
+    let o = anomaly(&d, &["convert", "h.jsonl", "--to", "elle"], &[]);
+    assert_eq!(code(&o), 0, "{}", text(&o));
+    // The append is never read, so the export drops it (see convert_cmd).
+    assert!(String::from_utf8_lossy(&o.stdout).contains(":type :ok"));
+    let o = anomaly(
+        &d,
+        &["convert", "h.jsonl", "--to", "register", "-o", "h.reg"],
+        &[],
+    );
+    assert_eq!(code(&o), 0, "{}", text(&o));
+    assert!(d.join("h.reg").exists());
+    assert_eq!(
+        code(&anomaly(&d, &["convert", "h.jsonl", "--to", "x"], &[])),
+        3
+    );
+    let o = anomaly(&d, &["enumerate", "--preset", "deletes", "--json"], &[]);
+    assert_eq!(code(&o), 0, "{}", text(&o));
+    let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    assert_eq!(v["violations"], 0);
+    let o = anomaly(&d, &["enumerate", "--random", "20"], &[]);
+    assert_eq!(code(&o), 0, "{}", text(&o));
+    assert!(text(&o).contains("soundness violations: 0"));
+    assert_eq!(code(&anomaly(&d, &["enumerate", "--preset", "x"], &[])), 3);
 }
 
 fn last_run(root: &Path) -> PathBuf {
@@ -191,8 +209,8 @@ fn refusals_and_secrets() {
     let d = root("refuse");
     for (args, needle) in [
         (
-            vec!["run", "--target", "sqlite", "--workload", "a"],
-            "not built yet",
+            vec!["run", "--target", "sqlite", "--workload", "x"],
+            "unknown workload",
         ),
         (
             vec![

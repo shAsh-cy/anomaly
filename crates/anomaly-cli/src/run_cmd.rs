@@ -1,16 +1,17 @@
 //! `anomaly init`, `anomaly run` and the hidden `anomaly serve-turso`.
 
 use crate::check_cmd::{check_file, summary};
+use crate::gate::SetupGate;
 use crate::targets::{self, Built};
+use crate::workload::{self, GenSource, Workload};
 use anomaly_adapters::Schema;
 use anomaly_adapters::pg::{PgCluster, PgTarget, terminate_backends};
 use anomaly_adapters::turso::child::TursoChildTarget;
 use anomaly_adapters::turso::{TursoMode, proto};
 use anomaly_faultproxy::FaultProxy;
-use anomaly_history::{Family, HISTORY_VERSION, Header};
+use anomaly_history::Header;
 use anomaly_runner::{
-    Fault, FaultPlan, ListAppendSource, Nemesis, ProxyNemesis, Retention, RunConfig, RunSummary,
-    TimeoutFault,
+    Fault, FaultPlan, Nemesis, ProxyNemesis, Retention, RunConfig, RunSummary, TimeoutFault,
 };
 use anomaly_target::{BoxFuture, Isolation};
 use anyhow::{Context, Result, bail};
@@ -18,10 +19,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-/// Default workload tables: one without and one with the `attr` index.
+/// Every workload table of every family, plain and indexed (`init`).
 pub fn default_schema() -> Result<Schema> {
-    let tables = vec!["anomaly_t0".to_string(), "anomaly_t0_ix".to_string()];
-    Ok(Schema::new(&tables, &tables[1..])?)
+    let (tables, indexed) = workload::all_tables();
+    Ok(Schema::new(&tables, &indexed)?)
 }
 
 /// `anomaly init --target T`.
@@ -160,18 +161,12 @@ pub struct RunArgs {
     pub max_txns: Option<u64>,
     /// Keep tables after a local run.
     pub keep_tables: bool,
+    /// Drop the `attr` index from the header and schema.
+    pub unindexed: bool,
     /// Runs directory.
     pub runs_dir: PathBuf,
     /// Budget ledger directory, one per user.
     pub budget_dir: PathBuf,
-}
-
-fn family(w: &str) -> Result<Family> {
-    match w {
-        "d" | "D" | "list-append" => Ok(Family::D),
-        // TODO(lead): compose `anomaly-workload` generators for A, B, C and E.
-        other => bail!("not built yet: workload {other:?} (the built-in source covers family d)"),
-    }
 }
 
 /// Local cluster and fault proxy a run needs, if any.
@@ -209,8 +204,7 @@ async fn infrastructure(
 
 fn config(
     args: RunArgs,
-    workload: Family,
-    schema: &Schema,
+    mut header: Header,
     level: Isolation,
     built: &Built,
     root: &Path,
@@ -220,19 +214,7 @@ fn config(
         .nemesis
         .iter()
         .any(|f| matches!(f, Fault::ProxyDrop { .. }));
-    let header = Header {
-        v: HISTORY_VERSION,
-        workload,
-        tables: schema.tables().to_vec(),
-        indexed: schema
-            .tables()
-            .iter()
-            .filter(|t| schema.is_indexed(t))
-            .cloned()
-            .collect(),
-        target: format!("{}-{}", args.target, level_label(level)),
-        seed: args.seed,
-    };
+    header.target = format!("{}-{}", args.target, level_label(level));
     RunConfig {
         header,
         level,
@@ -282,11 +264,25 @@ fn report(s: &RunSummary, hosted: bool, root: &Path) -> Result<()> {
 
 /// `anomaly run`.
 pub async fn run(args: RunArgs, root: &Path) -> Result<i32> {
-    let workload = family(&args.workload)?;
-    let schema = default_schema()?;
+    let (s, hosted) = execute(args, root).await?;
+    report(&s, hosted, root)?;
+    Ok(0)
+}
+
+/// Run a workload and return the summary and whether the target is hosted.
+pub async fn execute(args: RunArgs, root: &Path) -> Result<(RunSummary, bool)> {
+    let g = Workload::parse(&args.workload)?.generator(args.seed);
+    let mut header = g.header();
+    if args.unindexed {
+        header.indexed.clear();
+    }
+    let schema = workload::schema_of(&header)?;
     let (cluster, proxy) = infrastructure(&args, root).await?;
     let pg_port = proxy.as_ref().map(|p| p.addr().port());
-    let built = targets::build(&args.target, &schema, root, pg_port).await?;
+    let mut built = targets::build(&args.target, &schema, root, pg_port).await?;
+    if let Some(setup) = g.setup() {
+        built.target = Arc::new(SetupGate::new(Arc::clone(&built.target), setup.len()));
+    }
     let level = args
         .level
         .or_else(|| built.target.capabilities().levels.last().copied())
@@ -298,12 +294,11 @@ pub async fn run(args: RunArgs, root: &Path) -> Result<i32> {
             child: built.child.clone(),
         }) as Arc<dyn Nemesis>
     });
-    let source = ListAppendSource::new(args.seed, 2, 8, None);
+    let source = GenSource::new(g, built.target.capabilities().endpoints.clone());
     let hosted = built.target.capabilities().hosted;
-    let cfg = config(args, workload, &schema, level, &built, root);
+    let cfg = config(args, header, level, &built, root);
     let s = anomaly_runner::run(Arc::clone(&built.target), source, cfg, nemesis).await?;
-    report(&s, hosted, root)?;
-    Ok(0)
+    Ok((s, hosted))
 }
 
 fn level_label(l: Isolation) -> &'static str {
@@ -353,9 +348,7 @@ mod tests {
         assert!(needs_proxy(&p));
         assert!(!needs_proxy(&parse_faults("terminate").unwrap()));
         assert!(parse_faults("bogus").is_err());
-        assert!(family("d").is_ok());
-        assert!(family("a").is_err());
         assert_eq!(level_label(Isolation::Snapshot), "si");
-        assert_eq!(default_schema().unwrap().tables().len(), 2);
+        assert_eq!(default_schema().unwrap().tables().len(), 12);
     }
 }
