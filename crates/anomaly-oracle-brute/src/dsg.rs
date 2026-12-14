@@ -76,6 +76,12 @@ impl Builder<'_, '_> {
 
     /// Item read of version `v` of `row` by `reader`.
     fn item(&mut self, reader: usize, row: usize, v: Option<usize>) {
+        self.item_tagged(reader, row, v, Ek::RwItem);
+    }
+
+    /// Item read of version `v` of `row`; `rw` is the tag of its
+    /// anti-dependency.
+    fn item_tagged(&mut self, reader: usize, row: usize, v: Option<usize>, rw: Ek) {
         let Some(view) = self.ctx.views.get(row) else {
             return;
         };
@@ -89,7 +95,7 @@ impl Builder<'_, '_> {
         let start = v.map_or(0, |p| p + 1);
         let next = (start..view.chain.len()).find(|&q| view.installed[q]);
         if let Some(q) = next {
-            self.push(reader, view.writer[q], Ek::RwItem);
+            self.push(reader, view.writer[q], rw);
         }
     }
 
@@ -122,7 +128,22 @@ impl Builder<'_, '_> {
 
     fn site(&mut self, s: &Site, pick: &[Option<usize>]) {
         match &s.kind {
-            SiteKind::Item { row, .. } | SiteKind::Prior { row, .. } | SiteKind::Noop { row } => {
+            SiteKind::Item { row, .. } => {
+                if let Some(&v) = pick.first() {
+                    // ADR 0011: a point read that returned no row (it read
+                    // `absent` or a tombstone) is an empty predicate read of
+                    // its key, so its anti-dependency is predicate-tagged.
+                    let empty = v.is_none_or(|p| {
+                        self.ctx
+                            .views
+                            .get(*row)
+                            .is_some_and(|w| w.del.get(p).copied().unwrap_or(false))
+                    });
+                    let rw = if empty { Ek::RwPred } else { Ek::RwItem };
+                    self.item_tagged(s.txn, *row, v, rw);
+                }
+            }
+            SiteKind::Prior { row, .. } | SiteKind::Noop { row } => {
                 if let Some(&v) = pick.first() {
                     self.item(s.txn, *row, v);
                 }

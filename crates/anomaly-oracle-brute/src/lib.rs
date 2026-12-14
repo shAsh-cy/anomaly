@@ -41,6 +41,8 @@ mod tests_basic;
 mod tests_gate;
 #[cfg(test)]
 mod tests_pred;
+#[cfg(test)]
+mod tests_review;
 
 pub use enumerate::{Bounds, Enumerator};
 pub use model::Model;

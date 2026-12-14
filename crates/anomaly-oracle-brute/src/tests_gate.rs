@@ -9,7 +9,8 @@ use anomaly_history::{AggFn, Family, OpType};
 fn checker_choice_empty_read_is_absent_without_any_delete() {
     // R reads row 1 as [] and row 2 as T's append: R -rw-> T (T inserted
     // row 1) and T -wr-> R. With no delete of row 1 anywhere, [] can only
-    // be `absent`, so the G-single is real.
+    // be `absent`, so the cycle is real. The empty read's anti-dependency
+    // is predicate-tagged (ADR 0011), so repeatable-read allows it.
     let mut b = setup(2);
     b.concurrent(
         1,
@@ -18,7 +19,7 @@ fn checker_choice_empty_read_is_absent_without_any_delete() {
             (OpType::Ok, vec![r(3, &[]), r(2, &[2, 4])]),
         ],
     );
-    expect(&b.build(), &[RU, RC]);
+    expect(&b.build(), &[RU, RC, crate::tests_basic::RR]);
     // An `info` delete of row 3 anywhere makes a tombstone readable.
     let mut b = setup(2);
     b.concurrent(

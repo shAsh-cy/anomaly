@@ -104,7 +104,9 @@ impl Model {
         };
         let dep = |k: Ek| matches!(k, Ek::Ww | Ek::WrItem | Ek::WrPred);
         let anti = |k: Ek| matches!(k, Ek::RwItem | Ek::RwPred);
-        let session = |k: Ek| matches!(k, Ek::Process | Ek::Session);
+        // ADR 0011: the strong-session models enforce session order only;
+        // strict serializable keeps process order (real time contains it).
+        let session = |k: Ek| k == Ek::Session;
         match self {
             Model::ReadUncommitted => !has_cycle(n, &pick(&|k| k == Ek::Ww)),
             Model::ReadCommitted => !has_cycle(n, &pick(&dep)),
