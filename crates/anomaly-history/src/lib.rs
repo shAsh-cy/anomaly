@@ -11,6 +11,7 @@ pub mod header;
 pub mod io;
 pub mod op;
 pub mod pred;
+pub mod project;
 pub mod proof;
 pub mod report;
 pub mod rng;
