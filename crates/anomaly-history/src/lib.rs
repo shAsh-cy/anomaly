@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 pub mod class;
+pub mod elle;
 pub mod header;
 pub mod io;
 pub mod op;
