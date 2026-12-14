@@ -1,0 +1,112 @@
+//! Witness search per class and order level.
+//!
+//! For each order level (data only, then adding process, session and
+//! real-time edges) and each class, the graph restricted to the labels the
+//! class may use is split into strongly connected components, and each
+//! component not already covered by a witness of the same class from a
+//! weaker level is searched. Each reported anomaly is therefore the
+//! weakest-order witness of its class in its region of the graph.
+
+use crate::budget::Budget;
+use crate::classify::classify;
+use crate::edges::Label;
+use crate::graph::Graph;
+use crate::minimal::minimize;
+use crate::scc::sccs;
+use crate::search::{Scope, Searcher, Target};
+use anomaly_history::{CycleBase, OrderTag};
+
+/// A cycle witness: edge-list indices in cycle order, starting at the
+/// smallest transaction index.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Witness {
+    pub(crate) edges: Vec<u32>,
+    pub(crate) base: CycleBase,
+    pub(crate) order: OrderTag,
+}
+
+/// Search outcome.
+#[derive(Debug, Default)]
+pub(crate) struct Found {
+    pub(crate) witnesses: Vec<Witness>,
+    /// Classes whose search the budget cut short.
+    pub(crate) incomplete: Vec<(CycleBase, OrderTag)>,
+}
+
+const LEVELS: [OrderTag; 4] = [
+    OrderTag::None,
+    OrderTag::Process,
+    OrderTag::Session,
+    OrderTag::Realtime,
+];
+
+fn order_mask(tag: OrderTag) -> u8 {
+    let (p, s, r) = (
+        Label::Process.bit(),
+        Label::Session.bit(),
+        Label::Realtime.bit(),
+    );
+    match tag {
+        OrderTag::None => 0,
+        OrderTag::Process => p,
+        OrderTag::Session => p | s,
+        OrderTag::Realtime => p | s | r,
+    }
+}
+
+/// Search every class at every order level.
+pub(crate) fn search(g: &Graph, budget: &mut Budget) -> Found {
+    let mut found = Found::default();
+    let mut searcher = Searcher::new(g.n);
+    // Bit `t` of `covered[v]`: `v` lies on a reported witness of class `t`.
+    let mut covered = vec![0u8; g.n];
+    for tag in LEVELS {
+        for (ti, t) in Target::ALL.into_iter().enumerate() {
+            if budget.exhausted() {
+                found.incomplete.push((t.base(), tag));
+                continue;
+            }
+            let bit = 1u8 << ti;
+            let mask = t.data_mask() | order_mask(tag);
+            let sc = sccs(g, mask);
+            for (ci, members) in sc.members.iter().enumerate() {
+                if members.iter().any(|&v| covered[v as usize] & bit != 0) {
+                    continue;
+                }
+                let scope = Scope {
+                    of: &sc.comp,
+                    id: u32::try_from(ci).unwrap_or(u32::MAX),
+                };
+                if let Some(c) = searcher.find(g, members, scope, mask, t, budget) {
+                    let c = minimize(g, &mut searcher, c, t, mask, budget);
+                    if let Some(w) = witness(g, &c, t) {
+                        for &p in &c {
+                            covered[g.source(p) as usize] |= bit;
+                        }
+                        found.witnesses.push(w);
+                    }
+                }
+                if budget.exhausted() {
+                    found.incomplete.push((t.base(), tag));
+                    break;
+                }
+            }
+        }
+    }
+    found
+}
+
+fn witness(g: &Graph, c: &[usize], t: Target) -> Option<Witness> {
+    let labels: Vec<Label> = c.iter().map(|&p| g.label(p)).collect();
+    let (base, order) = classify(&labels)?;
+    if base != t.base() {
+        return None;
+    }
+    let start = (0..c.len()).min_by_key(|&i| g.source(c[i]))?;
+    let edges = c[start..]
+        .iter()
+        .chain(&c[..start])
+        .map(|&p| g.edge[p])
+        .collect();
+    Some(Witness { edges, base, order })
+}

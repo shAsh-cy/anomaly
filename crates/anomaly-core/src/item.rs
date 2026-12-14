@@ -1,0 +1,225 @@
+//! Item dependencies (`ww`, `wr`, `rw`), `G1a` and `G1b`.
+
+use crate::ctx::Ctx;
+use crate::edges::Label;
+use crate::store::{NONE, mop_id};
+use crate::versions::show_trace;
+use anomaly_history::{EdgeSource, Mop, NonCycle, RuleId, Token};
+
+/// How a read is tagged.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ReadKind {
+    /// `r`: item edges.
+    Item,
+    /// A row returned by `pr` (H1).
+    Returned,
+    /// The prior version revealed by `ups` (H7).
+    Upsert,
+}
+
+/// Whether `mops[..i]` writes row (`tbl`, `id`).
+pub(crate) fn wrote_before(mops: &[Mop], i: usize, tbl: u16, id: u64) -> bool {
+    mops.iter()
+        .take(i)
+        .any(|m| m.written_token().is_some() && m.tbl() == tbl && mop_id(m) == id)
+}
+
+/// Whether any micro-operation of `mops` writes row (`tbl`, `id`).
+pub(crate) fn writes_row(mops: &[Mop], tbl: u16, id: u64) -> bool {
+    wrote_before(mops, mops.len(), tbl, id)
+}
+
+/// `ww` edges along every row's version chain.
+pub(crate) fn ww_edges(c: &mut Ctx<'_>) {
+    for row in 0..c.s.rows.len() {
+        let row = u32::try_from(row).unwrap_or(NONE);
+        let r = &c.s.rows[row as usize];
+        if r.broken {
+            continue;
+        }
+        let n = r.chain.len();
+        for k in 1..=n {
+            let Some(from) = c.writer_txn(row, k) else {
+                continue;
+            };
+            for s in c.successors(row, k) {
+                let obs = u32::try_from(k).unwrap_or(NONE);
+                let extra = (None, None, s.tail);
+                c.edge(
+                    from,
+                    s.txn,
+                    Label::Ww,
+                    EdgeSource::Item,
+                    RuleId::ItemWw,
+                    row,
+                    obs,
+                    extra,
+                );
+            }
+        }
+    }
+}
+
+/// Item reads, returned rows and upsert reads of committed transactions.
+pub(crate) fn read_edges(c: &mut Ctx<'_>) {
+    for t in 0..c.txns.len() {
+        if !c.txns[t].committed() {
+            continue;
+        }
+        let ops = c.ops;
+        let mops = c.txns[t].mops(ops);
+        let t = u32::try_from(t).unwrap_or(NONE);
+        for (i, m) in mops.iter().enumerate() {
+            match m {
+                Mop::R {
+                    tbl,
+                    id,
+                    out: Some(tr),
+                    ..
+                } => {
+                    let ext = !wrote_before(mops, i, *tbl, *id);
+                    read(c, t, (*tbl, *id), tr, ext, ReadKind::Item);
+                }
+                Mop::Pr {
+                    tbl,
+                    out: Some(rows),
+                    pred,
+                    ..
+                } => {
+                    for r in rows {
+                        let ext = !wrote_before(mops, i, *tbl, r.id);
+                        let kind = ReadKind::Returned;
+                        read_pred(c, t, (*tbl, r.id), &r.trace, ext, kind, *pred);
+                    }
+                }
+                Mop::Ups {
+                    tbl,
+                    id,
+                    out: Some(tr),
+                    ..
+                } => {
+                    let ext = !wrote_before(mops, i, *tbl, *id);
+                    let prior = tr.split_last().map_or(&tr[..0], |(_, p)| p);
+                    read(c, t, (*tbl, *id), prior, ext, ReadKind::Upsert);
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
+fn read(c: &mut Ctx<'_>, t: u32, key: (u16, u64), tr: &[Token], ext: bool, kind: ReadKind) {
+    read_pred(
+        c,
+        t,
+        key,
+        tr,
+        ext,
+        kind,
+        anomaly_history::Pred {
+            lo: None,
+            hi: None,
+            grp: None,
+        },
+    );
+}
+
+fn read_pred(
+    c: &mut Ctx<'_>,
+    t: u32,
+    key: (u16, u64),
+    tr: &[Token],
+    ext: bool,
+    kind: ReadKind,
+    pred: anomaly_history::Pred,
+) {
+    let Some(row) = c.s.row_of(key.0, key.1) else {
+        return;
+    };
+    aborted_read(c, t, row, tr, kind);
+    let (broken, dels) = (c.s.rows[row as usize].broken, c.s.rows[row as usize].dels);
+    let k = tr.len();
+    if !ext || broken || (k == 0 && kind == ReadKind::Returned) {
+        return;
+    }
+    let obs = u32::try_from(k).unwrap_or(NONE);
+    let (rule_wr, rule_rw, src) = match kind {
+        ReadKind::Item => (RuleId::ItemWr, RuleId::ItemRw, EdgeSource::Item),
+        ReadKind::Returned => (RuleId::H1, RuleId::H1, EdgeSource::Predicate),
+        ReadKind::Upsert => (RuleId::H7, RuleId::H7, EdgeSource::Item),
+    };
+    let p = (kind == ReadKind::Returned).then_some(pred);
+    if k > 0 {
+        if let Some(w) = c.writer_txn(row, k) {
+            c.edge(w, t, Label::Wr, src, rule_wr, row, obs, (p, None, NONE));
+            intermediate(c, t, row, tr);
+        }
+    } else if dels > 0 {
+        // `[]` may be the tombstone: no edge is certain.
+        return;
+    }
+    if kind == ReadKind::Upsert {
+        // The next version is the upsert's own write.
+        return;
+    }
+    for s in c.successors(row, k) {
+        let extra = (p, None, s.tail);
+        c.edge(
+            t,
+            s.txn,
+            Label::RwItem,
+            EdgeSource::Item,
+            rule_rw,
+            row,
+            obs,
+            extra,
+        );
+    }
+}
+
+/// `G1a`: a committed read observed a token of a failed transaction.
+fn aborted_read(c: &mut Ctx<'_>, t: u32, row: u32, tr: &[Token], kind: ReadKind) {
+    let bad = tr.iter().find_map(|&tok| {
+        let w = c.s.writer(row, tok)?;
+        c.failed(w.txn).then_some((tok, w.txn))
+    });
+    let Some((tok, w)) = bad else {
+        return;
+    };
+    let r = &c.s.rows[row as usize];
+    let which = if kind == ReadKind::Returned {
+        NonCycle::G1aPredicate
+    } else {
+        NonCycle::G1a
+    };
+    let detail = format!(
+        "T{t} read row {} of table {} as {}, which contains token {tok} written by T{w}, which failed.",
+        r.id,
+        r.tbl,
+        show_trace(tr)
+    );
+    c.f.add(which, vec![w.min(t), w.max(t)], detail);
+}
+
+/// `G1b`: the version read ends with a token that is not its writer's
+/// final write to the row.
+fn intermediate(c: &mut Ctx<'_>, t: u32, row: u32, tr: &[Token]) {
+    let Some(&last) = tr.last() else {
+        return;
+    };
+    let Some(w) = c.s.writer(row, last) else {
+        return;
+    };
+    if w.is_final || w.txn == t {
+        return;
+    }
+    let wt = w.txn;
+    let r = &c.s.rows[row as usize];
+    let detail = format!(
+        "T{t} read row {} of table {} as {}, ending in token {last}, an intermediate write of T{wt}.",
+        r.id,
+        r.tbl,
+        show_trace(tr)
+    );
+    c.f.add(NonCycle::G1b, vec![wt.min(t), wt.max(t)], detail);
+}
