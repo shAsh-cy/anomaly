@@ -36,11 +36,31 @@ async fn sentinel_and_pooler_endpoint() {
     };
     let schema = support::schema("pgsent");
     let tables = schema.tables().to_vec();
-    let t = support::pg_target(&c, c.port(), "anomaly-test-sent", schema);
+    // A database of its own: other tests create the sentinel concurrently.
     let side = support::raw(&c, "anomaly-test-side").await;
-    side.batch_execute("DROP TABLE IF EXISTS anomaly_sentinel")
+    let exists = side
+        .query_opt(
+            "SELECT 1 FROM pg_database WHERE datname = 'anomaly_sent'",
+            &[],
+        )
         .await
         .unwrap();
+    if exists.is_none() {
+        side.batch_execute("CREATE DATABASE anomaly_sent")
+            .await
+            .unwrap();
+    }
+    let url = c
+        .url_via(c.port(), "anomaly-test-sent")
+        .replace("/anomaly?", "/anomaly_sent?");
+    let ep = anomaly_adapters::pg::PgEndpoints {
+        primary: url.clone(),
+        pooler: Some(url),
+        replica: None,
+    };
+    let t = anomaly_adapters::pg::PgTarget::new("postgres", &ep, schema, None).unwrap();
+    t.teardown(&tables).await.unwrap();
+    t.teardown(&["anomaly_sentinel".to_string()]).await.unwrap();
     assert!(!t.has_sentinel().await.unwrap());
     t.init(&tables).await.unwrap();
     assert!(t.has_sentinel().await.unwrap());

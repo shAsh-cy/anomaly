@@ -114,6 +114,43 @@ async fn turso_mvcc_conformance_and_conflict() {
     support::conformance::run(&t, &tables, Isolation::Snapshot).await;
 }
 
+/// What turso 0.8.4 does with two `BEGIN CONCURRENT` writers of one row:
+/// the second COMMIT fails, and the adapter must map that to `fail`.
+#[tokio::test]
+async fn turso_mvcc_write_conflict_is_detected() {
+    let dir = support::scratch("turso-conflict");
+    let db = turso::Builder::new_local(dir.join("db").to_str().unwrap())
+        .build()
+        .await
+        .unwrap();
+    let a = db.connect().unwrap();
+    a.pragma_update("journal_mode", "'mvcc'").await.unwrap();
+    a.execute("CREATE TABLE k (id INTEGER PRIMARY KEY, v TEXT)", ())
+        .await
+        .unwrap();
+    a.execute("INSERT INTO k VALUES (1, 'x')", ())
+        .await
+        .unwrap();
+    let b = db.connect().unwrap();
+    a.execute("BEGIN CONCURRENT", ()).await.unwrap();
+    b.execute("BEGIN CONCURRENT", ()).await.unwrap();
+    a.execute("UPDATE k SET v = 'a' WHERE id = 1", ())
+        .await
+        .unwrap();
+    let second = match b.execute("UPDATE k SET v = 'b' WHERE id = 1", ()).await {
+        Ok(_) => b.execute("COMMIT", ()).await.err(),
+        Err(e) => Some(e),
+    };
+    a.execute("COMMIT", ()).await.unwrap();
+    let e = second.expect("second writer must not commit");
+    eprintln!("turso conflict error: {e:?}");
+    let class = format!("{e:?}");
+    assert!(
+        class.contains("Busy") || class.to_ascii_lowercase().contains("conflict"),
+        "{class}"
+    );
+}
+
 async fn call(
     w: &mut (impl AsyncWriteExt + Unpin),
     r: &mut (impl AsyncBufReadExt + Unpin),
