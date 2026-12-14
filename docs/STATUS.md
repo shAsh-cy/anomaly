@@ -4,10 +4,24 @@ Updated at every gate so an interrupted session can resume from here.
 
 ## Current phase
 
-Phase 1 running: W1 oracle, W2 checker, W3 reference engine, W4 runner,
-W6 UI in worktrees. W5 (Cloudflare Worker) integrated on 2026-12-14:
-133 unit tests, 100% line coverage, 24 of 24 wrangler dev integration
-cases. W7 (evidence tooling) starts after W2 and W3 land.
+Phase 2 integration in progress (2026-12-14).
+
+- W5 Cloudflare Worker: integrated. 133 unit tests, 100% line coverage, 24
+  of 24 wrangler dev integration cases.
+- W2 checker: integrated. 73 tests plus property tests; 97.2% line
+  coverage of anomaly-core and anomaly-history; a synthetic family D
+  history of 100,000 operations checks in 1.9 s (release, loaded host,
+  `cargo test --release -p anomaly-core --test bench -- --ignored
+  --nocapture`). Split of G-nonadjacent per ADR 0009.
+- W3 reference engine and workloads: integrated. Five levels, 14
+  mutations, exhaustive `explore`; 98.4% line coverage.
+- Open P0: cross-check of the checker against unmutated reference-engine
+  runs finds false positives at read-uncommitted only (35 of 320 runs:
+  `incompatible-order`, `aggregate-mismatch` caused by reads of aborted
+  writers). Being fixed in the checker; the cross-check test lands with
+  the fix.
+- Running: W1 oracle, W4 runner and adapters, W6 UI. W7 evidence tooling
+  not started.
 
 ## Preflight (2026-12-14)
 
