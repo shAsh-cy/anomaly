@@ -45,6 +45,32 @@ async function expectError(name, res, status, code) {
   check(name, ok, `got ${r.status} ${r.text.slice(0, 120)}`);
 }
 
+const NO_SENTINEL = { status: "fail", txn: [], error: "no-sentinel", bookmark: null };
+const probe = (backend) => req(backend, ["anomaly_sentinel"], [{ f: "r", tbl: 0, id: 0, out: null }]);
+const initReq = (backend) =>
+  req(backend, ["anomaly_sentinel", "anomaly_t0", "anomaly_t1_ix"], [{ f: "ins", tbl: 0, id: 0, tok: 0, attr: 0, wbit: 0, grp: 0 }]);
+
+async function sentinelCases(backend) {
+  for (const [name, body] of [
+    ["probe", probe(backend)],
+    ["workload read", req(backend, ["anomaly_t0"], [{ f: "r", tbl: 0, id: 1, out: null }])],
+    ["probe again (not created lazily)", probe(backend)],
+  ]) {
+    const r = await call(body);
+    check(`${backend} fresh state: ${name} is no-sentinel`, r.status === 200 && isDeepStrictEqual(r.json, NO_SENTINEL), `got ${r.status} ${r.text}`);
+  }
+  const init = await call(initReq(backend));
+  check(`${backend} init request`, r200(init) && init.json.status === "ok", `got ${init.status} ${init.text}`);
+  const again = await call(initReq(backend));
+  check(`${backend} repeated init is unique-violation`, r200(again) && again.json.error === "unique-violation", `got ${again.status} ${again.text}`);
+  const p = await call(probe(backend));
+  check(`${backend} probe after init reads [0]`, r200(p) && isDeepStrictEqual(p.json.txn[0]?.out, [0]), `got ${p.status} ${p.text}`);
+}
+
+function r200(r) {
+  return r.status === 200 && r.json !== null && r.cors.length === 0;
+}
+
 async function fixtureCases(backend) {
   let bookmark = null;
   for (const c of fixture) {
@@ -116,6 +142,7 @@ async function rateLimitCase() {
 }
 
 for (const backend of ["d1", "do"]) {
+  await sentinelCases(backend);
   const bm = await fixtureCases(backend);
   await semanticCases(backend, bm);
 }

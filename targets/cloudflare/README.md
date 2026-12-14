@@ -41,8 +41,8 @@ hosted services are not observed by these tests.
   at 65536 (413), JSON and schema (400), level (`unsupported`).
 - Status codes: `bad-request` 400, `unauthorized` 401, `too-large` 413,
   `rate-limited` 429, `internal` 500 with `"status":"info"` (the outcome may
-  be unknown). `unique-violation` and `unsupported` are 200 with
-  `"status":"fail"`. Failure bodies carry `"txn":[]`.
+  be unknown). `unique-violation`, `unsupported` and `no-sentinel` are 200
+  with `"status":"fail"`. Failure bodies carry `"txn":[]`.
 - Validation: unknown fields are rejected at every level; `id`, `tok` are
   safe integers `>= 0`; `attr`, `lo`, `hi` are safe integers; `grp` is in
   the `i16` range; `wbit` is in `0..=4096`; `tbl` indexes `tables`; `out`
@@ -54,13 +54,30 @@ hosted services are not observed by these tests.
   accepted and needs no extra statement, because both backends run each
   transaction with writers serialised.
 
-### Tables
+### Sentinel and tables
 
-Tables are created lazily: every transaction starts with
-`CREATE TABLE IF NOT EXISTS` (and `CREATE INDEX IF NOT EXISTS ... (attr)`
-for names ending in `_ix`) for each table it names, inside the same batch
-or `transactionSync`. The sentinel table `anomaly_sentinel` is created the
-same way, with the same schema. Schema:
+The sentinel table `anomaly_sentinel` makes `anomaly init` a precondition
+for every run (R6, contract section "Sentinel").
+
+- An init request is one whose `txn` is exactly one `ins` of `id` 0 into
+  `anomaly_sentinel`. It creates `anomaly_sentinel`, then the other tables
+  it names, then inserts row 0. A repeat returns `fail` with
+  `unique-violation`, which the client reads as already initialised.
+- Every other request first checks `sqlite_master` for `anomaly_sentinel`.
+  If it is missing the Worker returns 200
+  `{"status":"fail","txn":[],"error":"no-sentinel","bookmark":null}` and
+  runs nothing. The sentinel is never created by any other request.
+- On `do` the check runs inside the same `transactionSync` as the
+  transaction. On `d1` it is a separate query in the same session, before
+  the batch: a sentinel dropped between the check and the batch is not
+  detected. Nothing in this Worker drops tables, so only an outside change
+  to the database could hit that window.
+
+Once the sentinel exists, workload tables are created lazily: every
+transaction starts with `CREATE TABLE IF NOT EXISTS` (and
+`CREATE INDEX IF NOT EXISTS ... (attr)` for names ending in `_ix`) for each
+table it names, inside the same batch or `transactionSync`. The sentinel
+has the same schema as the workload tables. Schema:
 `id INTEGER PRIMARY KEY, trace TEXT NOT NULL, attr INTEGER NOT NULL, w TEXT NOT NULL, grp INTEGER NOT NULL`.
 `w` is the decimal text of `2^wbit`; `SUM` fetches matching `w` values and
 adds them as BigInt in the Worker, `COUNT` is SQL. Traces are stored
@@ -101,7 +118,8 @@ targets/cloudflare/scripts/test-dev.sh   # integration against wrangler dev
 ```
 
 `test-dev.sh` uses a temporary directory for the secret and the simulated
-state, picks a free port, runs the contract fixture on both backends plus
+state, picks a free port, checks `no-sentinel` on fresh state, sends the
+init request, runs the contract fixture on both backends plus
 negative cases and a rate-limit burst, stops wrangler by its PID and exits
 non-zero on any failure.
 
