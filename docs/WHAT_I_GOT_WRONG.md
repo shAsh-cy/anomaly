@@ -29,7 +29,9 @@ commits. Started by the first build.
   aggregates that no committed version set explains. The first checker
   reported `incompatible-order` and `aggregate-mismatch` on correct
   read-uncommitted executions of the reference engine. Found by the
-  reference-engine cross-check; fix pending.
+  reference-engine cross-check. Fixed: such reads are G1a, G0 counts only
+  cycles of committed transactions, and an aggregate that writes of
+  aborted or indeterminate transactions can explain is G1a-predicate.
 - **Planted-bug predictions that the reference engine contradicts** (from
   its design notes, before measurement): P3 as implemented returns a
   committed pre-delete version with its real `attr`, so neither
@@ -40,3 +42,19 @@ commits. Started by the first build.
   move cannot keep it non-decreasing in version order once concurrent
   commits reorder the moves; the generators write one fixed higher value
   per row (commit 7f4ee80).
+- **Order edges between overlapping transactions.** The first checker
+  added session and real-time edges from a transaction to the next one in
+  the session even when the first had not completed `ok` before the second
+  was invoked. The brute-force gate found false G-single-session,
+  G-single-predicate-session and G1c-session reports (935 of 1,000,000
+  random histories under strong-session snapshot isolation). Edges now go
+  only from an `ok` completion to a later invocation.
+- **An update was assumed to take effect after a live read.** After a read
+  saw the row, a later `ap` in the same transaction was assumed to apply,
+  which produced false `internal` reports when the row had in fact been
+  absent for the write. An update now counts as applied only after the
+  transaction's own earlier write of the row did.
+- **Writes between another transaction's two writes.** The first checker
+  ordered every written version and so reported G0 where the precise
+  reading is G1b (ADR 0010); at read-uncommitted, which allows G1b, that
+  was a false positive. Version orders now contain installed versions only.
