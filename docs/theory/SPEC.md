@@ -67,9 +67,17 @@ nanoseconds, and optionally `endpoint` and `error`.
   states how it treats them and must stay sound when their position is
   unknown.
 - The `attr` of a version is known when the writer of its last token is
-  known and every write since the row's insert is known (`ins`, `mv` and
-  `ups` set it, `ap` keeps it), or when a predicate read returned that
-  version with its `attr`.
+  known and every write since the row's insert is known (`ins` sets it,
+  `mv` sets it, `ap` keeps it, `ups` sets it only when it inserts the row
+  and keeps it otherwise), or when a predicate read returned that version
+  with its `attr` (ADR 0010).
+- Every update (`ap`, `mv`, `del`, `ups`) is read-modify-write: it reads
+  the version it replaces, the token before its own in any trace, or
+  `absent` or `tombstone` when it found no row and changed nothing. That
+  read is an item read for every rule (ADR 0010).
+- Order edges (process, session, real-time) go from a transaction that
+  completed with `ok` to one invoked after that completion; never between
+  overlapping transactions.
 
 ## 4. Inference rules (hypotheses H1 to H8)
 
@@ -124,6 +132,35 @@ satisfy P.
   possibly not committed and contributes no edges. A `fail` transaction
   whose token is observed yields `G1a` (item) or `G1a-predicate`. Reads of
   tokens that are not a transaction's final write to that row yield `G1b`.
+
+
+### 4.1 Amendments after the soundness review (2026-12-14)
+
+`SOUNDNESS.md` refutes parts of H3, H4, H5, H6 and H8 with counterexample
+histories checked by the oracle. These replacements are normative; the
+original text above is kept as the record of the hypotheses.
+
+- **H3 (replaced).** `C(x, R)` ranges over every version some completion
+  may hold: `absent`, the observed prefix L, every version that unobserved
+  writes of `ok` or `info` transactions may create after L, and the
+  tombstone of any delete by an `ok` or `info` transaction (under
+  read-uncommitted, `fail` transactions too).
+- **H4 wr half (replaced).** H4 adds no `wr` edge for rows R did not
+  return: `absent` is always a candidate, so `lo` is always `absent`.
+- **H4 rw half (replaced).** Add `R =>rw writer(succ(hi))` only when the
+  last version of L satisfies P, no `ok` or `info` transaction deletes x,
+  and every unobserved `mv` or `ups` of x by an `ok` or `info` transaction
+  sets an `attr` satisfying P; skip rows that R's own transaction writes.
+- **H5 (narrowed).** Exactness is not claimed. Family A meets the H4 rw
+  condition by construction; family B needs no delete of the row.
+- **H6 (narrowed).** Relevance and "could match" range over the H3 set;
+  the membership edge applies only when the first matching version is its
+  writer's final write to the row.
+- **H8 (narrowed).** Under read-uncommitted, an observed `info` writer may
+  have aborted: G0 counts only cycles of `ok` transactions, and definite-bug
+  classes must not rely on `info` or `fail` writers having committed.
+- **Order edges.** See section 3: only from a completed `ok` transaction to
+  one invoked after it completed.
 
 ## 5. Anomaly taxonomy and models
 

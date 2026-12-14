@@ -11,3 +11,4 @@ accident:
 - History shrinking beyond witness minimisation.
 - Any server-side hosting of the checker.
 - User accounts.
+- A dedicated dirty-write (ANSI P0) class for writes over uncommitted versions (reported as G1b today, ADR 0010).
