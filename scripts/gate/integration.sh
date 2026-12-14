@@ -1,5 +1,14 @@
 #!/usr/bin/env bash
-# Gate stage: integration. Phase 0 placeholder; replaced when the stage is built.
-# Listed in docs/STATUS.md under "Gate stages not yet live".
+# Gate stage: integration tests against local PostgreSQL, SQLite and Turso.
+# ANOMALY_PG_BIN comes from tools/oracles/env.sh; without it the
+# PostgreSQL tests would skip, so this stage refuses to run.
 set -euo pipefail
-echo "gate stage 'integration' ($*): not built yet, see docs/STATUS.md"
+cd "$(dirname "$0")/../.."
+. tools/oracles/env.sh
+if [ ! -x "${ANOMALY_PG_BIN:-}/postgres" ]; then
+  echo "integration: PostgreSQL not found; set ANOMALY_PG_BIN" >&2
+  exit 1
+fi
+cargo test --locked -q -p anomaly-adapters -p anomaly-runner -p anomaly-faultproxy -p anomaly-cli
+# Reference-engine cross-check of the checker: no false positives (R2).
+cargo test --locked --release -q -p anomaly-core --test refdb_crosscheck

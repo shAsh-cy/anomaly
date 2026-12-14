@@ -38,15 +38,33 @@ async fn fixture_server() -> String {
                 return (404, String::new());
             }
             if !authorised(&r) {
-                return (401, json!({"status": "fail", "error": "unauthorized", "txn": [], "bookmark": null}).to_string());
+                return (
+                    401,
+                    json!({"status": "fail", "error": "unauthorized", "txn": [], "bookmark": null})
+                        .to_string(),
+                );
             }
             let body: Value = serde_json::from_slice(&r.body).unwrap();
-            if body["tables"] == json!(["anomaly_sentinel"]) {
-                return (200, json!({"status": "ok", "error": null, "bookmark": null, "txn": [{"f": "r", "tbl": 0, "id": 0, "out": []}]}).to_string());
+            if body["tables"][0] == json!("anomaly_sentinel") {
+                // Init request: echo the insert. Probe: row 0 exists.
+                let txn = if body["txn"][0]["f"] == "ins" {
+                    body["txn"].clone()
+                } else {
+                    json!([{"f": "r", "tbl": 0, "id": 0, "out": [0]}])
+                };
+                return (
+                    200,
+                    json!({"status": "ok", "error": null, "bookmark": null, "txn": txn})
+                        .to_string(),
+                );
             }
             match cases.iter().find(|c| c["request"] == body) {
                 Some(c) => (200, c["response"].to_string()),
-                None => (400, json!({"status": "fail", "error": "bad-request", "txn": [], "bookmark": null}).to_string()),
+                None => (
+                    400,
+                    json!({"status": "fail", "error": "bad-request", "txn": [], "bookmark": null})
+                        .to_string(),
+                ),
             }
         }
     })
@@ -110,7 +128,9 @@ async fn errors_and_refusals() {
         TxnOutcome::Fail { .. }
     ));
     assert!(t.connect(EndpointKind::Replica).await.is_err());
-    t.init(&[]).await.unwrap();
+    assert!(t.init(&[]).await.is_err());
+    let good = WorkerTarget::new(&url, SECRET, Backend::Do, &schema(), None).unwrap();
+    good.init(&["anomaly_t0".to_string()]).await.unwrap();
     assert!(matches!(
         t.teardown(&[]).await,
         Err(TargetError::Unsupported(_))

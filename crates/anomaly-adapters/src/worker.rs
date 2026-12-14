@@ -211,6 +211,19 @@ fn outcome(r: TxnResponse, sent: usize) -> TxnOutcome {
     }
 }
 
+impl WorkerTarget {
+    /// A one-off client for the given table list, sharing credentials.
+    fn probe(&self, tables: Vec<String>) -> Inner {
+        Inner {
+            base: self.inner.base.clone(),
+            secret: self.inner.secret.clone(),
+            backend: self.inner.backend,
+            tables,
+            client: self.inner.client.clone(),
+        }
+    }
+}
+
 impl Target for WorkerTarget {
     fn name(&self) -> &str {
         match self.inner.backend {
@@ -227,10 +240,32 @@ impl Target for WorkerTarget {
         self.budget.as_ref()
     }
 
-    fn init<'a>(&'a self, _tables: &'a [String]) -> BoxFuture<'a, Result<(), TargetError>> {
-        // The Worker owns its schema and allowlist (targets/cloudflare);
-        // the client never sends DDL.
-        Box::pin(async { Ok(()) })
+    fn init<'a>(&'a self, tables: &'a [String]) -> BoxFuture<'a, Result<(), TargetError>> {
+        // The client never sends DDL: an init request (one insert of row 0
+        // into the sentinel table) makes the Worker create the sentinel and
+        // the named tables (docs/schema/worker-contract.md, "Sentinel").
+        Box::pin(async move {
+            let mut names = vec![SENTINEL_TABLE.to_string()];
+            names.extend(tables.iter().filter(|t| *t != SENTINEL_TABLE).cloned());
+            let txn = [Mop::Ins {
+                tbl: 0,
+                id: 0,
+                tok: 0,
+                attr: 0,
+                wbit: 0,
+                grp: 0,
+            }];
+            match self.probe(names).post(&txn, None).await {
+                Ok(r) if r.status == "ok" => Ok(()),
+                Ok(r) if r.error.as_deref() == Some("unique-violation") => Ok(()),
+                Err(TxnOutcome::Fail { error }) if error == "unique-violation" => Ok(()),
+                Ok(r) => Err(TargetError::Connection(format!(
+                    "init refused: {}",
+                    r.error.unwrap_or_default()
+                ))),
+                Err(_) => Err(TargetError::Connection("init request failed".into())),
+            }
+        })
     }
 
     fn has_sentinel(&self) -> BoxFuture<'_, Result<bool, TargetError>> {
@@ -238,13 +273,7 @@ impl Target for WorkerTarget {
         // read of row 0 of the sentinel table, which must be in the
         // Worker's allowlist and exist; any other answer means "missing".
         Box::pin(async move {
-            let probe = Inner {
-                base: self.inner.base.clone(),
-                secret: self.inner.secret.clone(),
-                backend: self.inner.backend,
-                tables: vec![SENTINEL_TABLE.to_string()],
-                client: self.inner.client.clone(),
-            };
+            let probe = self.probe(vec![SENTINEL_TABLE.to_string()]);
             let txn = [Mop::R {
                 tbl: 0,
                 id: 0,
@@ -252,7 +281,10 @@ impl Target for WorkerTarget {
                 out: None,
             }];
             match probe.post(&txn, None).await {
-                Ok(r) => Ok(r.status == "ok"),
+                // Initialised only if row 0 exists: `no-sentinel` (a `fail`)
+                // or an empty trace means `anomaly init` was not run.
+                Ok(r) => Ok(r.status == "ok"
+                    && matches!(r.txn.first(), Some(Mop::R { out: Some(t), .. }) if !t.is_empty())),
                 Err(TxnOutcome::Fail { .. }) => Ok(false),
                 Err(_) => Err(TargetError::Connection("sentinel probe failed".into())),
             }
