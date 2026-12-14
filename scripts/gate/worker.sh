@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Gate stage: worker. Phase 0 placeholder; replaced when the stage is built.
-# Listed in docs/STATUS.md under "Gate stages not yet live".
+# Gate stage: Worker tests under wrangler dev (local simulation only).
 set -euo pipefail
-echo "gate stage 'worker' ($*): not built yet, see docs/STATUS.md"
+cd "$(dirname "$0")/../.."
+export WRANGLER_SEND_METRICS=false CLOUDFLARE_CF_FETCH_ENABLED=false WRANGLER_NO_SKILLS_UPDATE_PROMPTS=true
+targets/cloudflare/scripts/test-dev.sh
