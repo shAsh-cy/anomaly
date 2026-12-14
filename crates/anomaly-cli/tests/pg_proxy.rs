@@ -17,13 +17,14 @@ fn repo() -> PathBuf {
     p.canonicalize().unwrap_or(p)
 }
 
-fn psql(bin: &Path, port: u16, sql: &str) {
+fn psql(bin: &Path, c: &PgCluster, sql: &str) {
     let out = Command::new(bin.join("psql"))
+        .env("PGPASSWORD", c.password().unwrap())
         .args([
             "-h",
             "127.0.0.1",
             "-p",
-            &port.to_string(),
+            &c.port().to_string(),
             "-U",
             "anomaly",
             "-d",
@@ -107,12 +108,12 @@ async fn proxy_reset_while_idle_and_during_commit() {
     // A deferred trigger makes COMMIT take a second; the reset lands in it.
     psql(
         &bin,
-        c.port(),
+        &c,
         "CREATE OR REPLACE FUNCTION anomaly_test_slow() RETURNS trigger AS $$ BEGIN PERFORM pg_sleep(1); RETURN NULL; END $$ LANGUAGE plpgsql",
     );
     psql(
         &bin,
-        c.port(),
+        &c,
         "CREATE CONSTRAINT TRIGGER slow_commit AFTER UPDATE ON anomaly_pgproxy DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION anomaly_test_slow()",
     );
     let run = tokio::spawn(async move {

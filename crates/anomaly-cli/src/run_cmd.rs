@@ -162,6 +162,8 @@ pub struct RunArgs {
     pub keep_tables: bool,
     /// Runs directory.
     pub runs_dir: PathBuf,
+    /// Budget ledger directory, one per user.
+    pub budget_dir: PathBuf,
 }
 
 fn family(w: &str) -> Result<Family> {
@@ -240,6 +242,7 @@ fn config(
         txn_timeout: Duration::from_secs(if drops { 1 } else { 10 }),
         faults: args.faults,
         runs_dir: args.runs_dir,
+        budget_dir: args.budget_dir,
         repo_root: root.to_path_buf(),
         retention: Retention::default(),
         cost: built.cost.clone(),

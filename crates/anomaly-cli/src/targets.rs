@@ -71,10 +71,13 @@ pub fn local_cluster(root: &Path) -> Result<PgCluster> {
     ))
 }
 
-fn local_pg_url(port: u16) -> String {
-    var("ANOMALY_PG_URL").unwrap_or_else(|| {
-        format!("postgres://anomaly@127.0.0.1:{port}/anomaly?application_name=anomaly-run")
-    })
+/// `ANOMALY_PG_URL`, or the local cluster's URL with its generated
+/// password.
+fn local_pg_url(root: &Path, port: u16) -> Result<String> {
+    match var("ANOMALY_PG_URL") {
+        Some(u) => Ok(u),
+        None => Ok(local_cluster(root)?.url_via(port, "anomaly-run")),
+    }
 }
 
 fn hosted_cost(neon: bool) -> CostModel {
@@ -128,7 +131,7 @@ pub async fn build(
         "postgres" => {
             let port = pg_port.map_or_else(local_pg_port, Ok)?;
             let ep = PgEndpoints {
-                primary: local_pg_url(port),
+                primary: local_pg_url(root, port)?,
                 pooler: var("ANOMALY_PG_POOLER_URL"),
                 replica: var("ANOMALY_PG_REPLICA_URL"),
             };

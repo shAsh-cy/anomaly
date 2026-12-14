@@ -29,12 +29,12 @@ Edit `.env` with a text editor; never paste secrets on a command line
 its values.
 
 Budgets are enforced in code (`crates/anomaly-adapters/src/budgets.rs`)
-and usage is kept per UTC day or month in `runs/budget/<target>.json`.
+and usage is kept per UTC day or month in `$XDG_STATE_HOME/anomaly/budget/<target>.json` (default `~/.local/state/anomaly/budget/`).
 Every hosted run is limited to 5 transactions per second. Check the
 ledger before and after each run:
 
 ```sh
-cat runs/budget/neon.json runs/budget/libsql.json runs/budget/d1.json runs/budget/do.json 2>/dev/null
+cat "${XDG_STATE_HOME:-$HOME/.local/state}"/anomaly/budget/{neon,libsql,d1,do}.json 2>/dev/null
 ```
 
 | Target | Budget | Period |

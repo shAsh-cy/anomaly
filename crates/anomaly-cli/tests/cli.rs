@@ -37,6 +37,8 @@ fn anomaly(dir: &Path, args: &[&str], env: &[(&str, &str)]) -> Output {
     ] {
         c.env_remove(k);
     }
+    // The per-user budget directory, kept inside the scratch directory.
+    c.env("XDG_STATE_HOME", dir.join(".state"));
     for (k, v) in env {
         c.env(k, v);
     }

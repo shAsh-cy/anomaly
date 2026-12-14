@@ -167,6 +167,7 @@ fn dispatch(cli: Cli) -> anyhow::Result<i32> {
                 max_txns,
                 keep_tables,
                 runs_dir: root.join("runs"),
+                budget_dir: anomaly_runner::ledger::user_budget_dir()?,
             };
             runtime()?.block_on(run_cmd::run(args, &root))
         }
