@@ -290,3 +290,136 @@ async fn statuses_and_bookmarks() {
     assert_eq!(seen[0]["level"], json!("serializable"));
     assert_eq!(seen[0]["backend"], json!("d1"));
 }
+
+fn read_one() -> [Mop; 1] {
+    [Mop::R {
+        tbl: 0,
+        id: 1,
+        lock: false,
+        out: None,
+    }]
+}
+
+#[tokio::test]
+async fn response_bodies_are_capped() {
+    // Just under the cap is read; above it, with or without a declared
+    // length, the outcome is `info` (the transaction may have committed).
+    let cap = anomaly_adapters::http::MAX_RESPONSE_BYTES;
+    for (pad, with_length, ok) in [
+        (cap - 100, true, true),
+        (cap + 1, true, false),
+        (cap + 1, false, false),
+    ] {
+        let addr = support::http::serve_raw(support::http::big_response(pad, with_length)).await;
+        let t = WorkerTarget::new(
+            &format!("http://{addr}"),
+            SECRET,
+            Backend::D1,
+            &schema(),
+            None,
+        )
+        .unwrap();
+        let mut s = t.connect(EndpointKind::Primary).await.unwrap();
+        let o = s.execute(&read_one(), Isolation::Serializable).await;
+        if ok {
+            // The canned body has an empty `txn`: a result-count mismatch.
+            assert!(
+                matches!(o, TxnOutcome::Info { ref error, .. } if error.contains("result count")),
+                "{o:?}"
+            );
+        } else {
+            assert!(
+                matches!(o, TxnOutcome::Info { ref error, .. } if error.contains("response above")),
+                "{o:?}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn quota_exhausted_is_a_distinct_failure() {
+    let addr = serve(|_r: Req| async {
+        (
+            429,
+            json!({"status": "fail", "error": "quota-exhausted", "txn": [], "bookmark": null})
+                .to_string(),
+        )
+    })
+    .await;
+    let t = WorkerTarget::new(
+        &format!("http://{addr}"),
+        SECRET,
+        Backend::Do,
+        &schema(),
+        None,
+    )
+    .unwrap();
+    let mut s = t.connect(EndpointKind::Primary).await.unwrap();
+    assert_eq!(
+        s.execute(&read_one(), Isolation::Serializable).await,
+        TxnOutcome::Fail {
+            error: anomaly_adapters::worker::QUOTA_EXHAUSTED.into()
+        }
+    );
+}
+
+#[tokio::test]
+async fn redirects_are_not_followed() {
+    let hits = Arc::new(Mutex::new(0u32));
+    let h = Arc::clone(&hits);
+    let other = serve(move |_r: Req| {
+        let h = Arc::clone(&h);
+        async move {
+            *h.lock().unwrap() += 1;
+            (200, String::new())
+        }
+    })
+    .await;
+    let redirect = Arc::new(
+        format!(
+            "HTTP/1.1 307 X\r\nLocation: http://{other}/v1/txn\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        )
+        .into_bytes(),
+    );
+    let addr = support::http::serve_raw(redirect).await;
+    let t = WorkerTarget::new(
+        &format!("http://{addr}"),
+        SECRET,
+        Backend::Do,
+        &schema(),
+        None,
+    )
+    .unwrap();
+    let mut s = t.connect(EndpointKind::Primary).await.unwrap();
+    let o = s.execute(&read_one(), Isolation::Serializable).await;
+    assert!(
+        matches!(o, TxnOutcome::Info { ref error, .. } if error == "http 307"),
+        "{o:?}"
+    );
+    assert_eq!(*hits.lock().unwrap(), 0);
+}
+
+#[test]
+fn backslash_urls_are_hosted() {
+    // reqwest would connect to evil.example; it must not count as local.
+    assert!(matches!(
+        WorkerTarget::new(
+            "http://evil.example\\@127.0.0.1:8787",
+            SECRET,
+            Backend::D1,
+            &schema(),
+            None
+        ),
+        Err(TargetError::InsecureEndpoint)
+    ));
+    assert!(matches!(
+        WorkerTarget::new(
+            "https://evil.example\\@127.0.0.1:8787",
+            SECRET,
+            Backend::D1,
+            &schema(),
+            None
+        ),
+        Err(TargetError::BudgetExhausted(_))
+    ));
+}

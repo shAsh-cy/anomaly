@@ -3,8 +3,9 @@
 //! statement is a request carrying the stream's baton, so the transaction
 //! is interactive like the other SQL adapters.
 
-use crate::common::{Schema, check_http_url};
+use crate::common::Schema;
 use crate::driver::{ErrClass, ExecError, SqlExec, drive};
+use crate::http::{HttpEndpoint, MAX_RESPONSE_BYTES, read_capped};
 use crate::sql::{Dialect, Stmt, StmtOut, Val};
 use crate::sqlite::{begin_for, sqlite_family_ops};
 use anomaly_history::Mop;
@@ -15,10 +16,9 @@ use anomaly_target::{
 use serde::{Deserialize, Serialize};
 use serde_json::{Value as Json, json};
 use std::sync::Arc;
-use std::time::Duration;
 
 struct Inner {
-    pipeline: String,
+    pipeline: reqwest::Url,
     token: String,
     client: reqwest::Client,
 }
@@ -127,7 +127,7 @@ impl Inner {
         let lost = |m: String| ExecError::new(ErrClass::Lost, &m);
         let resp = self
             .client
-            .post(&self.pipeline)
+            .post(self.pipeline.clone())
             .bearer_auth(&self.token)
             .json(&PipelineReq { baton, requests })
             .send()
@@ -137,9 +137,11 @@ impl Inner {
         if !status.is_success() {
             return Err(lost(format!("http {}", status.as_u16())));
         }
-        resp.json::<PipelineResp>()
+        let body = read_capped(resp, MAX_RESPONSE_BYTES)
             .await
-            .map_err(|e| lost(e.without_url().to_string()))
+            .map_err(|e| lost(e.to_string()))?;
+        serde_json::from_slice::<PipelineResp>(&body)
+            .map_err(|_| lost("malformed pipeline response".into()))
     }
 
     /// Run statements on a fresh stream and close it.
@@ -189,23 +191,17 @@ impl LibsqlTarget {
         schema: Schema,
         budget: Option<Budget>,
     ) -> Result<Self, TargetError> {
-        let hosted = check_http_url(url)?;
+        let ep = HttpEndpoint::parse(url)?;
+        let hosted = ep.hosted();
         if hosted && budget.is_none() {
             return Err(TargetError::BudgetExhausted(
                 "a hosted libSQL target needs a budget".into(),
             ));
         }
-        let base = url
-            .strip_prefix("libsql://")
-            .map_or_else(|| url.to_string(), |h| format!("https://{h}"));
-        let client = reqwest::Client::builder()
-            .timeout(Duration::from_secs(30))
-            .https_only(hosted)
-            .build()
-            .map_err(|e| TargetError::Connection(e.without_url().to_string()))?;
+        let client = ep.client()?;
         Ok(LibsqlTarget {
             inner: Arc::new(Inner {
-                pipeline: format!("{}/v2/pipeline", base.trim_end_matches('/')),
+                pipeline: ep.join("/v2/pipeline"),
                 token: token.to_string(),
                 client,
             }),
@@ -381,7 +377,7 @@ mod tests {
             Some(crate::budgets::turso_cloud()),
         )
         .unwrap();
-        assert_eq!(t.inner.pipeline, "https://db.example/v2/pipeline");
+        assert_eq!(t.inner.pipeline.as_str(), "https://db.example/v2/pipeline");
         assert!(t.capabilities().hosted);
         assert_eq!(format!("{t:?}"), "LibsqlTarget { .. }");
     }

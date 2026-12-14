@@ -98,3 +98,41 @@ async fn read_req(sock: &mut tokio::net::TcpStream) -> Option<Req> {
         body,
     })
 }
+
+/// Serve one canned raw response (status line, headers and body as
+/// given) to every connection, after reading the request.
+pub async fn serve_raw(response: Arc<Vec<u8>>) -> SocketAddr {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        while let Ok((mut sock, _)) = listener.accept().await {
+            let r = Arc::clone(&response);
+            tokio::spawn(async move {
+                if read_req(&mut sock).await.is_none() {
+                    return;
+                }
+                let _ = sock.write_all(&r).await;
+                let _ = sock.shutdown().await;
+            });
+        }
+    });
+    addr
+}
+
+/// A 200 response whose JSON body is `pad` bytes long, with or without a
+/// `Content-Length` header (without one, the body ends at close).
+pub fn big_response(pad: usize, with_length: bool) -> Arc<Vec<u8>> {
+    let body = format!(
+        "{{\"status\":\"ok\",\"txn\":[],\"error\":null,\"bookmark\":\"{}\"}}",
+        "x".repeat(pad)
+    );
+    let length = if with_length {
+        format!("Content-Length: {}\r\n", body.len())
+    } else {
+        String::new()
+    };
+    let head = format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n{length}Connection: close\r\n\r\n"
+    );
+    Arc::new([head.into_bytes(), body.into_bytes()].concat())
+}

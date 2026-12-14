@@ -7,7 +7,7 @@ mod support;
 
 use anomaly_adapters::libsql::LibsqlTarget;
 use anomaly_history::Mop;
-use anomaly_target::{EndpointKind, Isolation, Target, TxnOutcome};
+use anomaly_target::{EndpointKind, Isolation, Target, TargetError, TxnOutcome};
 use rusqlite::types::ValueRef;
 use rusqlite::{Connection, ErrorCode};
 use serde_json::{Value, json};
@@ -176,4 +176,24 @@ async fn transport_errors() {
     assert!(t.connect(EndpointKind::Replica).await.is_err());
     assert!(t.init(&["x".into()]).await.is_err());
     assert!(t.teardown(&["x".into()]).await.is_err());
+}
+
+#[tokio::test]
+async fn response_bodies_are_capped() {
+    let cap = anomaly_adapters::http::MAX_RESPONSE_BYTES;
+    for with_length in [true, false] {
+        let addr =
+            support::http::serve_raw(support::http::big_response(cap + 1, with_length)).await;
+        let t = LibsqlTarget::new(
+            &format!("http://{addr}"),
+            "tok",
+            support::schema("lb"),
+            None,
+        )
+        .unwrap();
+        match t.has_sentinel().await {
+            Err(TargetError::Connection(m)) => assert!(m.contains("response above"), "{m}"),
+            other => panic!("{other:?}"),
+        }
+    }
 }

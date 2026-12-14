@@ -2,7 +2,8 @@
 //! one `POST /v1/txn` per transaction, bearer secret, D1 bookmarks kept per
 //! session. TLS is required for any host but this machine.
 
-use crate::common::{Schema, check_http_url};
+use crate::common::Schema;
+use crate::http::{BodyError, HttpEndpoint, MAX_RESPONSE_BYTES, read_capped};
 use anomaly_history::Mop;
 use anomaly_target::{
     BoxFuture, Budget, Capabilities, EndpointKind, Isolation, SENTINEL_TABLE, Session, Target,
@@ -10,7 +11,10 @@ use anomaly_target::{
 };
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
-use std::time::Duration;
+
+/// Error code of a 429 refused by the Worker's daily quota: no retry
+/// will succeed before the next UTC day.
+pub const QUOTA_EXHAUSTED: &str = "quota-exhausted";
 
 /// Largest weight exponent the Worker accepts.
 pub const MAX_WORKER_WBIT: u32 = 4096;
@@ -45,7 +49,7 @@ struct TxnResponse {
 }
 
 struct Inner {
-    base: String,
+    endpoint: reqwest::Url,
     secret: String,
     backend: Backend,
     tables: Vec<String>,
@@ -95,20 +99,17 @@ impl WorkerTarget {
         schema: &Schema,
         budget: Option<Budget>,
     ) -> Result<Self, TargetError> {
-        let hosted = check_http_url(url)?;
+        let ep = HttpEndpoint::parse(url)?;
+        let hosted = ep.hosted();
         if hosted && budget.is_none() {
             return Err(TargetError::BudgetExhausted(
                 "a hosted Worker target needs a budget".into(),
             ));
         }
-        let client = reqwest::Client::builder()
-            .timeout(Duration::from_secs(30))
-            .https_only(hosted)
-            .build()
-            .map_err(|e| TargetError::Connection(e.without_url().to_string()))?;
+        let client = ep.client()?;
         Ok(WorkerTarget {
             inner: Arc::new(Inner {
-                base: url.trim_end_matches('/').to_string(),
+                endpoint: ep.join("/v1/txn"),
                 secret: secret.to_string(),
                 backend,
                 tables: schema.tables().to_vec(),
@@ -139,7 +140,7 @@ impl Inner {
         };
         let resp = self
             .client
-            .post(format!("{}/v1/txn", self.base))
+            .post(self.endpoint.clone())
             .bearer_auth(&self.secret)
             .json(&body)
             .send()
@@ -158,12 +159,23 @@ impl Inner {
                 }
             })?;
         let status = resp.status();
-        let text = resp.text().await.map_err(|e| TxnOutcome::Info {
-            error: format!("connection: {}", e.without_url()),
-            partial: Vec::new(),
-        })?;
+        // A body that is too large or cut off may follow a commit.
+        let text = read_capped(resp, MAX_RESPONSE_BYTES)
+            .await
+            .map_err(|e| TxnOutcome::Info {
+                error: match e {
+                    BodyError::TooLarge => format!("protocol: {e}"),
+                    BodyError::Io(m) => format!("connection: {m}"),
+                },
+                partial: Vec::new(),
+            })?;
+        let code = || {
+            serde_json::from_slice::<TxnResponse>(&text)
+                .ok()
+                .and_then(|r| r.error)
+        };
         match status.as_u16() {
-            200 => serde_json::from_str(&text).map_err(|_| TxnOutcome::Info {
+            200 => serde_json::from_slice(&text).map_err(|_| TxnOutcome::Info {
                 error: "protocol: malformed response".into(),
                 partial: Vec::new(),
             }),
@@ -180,15 +192,15 @@ impl Inner {
             413 => Err(TxnOutcome::Fail {
                 error: "too-large".into(),
             }),
+            // `quota-exhausted` (the Worker's daily cap) or `rate-limited`.
             429 => Err(TxnOutcome::Fail {
-                error: "rate-limited".into(),
+                error: code()
+                    .filter(|c| c == QUOTA_EXHAUSTED)
+                    .unwrap_or_else(|| "rate-limited".into()),
             }),
             // `internal` (500) may have committed.
             s => Err(TxnOutcome::Info {
-                error: serde_json::from_str::<TxnResponse>(&text)
-                    .ok()
-                    .and_then(|r| r.error)
-                    .unwrap_or_else(|| format!("http {s}")),
+                error: code().unwrap_or_else(|| format!("http {s}")),
                 partial: Vec::new(),
             }),
         }
@@ -215,7 +227,7 @@ impl WorkerTarget {
     /// A one-off client for the given table list, sharing credentials.
     fn probe(&self, tables: Vec<String>) -> Inner {
         Inner {
-            base: self.inner.base.clone(),
+            endpoint: self.inner.endpoint.clone(),
             secret: self.inner.secret.clone(),
             backend: self.inner.backend,
             tables,

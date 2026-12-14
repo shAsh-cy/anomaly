@@ -7,6 +7,8 @@
 pub mod budgets;
 pub mod common;
 pub mod driver;
+#[cfg(feature = "http")]
+pub mod http;
 pub mod sql;
 
 #[cfg(all(feature = "http", feature = "sqlite"))]

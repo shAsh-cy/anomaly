@@ -223,30 +223,6 @@ pub fn is_local_host(host: &str) -> bool {
             .is_ok_and(|ip| ip.is_loopback())
 }
 
-/// Host part of an `http(s)://` or `libsql://` URL, without port or userinfo.
-pub fn url_host(url: &str) -> Option<&str> {
-    let after = url.split_once("://")?.1;
-    let authority = after.split(['/', '?', '#']).next()?;
-    let hostport = authority.rsplit_once('@').map_or(authority, |(_, h)| h);
-    if let Some(v6) = hostport.strip_prefix('[') {
-        return v6.split_once(']').map(|(h, _)| h);
-    }
-    let host = hostport.split(':').next()?;
-    (!host.is_empty()).then_some(host)
-}
-
-/// Require TLS for any non-local HTTP endpoint. Returns whether the
-/// endpoint is hosted (not on this machine).
-pub fn check_http_url(url: &str) -> Result<bool, TargetError> {
-    let host = url_host(url).ok_or_else(|| TargetError::Connection("malformed URL".into()))?;
-    let local = is_local_host(host);
-    let secure = url.starts_with("https://") || url.starts_with("libsql://");
-    if !(secure || local && url.starts_with("http://")) {
-        return Err(TargetError::InsecureEndpoint);
-    }
-    Ok(!local)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -323,16 +299,5 @@ mod tests {
         assert!(is_local_host("127.0.0.1"));
         assert!(is_local_host("[::1]"));
         assert!(!is_local_host("db.example.com"));
-        assert_eq!(url_host("https://u:p@h.example:443/x"), Some("h.example"));
-        assert_eq!(url_host("http://[::1]:8080/"), Some("::1"));
-        assert_eq!(url_host("nope"), None);
-        assert!(!check_http_url("http://127.0.0.1:9/").unwrap());
-        assert!(check_http_url("https://x.example/").unwrap());
-        assert!(check_http_url("libsql://db-org.turso.io").unwrap());
-        assert!(matches!(
-            check_http_url("http://x.example/"),
-            Err(TargetError::InsecureEndpoint)
-        ));
-        assert!(check_http_url("garbage").is_err());
     }
 }
