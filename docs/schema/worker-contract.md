@@ -33,3 +33,21 @@ D1 runs the transaction as one batch; reads inside a batch cannot feed
 later writes, which the workload does not need. The Durable Object backend
 runs it inside `transactionSync`. `bookmark` is the D1 Sessions API
 bookmark; the client passes back the last one it received in a session.
+
+## Sentinel (amended 2026-12-14)
+
+The sentinel table makes `anomaly init` a precondition for every run (R6).
+
+- An *init request* is one whose `txn` is exactly one `ins` into the table
+  `anomaly_sentinel` with `id` 0. It creates `anomaly_sentinel` (if absent),
+  then the other tables named in `tables`, then inserts row 0. Repeating it
+  returns `fail` with `unique-violation`, which the client treats as
+  already initialised.
+- Every other request first checks that `anomaly_sentinel` exists. If it
+  does not, the Worker returns 200 with
+  `{"status":"fail","txn":[],"error":"no-sentinel","bookmark":null}` and
+  runs nothing. Workload tables are still created lazily once the sentinel
+  exists.
+- The client's sentinel check is a read of `anomaly_sentinel` id 0: `ok`
+  with a non-empty trace means initialised; `no-sentinel`, or `ok` with an
+  empty trace, means not initialised.
