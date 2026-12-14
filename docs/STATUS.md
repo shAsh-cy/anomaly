@@ -92,22 +92,29 @@ Pending preflight items:
   against the oracle and 0 false positives in 40,000 reference-engine
   histories across all levels and families.
 
-## Open security findings (review of 60ecfdc, 2026-12-14)
+## Security review (of 60ecfdc, 2026-12-14)
 
-No critical findings. Being fixed; no hosted run may happen until M1 to M4
-are closed.
+No critical findings. Fixed, each with a regression test:
+- M1: HTTP endpoints are parsed once with the client's own URL parser;
+  plain http only for loopback; no userinfo, redirects off.
+- M2: a PostgreSQL endpoint is local only if every host and hostaddr is
+  loopback or a socket.
+- M3: one budget ledger per user (`/anomaly/budget`), held
+  under a lock file for the whole run; a concurrent run is refused.
+- M4: the Worker caps 64 micro-operations per request and charges daily
+  quotas per row written and per transaction (10,000 each per backend),
+  failing closed with 429 `quota-exhausted`; predicate reads return at
+  most 1000 rows.
+- Low: Elle JSON import without an intermediate tree; cleanup rows
+  reserved before inserts; local PostgreSQL cluster requires a generated
+  password and a 0700 socket; the Worker sentinel is read-only except the
+  init request; response bodies capped at 8 MiB.
 
-- M1: a backslash in a Worker or libSQL URL is read as local by the URL
-  check but as a remote host by the HTTP client (TLS and budget skipped).
-- M2: a PostgreSQL `hostaddr` parameter bypasses the local-host test.
-- M3: the budget ledger is per working tree and not locked; concurrent
-  runs each spend the full limit.
-- M4: the Worker rate limit counts requests, not rows written, and
-  unauthenticated requests are not limited.
-- Low: Elle JSON import memory before limits; cleanup rows charged after
-  the budget check; local PostgreSQL cluster uses trust authentication;
-  any authenticated caller can delete the Worker sentinel row; unbounded
-  response bodies; findings path when run outside the repository.
+Still open: running the CLI from outside this repository can place
+`findings/private/` where it is not git-ignored (L6). Residual risks are
+in `docs/THREAT_MODEL.md`: unauthenticated Worker traffic is bounded only
+by a WAF rule the owner adds; `agg sum` has no row cap; stale-lock
+takeover works on Linux only.
 
 ## Gate stages not yet live
 
