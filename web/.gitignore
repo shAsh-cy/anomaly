@@ -1,0 +1,6 @@
+/src/wasm/
+/e2e/screenshots/
+/test-results/
+/playwright-report/
+/dist/
+/dist-e2e/
