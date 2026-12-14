@@ -55,16 +55,26 @@ pub struct PgTarget {
     budget: Option<Budget>,
 }
 
+/// Whether every place tokio-postgres may connect to is on this machine.
+/// It connects to `hostaddr` when one is set, so a loopback `host` with a
+/// remote `hostaddr` is remote.
+fn is_local_config(config: &Config) -> bool {
+    let hosts = config.get_hosts();
+    let addrs = config.get_hostaddrs();
+    !(hosts.is_empty() && addrs.is_empty())
+        && hosts.iter().all(|h| match h {
+            Host::Tcp(name) => is_local_host(name),
+            #[cfg(unix)]
+            Host::Unix(_) => true,
+        })
+        && addrs.iter().all(std::net::IpAddr::is_loopback)
+}
+
 fn parse_endpoint(kind: EndpointKind, url: &str) -> Result<(Endpoint, bool), TargetError> {
     // The parser's error text can echo the input, so it is not forwarded.
     let config = Config::from_str(url)
         .map_err(|_| TargetError::Connection("invalid PostgreSQL connection string".into()))?;
-    let local = !config.get_hosts().is_empty()
-        && config.get_hosts().iter().all(|h| match h {
-            Host::Tcp(name) => is_local_host(name),
-            #[cfg(unix)]
-            Host::Unix(_) => true,
-        });
+    let local = is_local_config(&config);
     let tls = matches!(config.get_ssl_mode(), SslMode::Require);
     if !local && !tls {
         return Err(TargetError::InsecureEndpoint);
@@ -335,6 +345,47 @@ mod tests {
             Ok(_) => panic!("accepted a malformed URL"),
         }
         assert!(tls_connector().is_ok());
+    }
+
+    #[test]
+    fn hostaddr_decides_locality() {
+        let one = |url: &str| PgEndpoints {
+            primary: url.into(),
+            ..PgEndpoints::default()
+        };
+        // tokio-postgres connects to hostaddr, not host: this is remote.
+        let remote = one("postgres://u:pw@localhost/db?hostaddr=203.0.113.5");
+        assert!(matches!(
+            PgTarget::new("pg", &remote, schema(), None),
+            Err(TargetError::InsecureEndpoint)
+        ));
+        let remote_tls = one("postgres://u:pw@localhost/db?hostaddr=203.0.113.5&sslmode=require");
+        assert!(matches!(
+            PgTarget::new("pg", &remote_tls, schema(), None),
+            Err(TargetError::BudgetExhausted(_))
+        ));
+        let t = PgTarget::new("neon", &remote_tls, schema(), Some(crate::budgets::neon())).unwrap();
+        assert!(t.capabilities().hosted && t.budget().is_some());
+        // One remote address among loopback ones is enough.
+        let mixed =
+            one("host=localhost,localhost hostaddr=127.0.0.1,198.51.100.7 user=u dbname=db");
+        assert!(matches!(
+            PgTarget::new("pg", &mixed, schema(), None),
+            Err(TargetError::InsecureEndpoint)
+        ));
+        for local in [
+            "postgres://u:pw@localhost/db?hostaddr=127.0.0.1",
+            "postgres://u:pw@localhost/db?hostaddr=::1",
+            "host=/tmp user=u dbname=db",
+        ] {
+            let t = PgTarget::new("pg", &one(local), schema(), None).unwrap();
+            assert!(!t.capabilities().hosted, "{local}");
+        }
+        let remote_host = one("postgres://u:pw@db.example.com/db?hostaddr=127.0.0.1");
+        assert!(matches!(
+            PgTarget::new("pg", &remote_host, schema(), None),
+            Err(TargetError::InsecureEndpoint)
+        ));
     }
 
     #[test]
