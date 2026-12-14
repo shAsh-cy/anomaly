@@ -78,6 +78,23 @@ Pending preflight items:
   `wasm-bindgen` version (the two must match).
 - Playwright Chromium: installed with the UI workstream.
 
+## Open security findings (review of 60ecfdc, 2026-12-14)
+
+No critical findings. Being fixed; no hosted run may happen until M1 to M4
+are closed.
+
+- M1: a backslash in a Worker or libSQL URL is read as local by the URL
+  check but as a remote host by the HTTP client (TLS and budget skipped).
+- M2: a PostgreSQL `hostaddr` parameter bypasses the local-host test.
+- M3: the budget ledger is per working tree and not locked; concurrent
+  runs each spend the full limit.
+- M4: the Worker rate limit counts requests, not rows written, and
+  unauthenticated requests are not limited.
+- Low: Elle JSON import memory before limits; cleanup rows charged after
+  the budget check; local PostgreSQL cluster uses trust authentication;
+  any authenticated caller can delete the Worker sentinel row; unbounded
+  response bodies; findings path when run outside the repository.
+
 ## Gate stages not yet live
 
 Placeholders per ADR 0007, in `scripts/gate/`: differential, fuzz,
