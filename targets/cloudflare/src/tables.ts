@@ -41,7 +41,21 @@ export function ddlFor(name: string): Stmt[] {
   return [create, { sql: `CREATE INDEX IF NOT EXISTS ${name}_attr ON ${name} (attr)`, params: [] }];
 }
 
-/** DDL for every distinct table in a request. */
+/**
+ * Lazy DDL for the workload tables of a request. The sentinel is never
+ * created here; only an init request creates it (see `initDdl`).
+ */
 export function ddlForAll(names: readonly string[]): Stmt[] {
-  return [...new Set(names)].flatMap(ddlFor);
+  return [...new Set(names)].filter((n) => n !== SENTINEL_TABLE).flatMap(ddlFor);
 }
+
+/** DDL for an init request: the sentinel first, then the other tables. */
+export function initDdl(names: readonly string[]): Stmt[] {
+  return [...ddlFor(SENTINEL_TABLE), ...ddlForAll(names)];
+}
+
+/** Query that returns one row when the sentinel table exists. */
+export const SENTINEL_CHECK: Stmt = {
+  sql: "SELECT 1 AS present FROM sqlite_master WHERE type = 'table' AND name = ?",
+  params: [SENTINEL_TABLE],
+};

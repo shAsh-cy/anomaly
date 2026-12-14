@@ -42,9 +42,9 @@ describe("depsFromEnv", () => {
   it("routes do to the single store object and d1 to the binding", async () => {
     const e = env();
     const d = depsFromEnv(e.env);
-    expect(await d.run("do", [], null)).toEqual({ ok: true, rows: [], bookmark: null });
+    expect(await d.run("do", { stmts: [], ddl: 0, requireSentinel: true }, null)).toEqual({ ok: true, rows: [], bookmark: null });
     expect(e.storeNames).toEqual([STORE_NAME]);
-    expect(await d.run("d1", [{ sql: "SELECT 1 AS x", params: [] }], null)).toMatchObject({ ok: true, rows: [[{ x: 1 }]] });
+    expect(await d.run("d1", { stmts: [{ sql: "SELECT 1 AS x", params: [] }], ddl: 0, requireSentinel: false }, null)).toMatchObject({ ok: true, rows: [[{ x: 1 }]] });
   });
   it("serves requests through the default export", async () => {
     const res = await worker.fetch(new Request("http://localhost/"), env().env);

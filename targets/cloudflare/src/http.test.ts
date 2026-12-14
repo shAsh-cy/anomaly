@@ -19,6 +19,8 @@ describe("responses", () => {
     expect(errorResponse("too-large").status).toBe(413);
     expect(errorResponse("bad-request").status).toBe(400);
     expect(errorResponse("unique-violation").status).toBe(200);
+    expect(errorBody("no-sentinel")).toEqual({ status: "fail", txn: [], error: "no-sentinel", bookmark: null });
+    expect(errorResponse("no-sentinel").status).toBe(200);
     expect(errorBody("internal").status).toBe("info");
   });
   it("sets no CORS headers", () => {

@@ -3,8 +3,8 @@ import { authorize } from "./auth";
 import { parseJson, readCapped } from "./body";
 import { errorResponse, isJsonContentType, json, notFound } from "./http";
 import { bodyLengthOk, MAX_BODY_BYTES } from "./limits";
-import { buildPlan, finish } from "./plan";
-import type { Backend, ExecResult, Stmt, TxnRequest } from "./types";
+import { buildPlan, finish, type Plan } from "./plan";
+import type { Backend, ExecResult, TxnRequest } from "./types";
 import { validateRequest } from "./validate";
 
 /** Everything the handler needs from the environment; injected for tests. */
@@ -13,7 +13,7 @@ export interface Deps {
   allow: ReadonlySet<string>;
   /** Take one rate-limit token for the given key; false when over the limit. */
   limit(key: string): Promise<boolean>;
-  run(backend: Backend, stmts: Stmt[], bookmark: string | null): Promise<ExecResult>;
+  run(backend: Backend, plan: Plan, bookmark: string | null): Promise<ExecResult>;
 }
 
 /** The only isolation level D1 and SQLite Durable Objects provide. */
@@ -42,7 +42,7 @@ async function readRequest(req: Request, deps: Deps): Promise<TxnRequest | Respo
 
 async function execute(req: TxnRequest, deps: Deps): Promise<Response> {
   const plan = buildPlan(req);
-  const res = await deps.run(req.backend, plan.stmts, req.bookmark);
+  const res = await deps.run(req.backend, plan, req.bookmark);
   if (!res.ok) return errorResponse(res.code);
   const txn = finish(req.txn, plan, res.rows);
   return json(200, { status: "ok", txn, error: null, bookmark: res.bookmark });

@@ -26,9 +26,9 @@ export function depsFromEnv(env: Env): Deps {
     secret: env.WORKER_SECRET,
     allow: parseAllowlist(env.TABLE_ALLOWLIST),
     limit: async (key) => env.LIMITER.get(env.LIMITER.idFromName(key)).take(rate),
-    run: async (backend, stmts, bookmark) => {
-      if (backend === "d1") return runD1(env.DB, stmts, bookmark);
-      return env.STORE.get(env.STORE.idFromName(STORE_NAME)).run(stmts);
+    run: async (backend, plan, bookmark) => {
+      if (backend === "d1") return runD1(env.DB, plan.stmts, bookmark, plan.requireSentinel);
+      return env.STORE.get(env.STORE.idFromName(STORE_NAME)).run(plan.stmts, plan.requireSentinel);
     },
   };
 }

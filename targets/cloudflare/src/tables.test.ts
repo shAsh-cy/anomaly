@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ddlFor, ddlForAll, isIndexed, parseAllowlist, SENTINEL_TABLE, tableAllowed } from "./tables";
+import { ddlFor, ddlForAll, initDdl, isIndexed, parseAllowlist, SENTINEL_TABLE, tableAllowed } from "./tables";
 
 describe("allowlist", () => {
   it("parses names, drops invalid ones and always allows the sentinel", () => {
@@ -25,7 +25,8 @@ describe("ddl", () => {
     expect(ix[0]?.sql).toContain("id INTEGER PRIMARY KEY, trace TEXT NOT NULL");
     expect(ix[1]?.sql).toBe("CREATE INDEX IF NOT EXISTS anomaly_t0_ix_attr ON anomaly_t0_ix (attr)");
   });
-  it("deduplicates tables", () => {
-    expect(ddlForAll(["anomaly_a", "anomaly_a", "anomaly_b_ix"])).toHaveLength(3);
+  it("deduplicates tables and never creates the sentinel lazily", () => {
+    expect(ddlForAll(["anomaly_a", "anomaly_a", "anomaly_b_ix", SENTINEL_TABLE])).toHaveLength(3);
+    expect(initDdl(["anomaly_a", SENTINEL_TABLE])).toHaveLength(2);
   });
 });

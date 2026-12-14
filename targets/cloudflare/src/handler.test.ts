@@ -30,7 +30,10 @@ function deps(over: Partial<Deps> = {}): Deps {
     secret: SECRET,
     allow: parseAllowlist("anomaly_t0,anomaly_t0_ix"),
     limit: () => Promise.resolve(true),
-    run: (backend, stmts, bookmark) => (backend === "d1" ? runD1(d1, stmts, bookmark) : Promise.resolve(runSql(storage, stmts))),
+    run: (backend, plan, bookmark) =>
+      backend === "d1"
+        ? runD1(d1, plan.stmts, bookmark, plan.requireSentinel)
+        : Promise.resolve(runSql(storage, plan.stmts, plan.requireSentinel)),
     ...over,
   };
 }
@@ -43,11 +46,27 @@ function post(body: unknown, headers: Record<string, string> = {}): Request {
   });
 }
 
+function initReq(backend: Backend, tables: string[] = []): Record<string, unknown> {
+  return {
+    backend,
+    tables: ["anomaly_sentinel", ...tables],
+    txn: [{ f: "ins", tbl: 0, id: 0, tok: 0, attr: 0, wbit: 0, grp: 0 }],
+    bookmark: null,
+    level: "serializable",
+  };
+}
+
+async function initialised(backend: Backend, d: Deps = deps()): Promise<Deps> {
+  const res = await handle(post(initReq(backend)), d);
+  expect((await res.json<TxnResponse>()).status).toBe("ok");
+  return d;
+}
+
 const readReq = { backend: "do", tables: ["anomaly_t0"], txn: [{ f: "r", tbl: 0, id: 1, out: null }], bookmark: null, level: "serializable" };
 
 describe("contract fixture", () => {
   it.each(["d1", "do"] as Backend[])("passes every case in order on %s", async (backend) => {
-    const d = deps();
+    const d = await initialised(backend);
     for (const c of fixture) {
       const res = await handle(post({ ...c.request, backend }), d);
       const body = await res.json<TxnResponse>();
@@ -92,7 +111,7 @@ describe("rejections", () => {
   it("maps backend failures and corrupt rows without detail", async () => {
     const boom = deps({ run: () => Promise.reject(new Error("secret detail")) });
     expect(await code(post(readReq), boom)).toEqual([500, "internal"]);
-    const corrupt = deps({ run: (_b, stmts) => Promise.resolve({ ok: true, rows: stmts.map(() => [{ trace: "x" }]), bookmark: null }) });
+    const corrupt = deps({ run: (_b, plan) => Promise.resolve({ ok: true, rows: plan.stmts.map(() => [{ trace: "x" }]), bookmark: null }) });
     expect(await code(post(readReq), corrupt)).toEqual([500, "internal"]);
     const short = deps({ run: () => Promise.resolve({ ok: true, rows: [], bookmark: null }) });
     expect(await code(post(readReq), short)).toEqual([500, "internal"]);
@@ -104,7 +123,7 @@ describe("rejections", () => {
 
 describe("semantics", () => {
   it("deletes rows, reads them as empty and keeps sums exact", async () => {
-    const d = deps();
+    const d = await initialised("do");
     const big = { backend: "do", tables: ["anomaly_t0_ix"], bookmark: null, level: "serializable" };
     const txn = [
       { f: "ins", tbl: 0, id: 1, tok: 1, attr: 5, wbit: 60, grp: 1 },
@@ -121,5 +140,31 @@ describe("semantics", () => {
     expect(body.txn.map((m) => ("out" in m ? m.out : undefined))).toEqual([
       undefined, undefined, undefined, "1152921504606846977", undefined, [], "1", [{ id: 2, trace: [2, 3], attr: 9 }],
     ]);
+  });
+});
+
+describe("sentinel", () => {
+  const probe = (backend: Backend): Record<string, unknown> => ({
+    backend,
+    tables: ["anomaly_sentinel"],
+    txn: [{ f: "r", tbl: 0, id: 0, out: null }],
+    bookmark: null,
+    level: "serializable",
+  });
+  async function send(body: unknown, d: Deps): Promise<TxnResponse> {
+    return (await handle(post(body), d)).json<TxnResponse>();
+  }
+  it.each(["d1", "do"] as Backend[])("gates every non-init request on %s", async (backend) => {
+    const d = deps();
+    const none = { status: "fail", txn: [], error: "no-sentinel", bookmark: null };
+    expect(await send(probe(backend), d)).toEqual(none);
+    expect(await send({ ...readReq, backend }, d)).toEqual(none);
+    expect(await send(probe(backend), d)).toEqual(none);
+    const first = await send(initReq(backend, ["anomaly_t0_ix"]), d);
+    expect(first.status).toBe("ok");
+    expect(await send(initReq(backend), d)).toMatchObject({ status: "fail", error: "unique-violation" });
+    expect((await send(probe(backend), d)).txn).toEqual([{ f: "r", tbl: 0, id: 0, out: [0] }]);
+    const lazy = await send({ ...readReq, backend, tables: ["anomaly_t0"] }, d);
+    expect(lazy).toMatchObject({ status: "ok", txn: [{ out: [] }] });
   });
 });

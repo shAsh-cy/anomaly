@@ -23,6 +23,7 @@ export type ErrorCode =
   | "rate-limited"
   | "unauthorized"
   | "too-large"
+  | "no-sentinel"
   | "internal";
 
 /** Body of every JSON response. */
@@ -48,4 +49,4 @@ export type Row = Record<string, string | number | null | ArrayBuffer>;
 /** Outcome of running a planned transaction on a backend. */
 export type ExecResult =
   | { ok: true; rows: Row[][]; bookmark: string | null }
-  | { ok: false; code: "unique-violation" | "internal" | "bad-request" };
+  | { ok: false; code: "unique-violation" | "internal" | "bad-request" | "no-sentinel" };

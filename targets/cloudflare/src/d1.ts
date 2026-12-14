@@ -1,5 +1,6 @@
 /** D1 backend: one `batch`, which D1 runs as a single transaction. */
 import { classifyDbError } from "./errors";
+import { SENTINEL_CHECK } from "./tables";
 import type { ExecResult, Row, Stmt } from "./types";
 
 type Runner = Pick<D1DatabaseSession, "prepare" | "batch">;
@@ -15,8 +16,22 @@ export function openSession(db: D1Database, bookmark: string | null): { run: Run
   return { run: s, bookmark: () => s.getBookmark() };
 }
 
-/** Run every statement in one batch and return the rows per statement. */
-export async function runD1(db: D1Database, stmts: readonly Stmt[], bookmark: string | null): Promise<ExecResult> {
+function prepare(run: Runner, stmts: readonly Stmt[]): D1PreparedStatement[] {
+  return stmts.map((s) => run.prepare(s.sql).bind(...s.params));
+}
+
+/**
+ * Run every statement in one batch and return the rows per statement. With
+ * `requireSentinel`, a separate query first checks that the sentinel table
+ * exists. It is not in the same transaction as the batch: a sentinel
+ * dropped between the two is not detected. Nothing drops it in normal use.
+ */
+export async function runD1(
+  db: D1Database,
+  stmts: readonly Stmt[],
+  bookmark: string | null,
+  requireSentinel: boolean,
+): Promise<ExecResult> {
   let session: ReturnType<typeof openSession>;
   try {
     session = openSession(db, bookmark);
@@ -24,8 +39,11 @@ export async function runD1(db: D1Database, stmts: readonly Stmt[], bookmark: st
     return { ok: false, code: "bad-request" };
   }
   try {
-    const prepared = stmts.map((s) => session.run.prepare(s.sql).bind(...s.params));
-    const results = await session.run.batch<Row>(prepared);
+    if (requireSentinel) {
+      const [check] = await session.run.batch<Row>(prepare(session.run, [SENTINEL_CHECK]));
+      if (check === undefined || check.results.length === 0) return { ok: false, code: "no-sentinel" };
+    }
+    const results = await session.run.batch<Row>(prepare(session.run, stmts));
     return { ok: true, rows: results.map((r) => r.results), bookmark: session.bookmark() };
   } catch (e) {
     return { ok: false, code: classifyDbError(e) };
