@@ -1,7 +1,8 @@
 //! Witness search per class and order level.
 //!
-//! For each order level (data only, then adding process, session and
-//! real-time edges) and each class, the graph restricted to the labels the
+//! For each order level (data only, process, session, then all order
+//! edges for real time; process and session are incomparable, ADR 0011)
+//! and each class, the graph restricted to the labels the
 //! class may use is split into strongly connected components, and each
 //! component not already covered by a witness of the same class from a
 //! weaker level is searched. Each reported anomaly is therefore the
@@ -49,9 +50,14 @@ fn order_mask(tag: OrderTag) -> u8 {
     match tag {
         OrderTag::None => 0,
         OrderTag::Process => p,
-        OrderTag::Session => p | s,
+        OrderTag::Session => s,
         OrderTag::Realtime => p | s | r,
     }
+}
+
+/// Whether order level `a` is contained in level `b`.
+fn weaker(a: OrderTag, b: OrderTag) -> bool {
+    a == b || a == OrderTag::None || b == OrderTag::Realtime
 }
 
 /// Search every class at every order level.
@@ -61,9 +67,10 @@ fn order_mask(tag: OrderTag) -> u8 {
 pub(crate) fn search(g: &Graph, ok_nodes: &[bool], budget: &mut Budget) -> Found {
     let mut found = Found::default();
     let mut searcher = Searcher::new(g.n);
-    // Bit `t` of `covered[v]`: `v` lies on a reported witness of class `t`.
-    let mut covered = vec![0u8; g.n];
-    for tag in LEVELS {
+    // Bit `t` of `covered[l][v]`: `v` lies on a reported witness of class
+    // `t` found at level `l`.
+    let mut covered = vec![vec![0u8; g.n]; LEVELS.len()];
+    for (li, tag) in LEVELS.into_iter().enumerate() {
         for (ti, t) in Target::ALL.into_iter().enumerate() {
             if budget.exhausted() {
                 found.incomplete.push((t.base(), tag));
@@ -74,7 +81,12 @@ pub(crate) fn search(g: &Graph, ok_nodes: &[bool], budget: &mut Budget) -> Found
             let only = (t == Target::G0).then_some(ok_nodes);
             let sc = sccs(g, mask, only);
             for (ci, members) in sc.members.iter().enumerate() {
-                if members.iter().any(|&v| covered[v as usize] & bit != 0) {
+                let seen = |v: u32| {
+                    (0..=li)
+                        .filter(|&l| weaker(LEVELS[l], tag))
+                        .any(|l| covered[l][v as usize] & bit != 0)
+                };
+                if members.iter().any(|&v| seen(v)) {
                     continue;
                 }
                 let scope = Scope {
@@ -85,7 +97,7 @@ pub(crate) fn search(g: &Graph, ok_nodes: &[bool], budget: &mut Budget) -> Found
                     let c = minimize(g, &mut searcher, c, t, mask, budget);
                     if let Some(w) = witness(g, &c, t) {
                         for &p in &c {
-                            covered[g.source(p) as usize] |= bit;
+                            covered[li][g.source(p) as usize] |= bit;
                         }
                         found.witnesses.push(w);
                     }

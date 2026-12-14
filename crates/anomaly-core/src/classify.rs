@@ -6,7 +6,8 @@
 //! tag; with two or more `rw`, none adjacent (cyclically), it is
 //! `G-nonadjacent` (all item-tagged) or `G-nonadjacent-predicate`; otherwise `G2-item` when every `rw` is item-tagged and
 //! `G2` when any is predicate-tagged. The order tag is the strongest order
-//! edge used.
+//! edge used; process and session
+//! order together count as real-time order (ADR 0011).
 
 use crate::edges::Label;
 use anomaly_history::{CycleBase, OrderTag};
@@ -17,14 +18,18 @@ pub(crate) fn classify(labels: &[Label]) -> Option<(CycleBase, OrderTag)> {
     if !labels.iter().any(|l| !l.is_order()) {
         return None;
     }
-    let order = labels.iter().fold(OrderTag::None, |o, l| {
-        o.max(match l {
-            Label::Process => OrderTag::Process,
-            Label::Session => OrderTag::Session,
-            Label::Realtime => OrderTag::Realtime,
-            _ => OrderTag::None,
-        })
-    });
+    let has = |x: Label| labels.contains(&x);
+    // Process and session order are incomparable (ADR 0011); a cycle that
+    // needs both is ordered only by real time, which contains both.
+    let order = if has(Label::Realtime) || (has(Label::Process) && has(Label::Session)) {
+        OrderTag::Realtime
+    } else if has(Label::Session) {
+        OrderTag::Session
+    } else if has(Label::Process) {
+        OrderTag::Process
+    } else {
+        OrderTag::None
+    };
     let rws: Vec<Label> = labels.iter().copied().filter(|l| l.is_rw()).collect();
     let base = match rws.as_slice() {
         [] if labels.contains(&Label::Wr) => CycleBase::G1c,
@@ -72,6 +77,10 @@ mod tests {
         assert_eq!(
             classify(&[Ww, Process, Realtime]),
             Some((CycleBase::G0, OrderTag::Realtime))
+        );
+        assert_eq!(
+            classify(&[RwItem, Session, Process]),
+            Some((CycleBase::GSingle, OrderTag::Realtime))
         );
         assert_eq!(
             classify(&[RwItem, Session]),

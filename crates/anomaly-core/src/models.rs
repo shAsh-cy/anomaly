@@ -33,7 +33,9 @@ pub struct Model {
 }
 
 const DATA: &[OrderTag] = &[OrderTag::None];
-const SESSION: &[OrderTag] = &[OrderTag::None, OrderTag::Process, OrderTag::Session];
+/// ADR 0011: session guarantees relate transactions of one session only.
+/// Process order is forbidden only through real-time order.
+const SESSION: &[OrderTag] = &[OrderTag::None, OrderTag::Session];
 const REALTIME: &[OrderTag] = &[
     OrderTag::None,
     OrderTag::Process,
@@ -173,6 +175,15 @@ mod tests {
     fn realtime_only_strict() {
         let c = cyc(CycleBase::G2Item, OrderTag::Realtime);
         assert!(!Model::by_name("serializable").unwrap().forbids(c));
+        assert!(Model::by_name("strict-serializable").unwrap().forbids(c));
+    }
+
+    #[test]
+    fn process_order_only_strict() {
+        let c = cyc(CycleBase::GSingle, OrderTag::Process);
+        let ss = Model::by_name("strong-session-snapshot-isolation").unwrap();
+        assert!(!ss.forbids(c));
+        assert!(ss.forbids(cyc(CycleBase::GSingle, OrderTag::Session)));
         assert!(Model::by_name("strict-serializable").unwrap().forbids(c));
     }
 

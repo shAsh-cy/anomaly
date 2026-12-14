@@ -78,6 +78,15 @@ nanoseconds, and optionally `endpoint` and `error`.
 - Order edges (process, session, real-time) go from a transaction that
   completed with `ok` to one invoked after that completion; never between
   overlapping transactions.
+- Under read-uncommitted a trace may end in tokens of a `fail` writer, or
+  of an `info` writer that may have aborted. Version orders ignore
+  trailing tokens of `fail` writers. Traces that become prefix-compatible
+  once trailing tokens of `fail` or `info` writers are removed are `G1a`,
+  not `incompatible-order`; the row's version order is then unknown
+  (broken) and its rows widen every aggregate bound (section 4.1, H6).
+- Version orders hold installed versions only: the final write of each
+  writer to the row. Intermediate versions are read (`G1b`) but are not
+  `ww` predecessors or successors (ADR 0010).
 
 ## 4. Inference rules (hypotheses H1 to H8)
 
@@ -161,6 +170,28 @@ original text above is kept as the record of the hypotheses.
   classes must not rely on `info` or `fail` writers having committed.
 - **Order edges.** See section 3: only from a completed `ok` transaction to
   one invoked after it completed.
+- **H6 aggregates over unknown version orders.** A row whose version order
+  is broken (it already carries its own finding) may have been counted
+  with any version: it raises the COUNT bound and the SUM weights by its
+  own, and it gives no membership or H4 edge. With such a row in the
+  table only `COUNT = 0` identifies the matching set. An aggregate that
+  only writes of `fail` or `info` transactions can explain is
+  `G1a-predicate`, not `aggregate-mismatch`.
+
+### 4.2 Empty point reads and session order (ADR 0011)
+
+- An item read that returns no row is an empty predicate read of its key:
+  its anti-dependency edges are predicate-tagged (`rw`, source
+  `predicate`) and cycles through them take the predicate classes
+  (`G-single-predicate`, `G-nonadjacent-predicate`, `G2`). Non-empty item
+  reads are unchanged. The anti-dependency of a row returned by a
+  predicate read stays item-tagged (H1); an edge's source always names
+  its tag.
+- Session order edges come from session order only. Process order edges
+  are still built and their cycles reported with the `-process` suffix.
+  Process and session order are incomparable: a cycle that needs both is
+  classified with the `-realtime` suffix, since real-time order contains
+  both.
 
 ## 5. Anomaly taxonomy and models
 
@@ -185,7 +216,10 @@ Non-cycle anomalies: `G1a`, `G1a-predicate`, `G1b`, `internal`,
 `incompatible-order`, `lifecycle-violation`, `duplicate-element`.
 
 The model table lives in `crates/anomaly-core/src/models.rs` and is
-documented with sources in `MODELS.md`.
+documented with sources in `MODELS.md`. The strong-session models forbid
+their cycle classes with no order edge or with session order (`-session`);
+only strict serializable forbids `-process` and `-realtime` cycles (ADR
+0011). Read-uncommitted forbids `G0` over `ok` transactions only.
 
 ## 6. Workload families
 
