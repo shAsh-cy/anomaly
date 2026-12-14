@@ -58,3 +58,16 @@ commits. Started by the first build.
   ordered every written version and so reported G0 where the precise
   reading is G1b (ADR 0010); at read-uncommitted, which allows G1b, that
   was a false positive. Version orders now contain installed versions only.
+- **Rows with a broken version order were left out of aggregates.** After
+  a dirty read by a transaction that later aborted, the row's traces no
+  longer formed one chain; the checker dropped the row from the predicate
+  index and then reported a correct COUNT as `aggregate-mismatch` under
+  every model. The exhaustive gate could not catch it because the oracle
+  cannot model that shape either; an independent review found it.
+- **Two semantic choices shared by checker and oracle (ADR 0011).** An
+  empty point read was treated as an item read, which is wrong for
+  lock-based repeatable read, and the strong-session models enforced
+  process order. Because both sides agreed, the gate reported 0
+  violations; only a review against the literature found them. The gate
+  checks the checker against the oracle, not the oracle against the
+  definitions.
