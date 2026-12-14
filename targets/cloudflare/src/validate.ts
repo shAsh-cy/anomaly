@@ -1,6 +1,7 @@
 /** Strict schema validation of `POST /v1/txn` bodies. */
 import { MAX_MOPS, MAX_SHORT_STRING, MAX_TABLES, MAX_WBIT } from "./limits";
-import { tableAllowed } from "./tables";
+import { isInitRequest } from "./plan";
+import { SENTINEL_TABLE, tableAllowed } from "./tables";
 import type { Backend, Mop, TxnRequest } from "./types";
 
 type Obj = Record<string, unknown>;
@@ -86,7 +87,8 @@ function stringOrNull(v: unknown): string | null {
 }
 
 function tableList(v: unknown, allow: ReadonlySet<string>): string[] {
-  if (!Array.isArray(v) || v.length === 0 || v.length > MAX_TABLES) fail();
+  // No request needs more tables than the allowlist holds.
+  if (!Array.isArray(v) || v.length === 0 || v.length > Math.min(MAX_TABLES, allow.size)) fail();
   return v.map((t) => {
     if (typeof t !== "string" || !tableAllowed(t, allow)) fail();
     return t;
@@ -98,6 +100,18 @@ function backend(v: unknown): Backend {
   return v;
 }
 
+/** Micro-operations that never write, the only ones allowed on the sentinel. */
+const READS: ReadonlySet<Mop["f"]> = new Set(["r", "pr", "agg"]);
+
+/**
+ * The sentinel is read-only for callers: the init request's single insert
+ * is the only write it ever receives.
+ */
+function checkSentinel(req: TxnRequest): void {
+  if (isInitRequest(req)) return;
+  for (const m of req.txn) if (req.tables[m.tbl] === SENTINEL_TABLE && !READS.has(m.f)) fail();
+}
+
 /** Validate a parsed JSON body. Returns null when it is not acceptable. */
 export function validateRequest(v: unknown, allow: ReadonlySet<string>): TxnRequest | null {
   try {
@@ -107,7 +121,9 @@ export function validateRequest(v: unknown, allow: ReadonlySet<string>): TxnRequ
     const txn = o.txn.map((m) => validateMop(m, tables.length));
     const level = stringOrNull(o.level);
     if (level === null) fail();
-    return { backend: backend(o.backend), tables, txn, bookmark: stringOrNull(o.bookmark), level };
+    const req = { backend: backend(o.backend), tables, txn, bookmark: stringOrNull(o.bookmark), level };
+    checkSentinel(req);
+    return req;
   } catch (e) {
     if (e instanceof Invalid) return null;
     throw e;

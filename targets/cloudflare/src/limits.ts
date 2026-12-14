@@ -1,11 +1,26 @@
 /** Maximum accepted request body, in bytes. */
 export const MAX_BODY_BYTES = 64 * 1024;
 
-/** Maximum number of tables in one request. */
-export const MAX_TABLES = 64;
+/**
+ * Absolute cap on tables in one request. A request is also refused when it
+ * names more tables than the allowlist holds (sentinel included).
+ */
+export const MAX_TABLES = 16;
 
-/** Maximum number of micro-operations in one transaction. */
-export const MAX_MOPS = 256;
+/** Maximum number of micro-operations in one transaction (the history default). */
+export const MAX_MOPS = 64;
+
+/**
+ * Maximum rows one `pr` may return. A larger result is refused, never
+ * truncated (contract section "Limits and quotas").
+ */
+export const MAX_PR_ROWS = 1000;
+
+/** Rows written per backend per UTC day before requests are refused. */
+export const DAILY_ROWS_WRITTEN = 10_000;
+
+/** Admitted transactions per backend per UTC day before requests are refused. */
+export const DAILY_REQUESTS = 10_000;
 
 /** Largest accepted weight exponent; `w = 2^wbit` is stored as decimal text. */
 export const MAX_WBIT = 4096;

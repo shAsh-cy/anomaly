@@ -128,6 +128,9 @@ async function negativeCases() {
   await expectError("tbl out of range", call({ ...good, txn: [{ f: "r", tbl: 1, id: 1, out: null }] }), 400, "bad-request");
   await expectError("unsafe integer id", call(JSON.stringify(good).replace('"id":1', '"id":9007199254740993')), 400, "bad-request");
   await expectError("invalid JSON", call("{"), 400, "bad-request");
+  await expectError("more than 64 micro-operations", call({ ...good, txn: Array.from({ length: 65 }, () => good.txn[0]) }), 400, "bad-request");
+  await expectError("more tables than the allowlist", call({ ...good, tables: Array.from({ length: 10 }, () => "anomaly_t0") }), 400, "bad-request");
+  await expectError("write to the sentinel", call(req("do", ["anomaly_sentinel"], [{ f: "del", tbl: 0, id: 0, tok: 1 }])), 400, "bad-request");
   await expectError("unsupported level", call({ ...good, level: "read-committed" }), 200, "unsupported");
 }
 

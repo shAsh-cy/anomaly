@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_MOPS, MAX_WBIT } from "./limits";
+import { MAX_MOPS, MAX_TABLES, MAX_WBIT } from "./limits";
 import { parseAllowlist } from "./tables";
 import { validateMop, validateRequest } from "./validate";
 
@@ -101,6 +101,41 @@ describe("validateRequest", () => {
     ["long level", req({ level: "x".repeat(2000) })],
   ])("rejects %s", (_name, body) => {
     expect(validateRequest(body, allow)).toBeNull();
+  });
+  it("caps micro-operations at the history default of 64", () => {
+    expect(MAX_MOPS).toBe(64);
+    const txn = Array.from({ length: MAX_MOPS }, () => ({ f: "r", tbl: 0, id: 1, out: null }));
+    expect(validateRequest(req({ txn }), allow)).not.toBeNull();
+  });
+  it("refuses more tables than the allowlist holds", () => {
+    // allow is {sentinel, t0, t0_ix}: three names at most.
+    expect(validateRequest(req({ tables: ["anomaly_t0", "anomaly_t0_ix", "anomaly_sentinel"] }), allow)).not.toBeNull();
+    expect(validateRequest(req({ tables: ["anomaly_t0", "anomaly_t0", "anomaly_t0_ix", "anomaly_t0"] }), allow)).toBeNull();
+    const many = Array.from({ length: 30 }, (_, i) => `anomaly_t${i}`);
+    const wide = parseAllowlist(many.join(","));
+    expect(validateRequest(req({ tables: many.slice(0, MAX_TABLES) }), wide)).not.toBeNull();
+    expect(validateRequest(req({ tables: many.slice(0, MAX_TABLES + 1) }), wide)).toBeNull();
+  });
+  describe("sentinel is read-only", () => {
+    const sent = (txn: unknown[]): Record<string, unknown> => req({ tables: ["anomaly_t0", "anomaly_sentinel"], txn });
+    it("accepts the init insert and reads", () => {
+      expect(validateRequest(sent([{ f: "ins", tbl: 1, id: 0, tok: 0, attr: 0, wbit: 0, grp: 0 }]), allow)).not.toBeNull();
+      expect(validateRequest(sent([{ f: "r", tbl: 1, id: 0, out: null }, { f: "pr", tbl: 1, pred: {}, out: null }, { f: "agg", tbl: 1, pred: {}, func: "count", out: null }]), allow)).not.toBeNull();
+      expect(validateRequest(sent([{ f: "del", tbl: 0, id: 0, tok: 1 }]), allow)).not.toBeNull();
+    });
+    it.each([
+      ["del", { f: "del", tbl: 1, id: 0, tok: 1 }],
+      ["ap", { f: "ap", tbl: 1, id: 0, tok: 1 }],
+      ["mv", { f: "mv", tbl: 1, id: 0, tok: 1, attr: 3 }],
+      ["ups", { f: "ups", tbl: 1, id: 0, tok: 1, attr: 0, wbit: 0, grp: 0, out: null }],
+      ["ins of another id", { f: "ins", tbl: 1, id: 1, tok: 1, attr: 0, wbit: 0, grp: 0 }],
+    ])("rejects %s on the sentinel", (_name, m) => {
+      expect(validateRequest(sent([m]), allow)).toBeNull();
+    });
+    it("rejects the init insert next to other operations", () => {
+      const ins = { f: "ins", tbl: 1, id: 0, tok: 0, attr: 0, wbit: 0, grp: 0 };
+      expect(validateRequest(sent([ins, { f: "r", tbl: 0, id: 1, out: null }]), allow)).toBeNull();
+    });
   });
   it("rethrows unexpected errors", () => {
     const evil = new Proxy({}, { ownKeys: () => { throw new TypeError("boom"); } });
