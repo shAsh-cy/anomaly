@@ -1,0 +1,6 @@
+# Local dev secret for `wrangler dev`; never commit.
+.dev.vars
+.dev.vars.*
+# Local simulation state and build output.
+.wrangler/
+coverage/

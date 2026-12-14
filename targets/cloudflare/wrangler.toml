@@ -1,0 +1,29 @@
+# Local development only. No account id, no routes, no deploy from this
+# repository. Bindings are simulated by workerd under `wrangler dev`.
+name = "anomaly-target"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+workers_dev = false
+
+[vars]
+# Comma-separated table allowlist. `anomaly_sentinel` is always allowed.
+TABLE_ALLOWLIST = "anomaly_t0,anomaly_t0_ix,anomaly_t1,anomaly_t1_ix,anomaly_t2,anomaly_t2_ix,anomaly_t3,anomaly_t3_ix"
+# Transactions per second per bearer token.
+RATE_LIMIT_PER_SEC = "5"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "anomaly-local"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "TxnStore"
+
+[[durable_objects.bindings]]
+name = "LIMITER"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TxnStore", "RateLimiter"]
