@@ -4,6 +4,8 @@ name = "anomaly-target"
 main = "src/index.ts"
 compatibility_date = "2025-09-01"
 workers_dev = false
+# Never send usage metrics to Cloudflare from this project.
+send_metrics = false
 
 [vars]
 # Comma-separated table allowlist. `anomaly_sentinel` is always allowed.
