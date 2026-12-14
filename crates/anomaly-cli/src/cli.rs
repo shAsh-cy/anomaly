@@ -245,4 +245,25 @@ pub enum Experiment {
         #[arg(long, default_value = "evidence/c2")]
         out: PathBuf,
     },
+    /// Local embedded and in-process targets at their default level.
+    Local {
+        /// Targets, comma-separated.
+        #[arg(long, value_delimiter = ',', default_value = "sqlite,turso,turso-mvcc")]
+        targets: Vec<String>,
+        /// Workloads, comma-separated.
+        #[arg(long, value_delimiter = ',', default_value = "b,c,d,e-d")]
+        workloads: Vec<String>,
+        /// Seeds per configuration.
+        #[arg(long, default_value_t = 3)]
+        seeds: u64,
+        /// Wall time per run.
+        #[arg(long, default_value = "20s")]
+        duration: String,
+        /// Transaction cap per run.
+        #[arg(long, default_value_t = 300)]
+        max_txns: u64,
+        /// Output directory.
+        #[arg(long, default_value = "evidence/local")]
+        out: PathBuf,
+    },
 }

@@ -164,7 +164,11 @@ pub fn run(a: &DiffArgs) -> Result<i32> {
     let mut cells = BTreeMap::new();
     let mut dis = Vec::new();
     let srcs = sources(a)?;
+    let mut seen = Vec::new();
     for s in &srcs {
+        let r = check(&s.history, &CheckOptions::default());
+        seen.push(json!({"source": s.label, "seed": s.seed, "file": s.file,
+                         "classes": crate::experiment::all_classes(&r)}));
         let before = dis.len();
         compare(s, &adya, elle.as_ref(), &mut cells, &mut dis);
         if dis.len() > before && s.file.is_none() {
@@ -182,7 +186,7 @@ pub fn run(a: &DiffArgs) -> Result<i32> {
         .collect();
     let v = json!({"generated_by": command(a), "adya": adya.version(),
                    "elle": if elle.is_some() { "elle-cli (ANOMALY_ELLE_JAR)" } else { ELLE_ABSENT },
-                   "rows": rows, "disagreements": dis});
+                   "rows": rows, "disagreements": dis, "histories": seen});
     std::fs::create_dir_all(&a.out).with_context(|| format!("creating {}", a.out.display()))?;
     std::fs::write(
         a.out.join("results.json"),

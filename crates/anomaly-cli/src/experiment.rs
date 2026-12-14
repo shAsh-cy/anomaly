@@ -60,6 +60,14 @@ fn violates(r: &Report, model: &str) -> (bool, Vec<String>) {
     (m.verdict == Verdict::Inconsistent, names)
 }
 
+/// Names of every reported anomaly, sorted.
+pub fn all_classes(r: &Report) -> Vec<String> {
+    let mut v: Vec<String> = r.anomalies.iter().map(|a| a.name.clone()).collect();
+    v.sort();
+    v.dedup();
+    v
+}
+
 fn ext(v: &ExtVerdict) -> Value {
     json!({"status": v.status.label(), "anomalies": v.anomalies, "note": v.note})
 }
@@ -85,7 +93,8 @@ pub fn judge(h: &History, level: Isolation, adya: Option<&Adya>, elle: Option<&E
         "claimed_model": model,
         "anomaly": {"claimed_violated": c_bad, "claimed_classes": c_classes,
                     "serializable_violated": s_bad, "serializable_classes": s_classes,
-                    "predicate_edges": r.counts.predicate_edges},
+                    "predicate_edges": r.counts.predicate_edges,
+                    "all_classes": all_classes(&r)},
         "adya": {"claimed": a_claim, "serializable": a_ser},
         "elle": {"claimed": e_claim, "serializable": e_ser},
     })
@@ -150,6 +159,7 @@ impl Agg {
 
 /// `anomaly experiment c2`.
 pub async fn c2(a: &C2Args, root: &Path) -> Result<i32> {
+    run_cmd::init("postgres", root).await?;
     let scratch = a.out.join(".scratch");
     let adya = Adya::find(&scratch);
     let elle = Elle::find(&scratch);
@@ -226,6 +236,71 @@ pub async fn c2(a: &C2Args, root: &Path) -> Result<i32> {
         "table": table,
         "runs": runs,
     });
+    std::fs::write(
+        a.out.join("results.json"),
+        serde_json::to_string_pretty(&out)? + "\n",
+    )?;
+    Ok(0)
+}
+
+/// Options of `anomaly experiment local`.
+#[derive(Debug, Clone)]
+pub struct LocalArgs {
+    /// Targets.
+    pub targets: Vec<String>,
+    /// Workloads.
+    pub workloads: Vec<String>,
+    /// Seeds per configuration.
+    pub seeds: u64,
+    /// Wall time per run.
+    pub duration: Duration,
+    /// Transaction cap per run.
+    pub max_txns: u64,
+    /// Output directory.
+    pub out: PathBuf,
+    /// The command line.
+    pub command: String,
+}
+
+/// `anomaly experiment local`: embedded and in-process local targets at
+/// their default (strongest) level, for the matrix.
+pub async fn local(a: &LocalArgs, root: &Path) -> Result<i32> {
+    let scratch = a.out.join(".scratch");
+    let adya = Adya::find(&scratch);
+    let mut runs = Vec::new();
+    for t in &a.targets {
+        run_cmd::init(t, root).await?;
+        for w in &a.workloads {
+            for seed in 0..a.seeds {
+                let run_args = RunArgs {
+                    target: t.clone(),
+                    workload: w.clone(),
+                    seed,
+                    duration: a.duration,
+                    faults: run_cmd::parse_faults("none")?,
+                    level: None,
+                    processes: 4,
+                    max_txns: Some(a.max_txns),
+                    keep_tables: false,
+                    unindexed: false,
+                    runs_dir: root.join("runs"),
+                    budget_dir: anomaly_runner::ledger::user_budget_dir()?,
+                };
+                let (s, _) = run_cmd::execute(run_args, root).await?;
+                let h = crate::convert_cmd::load(&s.history)?;
+                let suffix = h.header.target.rsplit('-').next().unwrap_or("ser");
+                let level = run_cmd::parse_level(suffix)?;
+                let mut v = judge(&h, level, adya.as_ref(), None);
+                v["run"] =
+                    json!({"target": t, "label": h.header.target, "workload": w, "seed": seed});
+                println!("{t} {w} seed {seed}: {}", summary(&v));
+                runs.push(v);
+            }
+        }
+    }
+    let _ = std::fs::remove_dir_all(&scratch);
+    std::fs::create_dir_all(&a.out)?;
+    let out = json!({"generated_by": a.command, "runs": runs});
     std::fs::write(
         a.out.join("results.json"),
         serde_json::to_string_pretty(&out)? + "\n",

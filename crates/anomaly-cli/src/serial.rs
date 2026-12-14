@@ -1,0 +1,200 @@
+//! Large benchmark histories: generated transactions executed one after
+//! another against an in-memory table set, so every result is what a
+//! serial database returns. The reference engine keeps every version and
+//! its ground truth, which does not scale to a million operations; this
+//! executor keeps only the current state. Deterministic for a seed.
+
+use anomaly_adapters::common::{pow2_decimal, sum_decimals};
+use anomaly_history::io::History;
+use anomaly_history::{AggFn, Family, Mop, Op, OpType, PredRow, Trace};
+use anomaly_workload::{GenParams, Generator};
+use std::collections::BTreeMap;
+
+/// Client processes the transactions rotate over.
+pub const PROCESSES: u32 = 4;
+
+#[derive(Debug, Clone, Default)]
+struct Row {
+    trace: Trace,
+    attr: i64,
+    grp: i16,
+    wbit: u32,
+    live: bool,
+}
+
+#[derive(Debug, Default)]
+struct Db {
+    rows: BTreeMap<(u16, u64), Row>,
+}
+
+impl Db {
+    fn live(&mut self, tbl: u16, id: u64) -> Option<&mut Row> {
+        self.rows.get_mut(&(tbl, id)).filter(|r| r.live)
+    }
+
+    fn insert(&mut self, tbl: u16, id: u64, tok: u64, attr: i64, wbit: u32, grp: i16) {
+        self.rows.insert(
+            (tbl, id),
+            Row {
+                trace: vec![tok],
+                attr,
+                grp,
+                wbit,
+                live: true,
+            },
+        );
+    }
+
+    fn scan(&self, tbl: u16, pred: &anomaly_history::Pred) -> Vec<(&u64, &Row)> {
+        self.rows
+            .range((tbl, 0)..=(tbl, u64::MAX))
+            .filter(|(_, r)| r.live && pred.sat(r.attr, r.grp))
+            .map(|((_, id), r)| (id, r))
+            .collect()
+    }
+
+    /// Execute one micro-operation and return it with its result.
+    fn exec(&mut self, m: &Mop) -> Mop {
+        let mut out = m.clone();
+        match &mut out {
+            Mop::R { tbl, id, out, .. } => {
+                *out = Some(
+                    self.live(*tbl, *id)
+                        .map_or_else(Vec::new, |r| r.trace.clone()),
+                );
+            }
+            Mop::Ap { tbl, id, tok } => {
+                if let Some(r) = self.live(*tbl, *id) {
+                    r.trace.push(*tok);
+                }
+            }
+            Mop::Mv { tbl, id, tok, attr } => {
+                if let Some(r) = self.live(*tbl, *id) {
+                    r.trace.push(*tok);
+                    r.attr = *attr;
+                }
+            }
+            Mop::Del { tbl, id, .. } => {
+                if let Some(r) = self.live(*tbl, *id) {
+                    r.live = false;
+                }
+            }
+            Mop::Ins {
+                tbl,
+                id,
+                tok,
+                attr,
+                wbit,
+                grp,
+            } => {
+                self.insert(*tbl, *id, *tok, *attr, *wbit, *grp);
+            }
+            Mop::Ups {
+                tbl,
+                id,
+                tok,
+                attr,
+                wbit,
+                grp,
+                out,
+            } => {
+                if let Some(r) = self.live(*tbl, *id) {
+                    r.trace.push(*tok);
+                    *out = Some(r.trace.clone());
+                } else {
+                    self.insert(*tbl, *id, *tok, *attr, *wbit, *grp);
+                    *out = Some(vec![*tok]);
+                }
+            }
+            Mop::Pr { tbl, pred, out, .. } => {
+                let rows = self.scan(*tbl, pred);
+                *out = Some(
+                    rows.into_iter()
+                        .map(|(id, r)| PredRow {
+                            id: *id,
+                            trace: r.trace.clone(),
+                            attr: r.attr,
+                        })
+                        .collect(),
+                );
+            }
+            Mop::Agg {
+                tbl,
+                pred,
+                func,
+                out,
+            } => {
+                let rows = self.scan(*tbl, pred);
+                *out = Some(match func {
+                    AggFn::Count => rows.len().to_string(),
+                    AggFn::Sum => {
+                        let parts: Vec<String> =
+                            rows.iter().map(|(_, r)| pow2_decimal(r.wbit)).collect();
+                        sum_decimals(parts.iter().map(String::as_str))
+                            .unwrap_or_else(|_| "0".into())
+                    }
+                });
+            }
+        }
+        out
+    }
+}
+
+fn op(index: u64, process: u32, kind: OpType, txn: Vec<Mop>) -> Op {
+    Op {
+        index,
+        process,
+        session: process,
+        kind,
+        time: index * 1000,
+        txn,
+        endpoint: None,
+        error: None,
+    }
+}
+
+/// A serial history of `family` with `txns` transactions after any setup.
+pub fn history(family: Family, seed: u64, txns: u64) -> History {
+    let mut g = Generator::new(family, seed, GenParams::default());
+    let mut header = g.header();
+    header.target = "serial".into();
+    let mut db = Db::default();
+    let mut ops = Vec::with_capacity(usize::try_from(txns * 2).unwrap_or(0));
+    let setup = g.setup();
+    let plans = setup
+        .into_iter()
+        .chain((0..txns).map(|_| g.next_plan().txn));
+    for (i, txn) in plans.enumerate() {
+        let p = u32::try_from(i as u64 % u64::from(PROCESSES)).unwrap_or(0);
+        let done: Vec<Mop> = txn.iter().map(|m| db.exec(m)).collect();
+        let n = ops.len() as u64;
+        ops.push(op(n, p, OpType::Invoke, txn));
+        ops.push(op(n + 1, p, OpType::Ok, done));
+    }
+    History { header, ops }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use anomaly_core::check::{CheckOptions, check};
+    use anomaly_history::Verdict;
+
+    #[test]
+    fn serial_histories_are_strictly_serializable() {
+        for f in [Family::A, Family::B, Family::C, Family::D] {
+            let h = history(f, 3, 150);
+            assert_eq!(h.ops.len() % 2, 0);
+            let r = check(&h, &CheckOptions::default());
+            assert!(
+                r.models.iter().all(|m| m.verdict == Verdict::Consistent),
+                "{f:?}: {:?}",
+                r.anomalies
+                    .iter()
+                    .map(|a| a.name.clone())
+                    .collect::<Vec<_>>()
+            );
+        }
+        assert_eq!(history(Family::D, 1, 10).ops, history(Family::D, 1, 10).ops);
+    }
+}

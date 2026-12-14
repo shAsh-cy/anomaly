@@ -1,8 +1,9 @@
 //! `anomaly bench`: checker cost against a measured floor.
 //!
-//! Histories come from the reference engine (snapshot isolation, no
-//! mutation) for families A, C and D at each size, written once under
-//! `bench/data/` (deterministic; not committed). Each measurement runs in
+//! Histories are serial executions of the generated workloads of families
+//! A, C and D (`serial.rs`), written once under `bench/data/`
+//! (deterministic; not committed). The reference engine keeps every
+//! version and does not scale to these sizes. Each measurement runs in
 //! a fresh child process (`anomaly bench-child`), which reports:
 //!
 //! - `read`: reading and parsing the JSONL file into a `History`;
@@ -16,11 +17,9 @@
 //! families A and C as a multiple of the floor. adya runs on the item
 //! projection of the same family D files (EDN written before timing).
 
-use crate::plant::config::{Config, WorkloadKey, run};
 use crate::plant::load_average;
 use anomaly_core::check::{CheckOptions, check};
 use anomaly_history::io::{Limits, read_history, write_history};
-use anomaly_refdb::Level;
 use anyhow::{Context, Result, bail};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
@@ -91,11 +90,8 @@ fn history_file(data: &Path, family: &'static str, ops: u64) -> Result<PathBuf> 
     std::fs::create_dir_all(data)?;
     let p = data.join(format!("{family}-{ops}.jsonl"));
     if !p.exists() {
-        let cfg = Config {
-            level: Level::SnapshotIsolation,
-            workload: WorkloadKey(family),
-        };
-        let h = run(cfg, None, 1, ops / 2);
+        let w = crate::workload::Workload::parse(family)?;
+        let h = crate::serial::history(w.family, 1, ops / 2);
         std::fs::write(&p, write_history(&h))?;
     }
     Ok(p)
@@ -160,9 +156,13 @@ fn one(a: &BenchArgs, family: &'static str, size: u64) -> Result<Value> {
     let file = history_file(&a.data, family, size)?;
     let mut runs = Vec::new();
     let mut loads = Vec::new();
+    let mut failures = Vec::new();
     for _ in 0..a.runs {
         loads.push(load_average());
-        runs.push(measure(&file)?);
+        match measure(&file) {
+            Ok(v) => runs.push(v),
+            Err(e) => failures.push(format!("{e:#}")),
+        }
     }
     let col = |f: &dyn Fn(&Value) -> f64| stats(&runs.iter().map(f).collect::<Vec<_>>());
     let total = |v: &Value| {
@@ -180,7 +180,7 @@ fn one(a: &BenchArgs, family: &'static str, size: u64) -> Result<Value> {
         "predicate_over_floor": col(&|v| stage(v, "predicate-edges") / floor(v).max(1e-9)),
         "item_seconds": col(&|v| stage(v, "item-edges")),
         "peak_bytes_per_op": col(&per_op),
-        "load_average": loads,
+        "load_average": loads, "failures": failures,
         "runs": runs,
     });
     if family == "d" {

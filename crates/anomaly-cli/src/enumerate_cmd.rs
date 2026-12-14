@@ -210,6 +210,10 @@ pub fn run(preset: &str, random: Option<u64>, as_json: bool) -> Result<i32> {
     let (t, source) = run_set(preset, random)?;
     let elapsed = t0.elapsed().as_secs_f64();
     let mut v = t.to_json(&source);
+    v["generated_by"] = json!(match random {
+        Some(n) => format!("anomaly enumerate --random {n} --json"),
+        None => format!("anomaly enumerate --preset {preset} --json"),
+    });
     if as_json {
         v["timing"] = json!({"wall_seconds": (elapsed * 1000.0).round() / 1000.0});
         println!("{}", serde_json::to_string_pretty(&v)?);

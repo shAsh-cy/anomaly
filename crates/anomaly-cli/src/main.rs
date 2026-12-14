@@ -15,6 +15,7 @@ mod oracles;
 mod plant;
 mod run_cmd;
 mod scenarios;
+mod serial;
 mod targets;
 mod workload;
 
@@ -103,26 +104,7 @@ fn evidence(cmd: Cmd, root: &std::path::Path) -> anyhow::Result<i32> {
             json,
             only,
         }),
-        Cmd::Experiment(cli::Experiment::C2 {
-            seeds,
-            duration,
-            max_txns,
-            processes,
-            out,
-        }) => {
-            let a = experiment::C2Args {
-                command: format!(
-                    "anomaly experiment c2 --seeds {seeds} --duration {duration} --max-txns {max_txns} --processes {processes} --out {}",
-                    out.display()
-                ),
-                seeds,
-                duration: run_cmd::parse_duration(&duration)?,
-                max_txns,
-                processes,
-                out,
-            };
-            runtime()?.block_on(experiment::c2(&a, root))
-        }
+        Cmd::Experiment(e) => experiment_cmd(e, root),
         Cmd::Differential {
             seeds,
             budget,
@@ -166,6 +148,56 @@ fn evidence(cmd: Cmd, root: &std::path::Path) -> anyhow::Result<i32> {
             scenarios::run_cmd(&out, pg.as_ref(), &by)
         }
         _ => anyhow::bail!("not an evidence command"),
+    }
+}
+
+/// `anomaly experiment`.
+fn experiment_cmd(e: cli::Experiment, root: &std::path::Path) -> anyhow::Result<i32> {
+    match e {
+        cli::Experiment::C2 {
+            seeds,
+            duration,
+            max_txns,
+            processes,
+            out,
+        } => {
+            let a = experiment::C2Args {
+                command: format!(
+                    "anomaly experiment c2 --seeds {seeds} --duration {duration} --max-txns {max_txns} --processes {processes} --out {}",
+                    out.display()
+                ),
+                seeds,
+                duration: run_cmd::parse_duration(&duration)?,
+                max_txns,
+                processes,
+                out,
+            };
+            runtime()?.block_on(experiment::c2(&a, root))
+        }
+        cli::Experiment::Local {
+            targets,
+            workloads,
+            seeds,
+            duration,
+            max_txns,
+            out,
+        } => {
+            let a = experiment::LocalArgs {
+                command: format!(
+                    "anomaly experiment local --targets {} --workloads {} --seeds {seeds} --duration {duration} --max-txns {max_txns} --out {}",
+                    targets.join(","),
+                    workloads.join(","),
+                    out.display()
+                ),
+                targets,
+                workloads,
+                seeds,
+                duration: run_cmd::parse_duration(&duration)?,
+                max_txns,
+                out,
+            };
+            runtime()?.block_on(experiment::local(&a, root))
+        }
     }
 }
 

@@ -37,13 +37,25 @@ impl Format {
 /// G0, G1c, G-single and internal reports on correct histories). Dropping
 /// the appends whose token no read observed removes only constraints, so
 /// it can hide anomalies from the external checker but never create one.
+/// Inserts are kept: a committed insert always created its row.
 pub fn item_edn(h: &History) -> Result<String> {
-    let p = drop_unobserved(item_projection(h).context("item projection")?);
+    let inserts: std::collections::BTreeSet<u64> = h
+        .ops
+        .iter()
+        .flat_map(|o| &o.txn)
+        .filter_map(|m| match m {
+            Mop::Ins { tok, .. } => Some(*tok),
+            _ => None,
+        })
+        .collect();
+    let p = drop_unobserved(item_projection(h).context("item projection")?, &inserts);
     export_edn(&p).context("EDN export")
 }
 
-/// Remove `ap` micro-operations whose token appears in no read result.
-pub fn drop_unobserved(mut h: History) -> History {
+/// Remove `ap` micro-operations whose token appears in no read result,
+/// except tokens in `keep` (inserts, which never change nothing: a
+/// duplicate insert fails its transaction).
+pub fn drop_unobserved(mut h: History, keep: &std::collections::BTreeSet<u64>) -> History {
     let seen: std::collections::BTreeSet<u64> = h
         .ops
         .iter()
@@ -55,8 +67,9 @@ pub fn drop_unobserved(mut h: History) -> History {
         .flatten()
         .collect();
     for op in &mut h.ops {
-        op.txn
-            .retain(|m| !matches!(m, Mop::Ap { tok, .. } if !seen.contains(tok)));
+        op.txn.retain(
+            |m| !matches!(m, Mop::Ap { tok, .. } if !seen.contains(tok) && !keep.contains(tok)),
+        );
     }
     h
 }
@@ -137,7 +150,9 @@ mod tests {
             header: h.header,
             ops: vec![op(anomaly_history::OpType::Ok, vec![ap(1), ap(2), r])],
         };
-        let d = drop_unobserved(h);
+        let d = drop_unobserved(h.clone(), &std::collections::BTreeSet::new());
         assert_eq!(d.ops[0].txn.len(), 2);
+        let d = drop_unobserved(h, &[1].into_iter().collect());
+        assert_eq!(d.ops[0].txn.len(), 3);
     }
 }
