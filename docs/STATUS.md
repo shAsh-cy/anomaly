@@ -6,8 +6,8 @@ Updated at every gate so an interrupted session can resume from here.
 
 Phase 2 integration in progress (2026-12-14).
 
-- W5 Cloudflare Worker: integrated. 133 unit tests, 100% line coverage, 24
-  of 24 wrangler dev integration cases.
+- W5 Cloudflare Worker: integrated. 139 unit tests, 100% line coverage, 36
+  of 36 wrangler dev integration cases.
 - W2 checker: integrated. 73 tests plus property tests; 97.2% line
   coverage of anomaly-core and anomaly-history; a synthetic family D
   history of 100,000 operations checks in 1.9 s (release, loaded host,
@@ -37,7 +37,7 @@ Phase 2 integration in progress (2026-12-14).
 - W6 UI and WASM: integrated. 106 unit tests; Playwright end-to-end suite
   passes in light and dark themes at 390, 1366 and 1440 px. WASM checker
   with the full anomaly-core: 157.4 KiB brotli (526.3 KiB raw).
-- Running: W2 checker fixes, W5 sentinel precondition, W7 evidence
+- Running: W2 checker fixes, W7 evidence
   tooling (planted bugs, C2 on local PostgreSQL, adya differential,
   benchmarks).
 
@@ -107,8 +107,10 @@ Emme and Enne, AWDIT) could not be read in full; see
   but not validated).
 - Worker: hosted D1 and Durable Objects behaviour.
 - Worker contract has no teardown; workload tables persist between runs.
-  The sentinel became a precondition on 2026-12-14 (contract amendment);
-  before that it was created lazily, so the sentinel check proved nothing.
+  The sentinel is a precondition since 2026-12-14: only an init request
+  creates it, and every other request gets `no-sentinel` without it
+  (36 of 36 `wrangler dev` cases). On D1 the check is a separate query
+  before the batch, so a sentinel dropped between the two is not noticed.
 - Neon over TLS (rustls, `sslmode=require`): unit tests only.
 - Neon pooler and replica endpoints: tested only as a second URL to the
   local cluster.
