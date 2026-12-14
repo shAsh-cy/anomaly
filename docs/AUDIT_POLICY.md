@@ -1,19 +1,17 @@
 # Audit policy
 
 This page records the terms reading that hosted audits rest on and the
-disclosure process. It is an interpretation, not legal advice. The terms
-summaries below come from the project's planning notes (December 2026);
-the owner verifies each against the current text before any hosted run and
-records the retrieval date here.
+disclosure process. It is an interpretation, not legal advice. The
+owner re-reads each clause before any hosted run.
 
 ## Terms
 
-| Vendor | Reading | Verified by owner |
+| Vendor | Reading | Source check (2026-12-14) |
 | --- | --- | --- |
-| Cloudflare (D1, Durable Objects) | The self-serve subscription agreement permits benchmarking and requires that published results include the information needed to replicate them. | owner to verify |
-| Neon | The terms of service (October 2026) contain no benchmarking clause. | owner to verify |
-| Turso | The terms of use (March 2024) forbid unreasonable load and limit use to internal or personal purposes. Audits stay within budget and results are disclosed privately first. | owner to verify |
-| Supabase | The terms forbid use for competitive analysis. Excluded (ADR 0004). | not applicable |
+| Cloudflare (D1, Durable Objects) | The Self-Serve Subscription Agreement, section 2.2.2, permits benchmark tests and requires that published results include the information needed to reproduce them. | Read at https://www.cloudflare.com/terms/ |
+| Neon | No benchmarking or competitive-analysis clause was found in the pages fetched (Product Specific Schedule, last updated October 14, 2026). The governing master agreement was not checked. | owner to verify |
+| Turso | Planning notes say the terms of use (March 2024) forbid unreasonable load and limit use to internal or personal purposes. During the check, https://turso.tech/terms-of-use redirected to another vendor's terms page, so the current Turso terms were not read. | owner to verify before any Turso Cloud run |
+| Supabase | Terms of Service section 2(c)(vi) forbid using Supabase IP "for purposes of competitive analysis". Excluded (ADR 0004). | Read at https://supabase.com/terms |
 
 ## Load
 
