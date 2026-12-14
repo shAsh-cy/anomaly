@@ -261,6 +261,7 @@ impl Gen<'_> {
             6 => {
                 self.next_tok += 1;
                 let attr = self.pick_attr();
+                // ADR 0010: an updating upsert keeps attr.
                 if row.live {
                     row.trace.push(tok);
                 } else {
@@ -271,7 +272,6 @@ impl Gen<'_> {
                         existed: true,
                     };
                 }
-                row.attr = attr;
                 let out = self.corrupt_trace((tbl, id), row.trace.clone());
                 Mop::Ups {
                     tbl,

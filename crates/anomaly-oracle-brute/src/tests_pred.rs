@@ -148,11 +148,15 @@ fn h1_attr_follows_the_whole_trace() {
     b.txn(2, OpType::Ok, vec![ap(1, 3)]);
     b.txn(3, OpType::Ok, vec![pr(ge(0), &[(1, &[1, 2, 3], 0)])]);
     expect(&b.build(), &[]);
-    // An upsert that updates sets attr (SPEC section 3).
+    // An upsert that updates keeps attr (ADR 0010): the row stays at 0.
+    let mut b = setup(1);
+    b.txn(1, OpType::Ok, vec![ups(1, 2, 1, 1, Some(&[1, 2]))]);
+    b.txn(2, OpType::Ok, vec![pr(ge(0), &[(1, &[1, 2], 0)])]);
+    expect(&b.build(), ALL);
     let mut b = setup(1);
     b.txn(1, OpType::Ok, vec![ups(1, 2, 1, 1, Some(&[1, 2]))]);
     b.txn(2, OpType::Ok, vec![pr(ge(1), &[(1, &[1, 2], 1)])]);
-    expect(&b.build(), ALL);
+    expect(&b.build(), &[]);
 }
 
 /// Rows 1 and 2 inserted by a completed setup transaction (process 0).
@@ -328,7 +332,9 @@ fn h6_membership_edge_needs_the_writers_final_token() {
     // U's. R's count matched row 1. The first matching version is T's
     // intermediate 3, but R may have read U's version 6; T's installed
     // version 5 does not change the matches, so there is no path T -> R,
-    // and "T =>wr R" with R -rw-> T (row 2) is not a cycle.
+    // and "T =>wr R" with R -rw-> T (row 2) is not a cycle. That matters
+    // under read-uncommitted only: from read-committed up, U's move reads
+    // T's intermediate version 3 (ADR 0010), which is G1b.
     let mut b = two_rows();
     b.concurrent(
         1,
@@ -339,5 +345,5 @@ fn h6_membership_edge_needs_the_writers_final_token() {
             (OpType::Ok, vec![agg(ge(1), AggFn::Count, "1"), r(2, &[2])]),
         ],
     );
-    expect(&b.build(), ALL);
+    expect(&b.build(), &[RU]);
 }

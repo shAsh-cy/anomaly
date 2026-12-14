@@ -91,8 +91,13 @@ fn gate_wide() {
 #[test]
 #[ignore = "soundness gate against anomaly-core; run with --ignored --release"]
 fn gate_random() {
+    // `make full` sets ANOMALY_RANDOM_COUNT=1000000 (scripts/gate/enumerate.sh).
+    let n: u64 = std::env::var("ANOMALY_RANDOM_COUNT")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(20_000);
     let p = RandomParams::default();
-    gate((0..20_000u64).map(|s| random_history(s, &p)));
+    gate((0..n).map(|s| random_history(s, &p)));
 }
 
 #[test]

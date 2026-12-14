@@ -1,8 +1,9 @@
 //! Read sites of a completion and the versions each may have read.
 //!
 //! A read site is anything that reads a row version in a committed
-//! transaction: an item read, the prior version an applied upsert wrote
-//! over, an update or delete that matched no live row (it read `absent` or a
+//! transaction: an item read, the prior version an applied update (`ap`,
+//! `mv`, `del`, `ups`) wrote over (ADR 0010: updates are read-modify-write),
+//! an update or delete that matched no live row (it read `absent` or a
 //! tombstone), and predicate reads and aggregates (which read one version of
 //! every row of the table, Adya's version set). For each site this module
 //! lists every choice consistent with the recorded result, the
@@ -19,9 +20,10 @@ use anomaly_history::{AggFn, Mop, Pred, PredRow, Trace};
 pub(crate) enum SiteKind {
     /// Item read with its recorded trace (`None`: result unknown).
     Item { row: usize, out: Option<Trace> },
-    /// The version an applied upsert at chain position `pos` wrote over;
-    /// fixed by the chain. `out` is the recorded trace after the write.
-    UpsPrior {
+    /// The version an applied update at chain position `pos` wrote over;
+    /// fixed by the chain. `out` is an upsert's recorded trace after the
+    /// write (`None` for other updates).
+    Prior {
         row: usize,
         pos: usize,
         out: Option<Trace>,
@@ -126,7 +128,8 @@ impl Ctx<'_> {
                 .all(|(&w, &tok)| self.facts.writes.get(w).is_some_and(|x| x.tok == tok))
     }
 
-    /// Whether an applied upsert's prior version may be read.
+    /// Whether an applied update's prior version may be read: its own, or
+    /// (above read-uncommitted) an installed version, else G1a or G1b.
     fn prior_ok(&self, txn: usize, row: usize, prior: Option<usize>) -> bool {
         let Some(p) = prior else { return true };
         let Some(view) = self.view(row) else {
@@ -153,7 +156,7 @@ impl Ctx<'_> {
                     .map(|v| vec![v])
                     .collect()
             }
-            SiteKind::UpsPrior { row, pos, out } => {
+            SiteKind::Prior { row, pos, out } => {
                 let prior = pos.checked_sub(1);
                 let out_ok = out
                     .as_ref()
@@ -317,16 +320,19 @@ fn site_kind(ctx: &Ctx<'_>, txn: usize, m: &Mop) -> Option<SiteKind> {
             if x.txn != txn {
                 return None;
             }
-            match ctx.applied_pos(w) {
-                Some(pos) => match m {
-                    Mop::Ups { out, .. } => Some(SiteKind::UpsPrior {
-                        row: x.row,
-                        pos,
-                        out: out.clone(),
-                    }),
-                    _ => None,
-                },
-                None => Some(SiteKind::Noop { row: x.row }),
+            // ADR 0010: every update reads the version it replaces. An
+            // insert replaces `absent` by definition and reads nothing.
+            match (ctx.applied_pos(w), m) {
+                (Some(_), Mop::Ins { .. }) => None,
+                (Some(pos), _) => Some(SiteKind::Prior {
+                    row: x.row,
+                    pos,
+                    out: match m {
+                        Mop::Ups { out, .. } => out.clone(),
+                        _ => None,
+                    },
+                }),
+                (None, _) => Some(SiteKind::Noop { row: x.row }),
             }
         }
     }

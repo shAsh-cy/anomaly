@@ -105,8 +105,10 @@ fn gate_finding_intermediate_versions_are_not_in_the_version_order() {
     // T2 inserts row 1 (token 2) and moves it (token 3); T1's move (token 1)
     // landed between them and T1 reads its own version [2, 1]. Adya orders
     // installed versions only (1 then 3), so ww is T1 -> T2 and there is no
-    // G0. A P0-style dirty-write check would reject this; Adya's G0 does
-    // not.
+    // G0. But T1's move read T2's intermediate version 2 (ADR 0010: updates
+    // read the version they replace), which is G1b: allowed only at
+    // read-uncommitted. The first oracle judged this consistent with every
+    // model; no serial execution produces it.
     let mut b = HistoryBuilder::new(Family::C);
     b.concurrent(
         1,
@@ -115,7 +117,7 @@ fn gate_finding_intermediate_versions_are_not_in_the_version_order() {
             (OpType::Ok, vec![ins(1, 2, 0, 1), mv(1, 3, 0)]),
         ],
     );
-    expect(&b.build(), ALL);
+    expect(&b.build(), &[RU]);
 }
 
 #[test]

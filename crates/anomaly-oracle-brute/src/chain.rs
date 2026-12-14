@@ -255,11 +255,12 @@ impl RowView {
                     v.wbit = wbit;
                     v.grp = grp;
                 }
-                // SPEC section 3: `ups` sets `attr` also when it updates.
-                WKind::Ins { attr: a, .. } | WKind::Ups { attr: a, .. } | WKind::Mv { attr: a } => {
+                // ADR 0010: an updating `ups` keeps `attr`, as `ap` does.
+                // (`ins` never sits past position 0 in a valid chain.)
+                WKind::Ins { attr: a, .. } | WKind::Mv { attr: a } => {
                     attr = a;
                 }
-                WKind::Ap | WKind::Del => {}
+                WKind::Ap | WKind::Del | WKind::Ups { .. } => {}
             }
             v.writer.push(x.txn);
             v.attr.push(attr);

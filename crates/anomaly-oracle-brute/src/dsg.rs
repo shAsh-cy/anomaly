@@ -122,9 +122,7 @@ impl Builder<'_, '_> {
 
     fn site(&mut self, s: &Site, pick: &[Option<usize>]) {
         match &s.kind {
-            SiteKind::Item { row, .. }
-            | SiteKind::UpsPrior { row, .. }
-            | SiteKind::Noop { row } => {
+            SiteKind::Item { row, .. } | SiteKind::Prior { row, .. } | SiteKind::Noop { row } => {
                 if let Some(&v) = pick.first() {
                     self.item(s.txn, *row, v);
                 }
