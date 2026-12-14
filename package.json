@@ -1,0 +1,28 @@
+{
+  "name": "anomaly-workspace",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "workspaces": [
+    "web",
+    "targets/cloudflare"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "npm run lint --workspaces",
+    "test": "npm run test --workspaces",
+    "coverage": "npm run coverage --workspaces",
+    "dup": "jscpd"
+  },
+  "devDependencies": {
+    "jscpd": "^4",
+    "typescript": "^5",
+    "eslint": "^9",
+    "typescript-eslint": "^8",
+    "vitest": "^3",
+    "@vitest/coverage-v8": "^3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261208.1": true
+  }
+}

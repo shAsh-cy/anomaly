@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Header",
+  "description": "History header: `{\"v\":1,\"workload\":...,\"tables\":[...],\"indexed\":[...],\"target\":...,\"seed\":...}`.",
+  "type": "object",
+  "properties": {
+    "indexed": {
+      "description": "The subset of `tables` that carry a secondary index on `attr`.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "seed": {
+      "description": "Generator seed.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "tables": {
+      "description": "Table names used by the history.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "target": {
+      "description": "Target label, for example `postgres-rr` or `refdb-si`.",
+      "type": "string"
+    },
+    "v": {
+      "description": "Format version, currently 1.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "workload": {
+      "description": "Workload family that produced the history.",
+      "$ref": "#/$defs/Family"
+    }
+  },
+  "required": [
+    "v",
+    "workload",
+    "tables",
+    "indexed",
+    "target",
+    "seed"
+  ],
+  "$defs": {
+    "Family": {
+      "description": "Workload family (SPEC section 3.6).",
+      "oneOf": [
+        {
+          "description": "Growth: inserts, appends, monotone moves, `attr >= a`.",
+          "type": "string",
+          "const": "a"
+        },
+        {
+          "description": "Shrink: pre-inserted rows, deletes, `attr <= b`.",
+          "type": "string",
+          "const": "b"
+        },
+        {
+          "description": "Bounded: arbitrary moves and `BETWEEN`.",
+          "type": "string",
+          "const": "c"
+        },
+        {
+          "description": "Item only: Elle list-append.",
+          "type": "string",
+          "const": "d"
+        },
+        {
+          "description": "Sessions over A or D with endpoint hops.",
+          "type": "string",
+          "const": "e"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,180 @@
+# Anomaly theory specification
+
+Status: normative hypotheses. Each rule below is a hypothesis to be proven
+or refuted in `SOUNDNESS.md`. The brute-force oracle (section 7) is the
+judge. If a rule fails, the rule changes (with an ADR in `docs/adr/`); the
+oracle does not.
+
+## 1. Data model
+
+Each workload table has these columns:
+
+- `id BIGINT PRIMARY KEY`: unique, never reused, assigned by the client generator.
+- `trace TEXT NOT NULL`: comma-separated, append-only list of write tokens.
+  Every write to a row appends exactly one globally unique token. The trace
+  observed by a read identifies the exact version read.
+- `attr BIGINT NOT NULL`: the predicate attribute. Writes may change it.
+- `w NUMERIC NOT NULL`: a weight, a distinct power of two per row within a
+  table, fixed at insert, used to make aggregates recoverable. Histories
+  record the exponent `wbit`, so `w = 2^wbit`.
+- `grp SMALLINT NOT NULL`: partition label used to keep predicate ranges
+  small. Fixed at insert.
+
+Each table exists in two variants per run, one with a secondary index on
+`attr` and one without, so that index-range and sequential-scan code paths
+are both exercised. The history header lists all tables in `tables` and the
+indexed ones in `indexed`.
+
+## 2. Micro-operations
+
+A transaction is a list of micro-operations. The wire format is the `Mop`
+type in `crates/anomaly-history/src/op.rs`; `tbl` is an index into the
+header's `tables`.
+
+| Op | Wire | Result recorded |
+| --- | --- | --- |
+| `r(tbl, id)` | `{"f":"r","tbl","id","out"}` | the trace read; `[]` when no row was returned |
+| `ap(tbl, id, tok)` | `{"f":"ap",...}` | none |
+| `mv(tbl, id, tok, attr')` | `{"f":"mv",...}` | none |
+| `ins(tbl, id, tok, attr, w)` | `{"f":"ins",...,"wbit","grp"}` | none |
+| `del(tbl, id, tok)` | `{"f":"del",...}` | none; `tok` names the tombstone |
+| `pr(tbl, P)` | `{"f":"pr","pred","out"}` | rows `(id, trace, attr)` |
+| `agg(tbl, P, count or sum)` | `{"f":"agg","func","out"}` | decimal string |
+| `ups(tbl, id, tok, attr)` | `{"f":"ups",...,"out"}` | trace after the write |
+| `fu(tbl, P or id)` | `r` or `pr` with `"lock": true` | as `r` or `pr` |
+
+P is `attr >= a`, `attr <= b` or `attr BETWEEN a AND b`, optionally conjoined
+with `grp = g`; on the wire `{"lo":a,"hi":b,"grp":g}` with absent bounds
+omitted. Bounds are inclusive.
+
+An empty trace `[]` from `r` means the row was not visible: its version was
+`absent` or `tombstone`. A predicate read never returns either.
+
+Operations use the Jepsen lifecycle: `invoke`, then one of `ok`, `fail`
+(definitely did not commit) or `info` (indeterminate), from the same
+process. Each operation carries `process`, `session`, a monotonic `time` in
+nanoseconds, and optionally `endpoint` and `error`.
+
+## 3. Version orders
+
+- Per row, the version order is inferred from traces as in Elle's
+  list-append: every observed trace must be a prefix of a single longest
+  trace. Incompatible traces are reported as `incompatible-order`.
+- Lifecycle: the version before the first token is `absent`. A delete token
+  is the final version, `tombstone`. A token after a tombstone, or a trace
+  that does not start with the insert token, is a `lifecycle-violation`.
+- Writes whose tokens are never observed have no known position. Each rule
+  states how it treats them and must stay sound when their position is
+  unknown.
+- The `attr` of a version is known when the writer of its last token is
+  known and every write since the row's insert is known (`ins`, `mv` and
+  `ups` set it, `ap` keeps it), or when a predicate read returned that
+  version with its `attr`.
+
+## 4. Inference rules (hypotheses H1 to H8)
+
+Notation: for a predicate read R of P on table t and a row x of t, `sat(v)`
+says whether version v of x satisfies P. `absent` and `tombstone` never
+satisfy P.
+
+- **H1 Returned rows.** If R returns x with trace T, R read the version
+  ending in T's last token: add `wr` from that token's writer to R. Also
+  check that the returned `attr` equals the `attr` written by that version
+  and that `sat` holds; a violation is `predicate-mismatch`, a definite bug
+  independent of isolation level.
+- **H2 Relevance.** A row none of whose known versions satisfies P imposes
+  no predicate dependency on R. Rows that never match need not be
+  considered.
+- **H3 Candidate set.** For a relevant row x that R did not return, R read
+  some version in `C(x, R) = { v : not sat(v) }` within x's known version
+  order. Let `lo` and `hi` be the earliest and latest candidates in that
+  order.
+- **H4 Bound edges.** Add the derived edge `writer(lo) =>wr R` and
+  `R =>rw writer(succ(hi))` when hi has a known successor. Each derived
+  edge stands for a path of one dependency plus zero or more `ww` edges, so
+  a cycle through it has the same count of anti-dependencies as some cycle
+  in every completion. To be proven, including when lo is `absent` (then no
+  `wr` edge) and when unobserved writes exist.
+- **H5 Exactness.** If the candidate set is contiguous in version order, H3
+  and H4 recover exactly the predicate dependencies Adya defines. Family A
+  uses only monotone non-decreasing `attr` with predicates `attr >= a` and
+  inserts, so non-matching versions form a prefix. Family B pre-inserts all
+  rows, uses `attr <= b` with monotone `attr` and deletes, so non-matching
+  versions form a suffix. Bounded ranges are allowed only in family C, where
+  H4 gives sound but possibly incomplete edges; the precision loss is
+  measured.
+- **H6 Aggregates.** With `w` distinct powers of two, `SUM(w)` identifies
+  the exact set of matching rows; `COUNT` alone identifies a set only when
+  it is 0 or equals the number of relevant rows. Membership gives H1-style
+  bound edges for matched rows (writer of the first matching version `=>wr`
+  R) and H4 edges for unmatched rows. A `SUM` that is not a sum of distinct
+  weights of rows that could match is `aggregate-mismatch`. Within one
+  transaction, an aggregate and a predicate read of the same P with no
+  intervening own writes must agree, otherwise `internal-predicate`.
+- **H7 Upserts and FOR UPDATE.** `ups` behaves as a read of the prior
+  version (revealed by `trace_after` minus the appended token) followed by
+  an append, and yields both `wr` and `ww` edges. A unique-violation error on
+  `ins` is an observation that the row existed but the transaction failed,
+  so it contributes no edges. `fu` has read semantics in the dependency
+  graph; its locking behaviour is exercised by workloads, not modelled.
+  Under PostgreSQL READ COMMITTED a locking read may return a version newer
+  than the statement snapshot; the rules must stay sound for that case.
+- **H8 Indeterminate and failed writers.** An `info` transaction is included
+  only if some read observed one of its tokens; otherwise it is treated as
+  possibly not committed and contributes no edges. A `fail` transaction
+  whose token is observed yields `G1a` (item) or `G1a-predicate`. Reads of
+  tokens that are not a transaction's final write to that row yield `G1b`.
+
+## 5. Anomaly taxonomy and models
+
+Edges carry a kind (`ww`, `wr`, `rw`, `realtime`, `process`, `session`) and
+a source tag (`item`, `predicate`, or `order` for the last three kinds).
+
+Cycle classes follow Elle's naming (`G0`, `G1c`, `G-single`,
+`G-nonadjacent`, `G2-item`, each with `-process`, `-session` and
+`-realtime` variants) and add predicate-inclusive classes:
+
+- `G2`: a cycle with at least one anti-dependency, at least one of which is
+  predicate-tagged, that is not a `G2-item`.
+- `G-single-predicate`: a cycle with exactly one anti-dependency, which is
+  predicate-tagged.
+- `G-nonadjacent` covers both tags; it is defined by the positions of the
+  anti-dependencies, not their source.
+
+Non-cycle anomalies: `G1a`, `G1a-predicate`, `G1b`, `internal`,
+`internal-predicate`, `predicate-mismatch`, `aggregate-mismatch`,
+`incompatible-order`, `lifecycle-violation`, `duplicate-element`.
+
+The model table lives in `crates/anomaly-core/src/models.rs` and is
+documented with sources in `MODELS.md`.
+
+## 6. Workload families
+
+- A (growth): inserts, appends and monotone `mv`; predicates `attr >= a`;
+  aggregates; item reads.
+- B (shrink): rows pre-inserted in a setup phase; appends, monotone `mv`,
+  deletes; predicates `attr <= b`.
+- C (bounded): arbitrary `mv` values and `BETWEEN` predicates; sound but
+  incomplete.
+- D (item): Elle list-append only.
+- E (sessions): A or D through sessions that hop between endpoints.
+
+Generators are seeded, keep a small hot key space with rotation, and
+produce transactions of 1 to 6 micro-operations.
+
+## 7. Brute-force oracle
+
+`anomaly-oracle-brute` decides, for a history H and model M, whether some
+completion of H is consistent with M. A completion fixes: a total version
+order per row extending the observed prefixes and placing unobserved writes
+in every possible position; the exact version read by every predicate read
+and aggregate consistent with its result; and whether each `info`
+transaction committed. It builds the full Adya DSG with item and predicate
+dependencies for that completion and checks M's forbidden cycles. H is
+consistent with M if any completion passes.
+
+Soundness gate: for every enumerated H and M, if `anomaly-core` reports H
+inconsistent with M, the oracle must agree. Completeness is reported per
+family, not gated.
+
+The oracle shares no logic with `anomaly-core` beyond the history types.

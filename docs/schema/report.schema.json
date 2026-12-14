@@ -1,0 +1,749 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Report",
+  "description": "Checker output.",
+  "type": "object",
+  "properties": {
+    "anomalies": {
+      "description": "Anomalies found.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Anomaly"
+      }
+    },
+    "budget_exhausted": {
+      "description": "Whether the cycle-search budget ran out.",
+      "type": "boolean"
+    },
+    "counts": {
+      "description": "Sizes.",
+      "$ref": "#/$defs/Counts"
+    },
+    "models": {
+      "description": "Verdict per requested model.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ModelVerdict"
+      }
+    },
+    "timings": {
+      "description": "Stage timings.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/StageTiming"
+      }
+    },
+    "v": {
+      "description": "Format version.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "weakest_ruled_out": {
+      "description": "Weakest model the history is inconsistent with, if any.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "v",
+    "models",
+    "anomalies",
+    "timings",
+    "counts",
+    "budget_exhausted"
+  ],
+  "$defs": {
+    "Anomaly": {
+      "description": "A reported anomaly.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "Class.",
+          "$ref": "#/$defs/AnomalyClass"
+        },
+        "detail": {
+          "description": "Plain-text detail for non-cycle anomalies.",
+          "type": "string"
+        },
+        "edges": {
+          "description": "Witness edges, in cycle order for cycles.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WitnessEdge"
+          }
+        },
+        "id": {
+          "description": "Id unique within the report.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "name": {
+          "description": "Elle-style class name.",
+          "type": "string"
+        },
+        "txns": {
+          "description": "Transactions involved, in cycle order for cycles.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TxnRef"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "class",
+        "name",
+        "txns",
+        "edges",
+        "detail"
+      ]
+    },
+    "AnomalyClass": {
+      "description": "A reported anomaly class.",
+      "oneOf": [
+        {
+          "description": "A dependency cycle.",
+          "type": "object",
+          "properties": {
+            "base": {
+              "description": "Data-dependency class.",
+              "$ref": "#/$defs/CycleBase"
+            },
+            "kind": {
+              "type": "string",
+              "const": "cycle"
+            },
+            "order": {
+              "description": "Order edges used.",
+              "$ref": "#/$defs/OrderTag"
+            }
+          },
+          "required": [
+            "kind",
+            "base",
+            "order"
+          ]
+        },
+        {
+          "description": "A non-cycle anomaly.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "single"
+            },
+            "which": {
+              "description": "Which one.",
+              "$ref": "#/$defs/NonCycle"
+            }
+          },
+          "required": [
+            "kind",
+            "which"
+          ]
+        }
+      ]
+    },
+    "Counts": {
+      "description": "Size counts.",
+      "type": "object",
+      "properties": {
+        "edges": {
+          "description": "Graph edges.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "ops": {
+          "description": "Operations read.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "predicate_edges": {
+          "description": "Predicate edges.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "sccs": {
+          "description": "Strongly connected components with more than one node.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "txns": {
+          "description": "Transactions.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "ops",
+        "txns",
+        "edges",
+        "predicate_edges",
+        "sccs"
+      ]
+    },
+    "CycleBase": {
+      "description": "Cycle classes, following Elle's naming plus predicate-inclusive classes.",
+      "oneOf": [
+        {
+          "description": "Write cycle: only `ww` edges.",
+          "type": "string",
+          "const": "G0"
+        },
+        {
+          "description": "Circular information flow: `ww` and `wr` edges, at least one `wr`.",
+          "type": "string",
+          "const": "G1c"
+        },
+        {
+          "description": "Exactly one item anti-dependency.",
+          "type": "string",
+          "const": "G-single"
+        },
+        {
+          "description": "Exactly one anti-dependency, predicate-tagged.",
+          "type": "string",
+          "const": "G-single-predicate"
+        },
+        {
+          "description": "Two or more anti-dependencies, none adjacent.",
+          "type": "string",
+          "const": "G-nonadjacent"
+        },
+        {
+          "description": "Anti-dependencies, all item-tagged.",
+          "type": "string",
+          "const": "G2-item"
+        },
+        {
+          "description": "Anti-dependencies, at least one predicate-tagged.",
+          "type": "string",
+          "const": "G2"
+        }
+      ]
+    },
+    "EdgeKind": {
+      "description": "Dependency edge kind.",
+      "oneOf": [
+        {
+          "description": "Write-write.",
+          "type": "string",
+          "const": "ww"
+        },
+        {
+          "description": "Write-read.",
+          "type": "string",
+          "const": "wr"
+        },
+        {
+          "description": "Read-write (anti-dependency).",
+          "type": "string",
+          "const": "rw"
+        },
+        {
+          "description": "Real-time order.",
+          "type": "string",
+          "const": "realtime"
+        },
+        {
+          "description": "Process order.",
+          "type": "string",
+          "const": "process"
+        },
+        {
+          "description": "Session order.",
+          "type": "string",
+          "const": "session"
+        }
+      ]
+    },
+    "EdgeSource": {
+      "description": "Whether a data edge came from item or predicate reasoning.",
+      "oneOf": [
+        {
+          "description": "Item dependency.",
+          "type": "string",
+          "const": "item"
+        },
+        {
+          "description": "Predicate dependency.",
+          "type": "string",
+          "const": "predicate"
+        },
+        {
+          "description": "An order edge (real-time, process or session).",
+          "type": "string",
+          "const": "order"
+        }
+      ]
+    },
+    "Justification": {
+      "description": "Why an edge exists.",
+      "type": "object",
+      "properties": {
+        "candidates": {
+          "description": "Candidate interval `[lo, hi]` as indices into `versions` (H3).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          ]
+        },
+        "observed": {
+          "description": "The version the edge's read observed, as an index into `versions`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "ops": {
+          "description": "Operation indices that witnessed the facts used.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          }
+        },
+        "pred": {
+          "description": "Predicate, for predicate edges.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Pred"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "row": {
+          "description": "Row primary key, for data edges.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "rule": {
+          "description": "Rule that produced the edge.",
+          "$ref": "#/$defs/RuleId"
+        },
+        "tbl": {
+          "description": "Table index, for data edges.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "versions": {
+          "description": "The row's known versions in order, for predicate edges.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionInfo"
+          }
+        }
+      },
+      "required": [
+        "rule",
+        "versions",
+        "ops"
+      ]
+    },
+    "ModelVerdict": {
+      "description": "Verdict for one consistency model.",
+      "type": "object",
+      "properties": {
+        "anomalies": {
+          "description": "Ids of anomalies the model forbids.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        },
+        "model": {
+          "description": "Model name, for example `snapshot-isolation`.",
+          "type": "string"
+        },
+        "verdict": {
+          "description": "Outcome.",
+          "$ref": "#/$defs/Verdict"
+        }
+      },
+      "required": [
+        "model",
+        "verdict",
+        "anomalies"
+      ]
+    },
+    "NonCycle": {
+      "description": "Anomalies that are not cycles.",
+      "oneOf": [
+        {
+          "description": "Aborted read of an item.",
+          "type": "string",
+          "const": "G1a"
+        },
+        {
+          "description": "Aborted read through a predicate.",
+          "type": "string",
+          "const": "G1a-predicate"
+        },
+        {
+          "description": "Intermediate read.",
+          "type": "string",
+          "const": "G1b"
+        },
+        {
+          "description": "A read inconsistent with the transaction's own prior operations.",
+          "type": "string",
+          "const": "internal"
+        },
+        {
+          "description": "A predicate read or aggregate inconsistent with another in the same transaction.",
+          "type": "string",
+          "const": "internal-predicate"
+        },
+        {
+          "description": "A returned row does not satisfy the predicate or has the wrong `attr`.",
+          "type": "string",
+          "const": "predicate-mismatch"
+        },
+        {
+          "description": "An aggregate that no set of candidate rows can produce.",
+          "type": "string",
+          "const": "aggregate-mismatch"
+        },
+        {
+          "description": "Traces of one row that are not prefixes of one another.",
+          "type": "string",
+          "const": "incompatible-order"
+        },
+        {
+          "description": "Token after a tombstone, or a trace not starting with the insert token.",
+          "type": "string",
+          "const": "lifecycle-violation"
+        },
+        {
+          "description": "A token appears twice in one trace, or two live rows share an id.",
+          "type": "string",
+          "const": "duplicate-element"
+        }
+      ]
+    },
+    "OrderTag": {
+      "description": "Which extra order edges a cycle needed, if any.",
+      "oneOf": [
+        {
+          "description": "Data dependencies only.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "Uses per-process order.",
+          "type": "string",
+          "const": "process"
+        },
+        {
+          "description": "Uses per-session order.",
+          "type": "string",
+          "const": "session"
+        },
+        {
+          "description": "Uses real-time order.",
+          "type": "string",
+          "const": "realtime"
+        }
+      ]
+    },
+    "Pred": {
+      "description": "`lo <= attr <= hi`, either bound optional, optionally `AND grp = g`.\n\n`attr >= a` is `{lo: a}`, `attr <= b` is `{hi: b}`, `BETWEEN a AND b` is both.",
+      "type": "object",
+      "properties": {
+        "grp": {
+          "description": "Optional partition label.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768
+        },
+        "hi": {
+          "description": "Inclusive upper bound.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "lo": {
+          "description": "Inclusive lower bound.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        }
+      }
+    },
+    "RuleId": {
+      "description": "Inference rule that produced an edge.",
+      "oneOf": [
+        {
+          "description": "Item version order from trace prefixes.",
+          "type": "string",
+          "const": "item-ww"
+        },
+        {
+          "description": "Item read of a version.",
+          "type": "string",
+          "const": "item-wr"
+        },
+        {
+          "description": "Item read followed by the next write.",
+          "type": "string",
+          "const": "item-rw"
+        },
+        {
+          "description": "Predicate read returned the row (H1).",
+          "type": "string",
+          "const": "H1"
+        },
+        {
+          "description": "Lower bound of the candidate interval (H4).",
+          "type": "string",
+          "const": "H4-lo"
+        },
+        {
+          "description": "Successor of the upper bound of the candidate interval (H4).",
+          "type": "string",
+          "const": "H4-hi"
+        },
+        {
+          "description": "Aggregate membership (H6).",
+          "type": "string",
+          "const": "H6"
+        },
+        {
+          "description": "Upsert read and write (H7).",
+          "type": "string",
+          "const": "H7"
+        },
+        {
+          "description": "Real-time order.",
+          "type": "string",
+          "const": "Realtime"
+        },
+        {
+          "description": "Process order.",
+          "type": "string",
+          "const": "Process"
+        },
+        {
+          "description": "Session order.",
+          "type": "string",
+          "const": "Session"
+        }
+      ]
+    },
+    "StageTiming": {
+      "description": "Time spent in one pipeline stage.",
+      "type": "object",
+      "properties": {
+        "nanos": {
+          "description": "Nanoseconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "stage": {
+          "description": "Stage name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage",
+        "nanos"
+      ]
+    },
+    "TxnRef": {
+      "description": "A transaction mentioned in a report.",
+      "type": "object",
+      "properties": {
+        "complete": {
+          "description": "Index of the completion operation, if any.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "invoke": {
+          "description": "Index of the invoke operation.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "process": {
+          "description": "Process.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "session": {
+          "description": "Session.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "txn": {
+          "description": "Transaction index (dense, assigned by the checker).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "txn",
+        "process",
+        "session",
+        "invoke"
+      ]
+    },
+    "Verdict": {
+      "description": "Per-model outcome.",
+      "oneOf": [
+        {
+          "description": "No anomaly the model forbids was found.",
+          "type": "string",
+          "const": "consistent"
+        },
+        {
+          "description": "An anomaly the model forbids was found.",
+          "type": "string",
+          "const": "inconsistent"
+        },
+        {
+          "description": "The search budget ran out first.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "VersionInfo": {
+      "description": "One version of a row in a justification. `token` is `None` for `absent`.",
+      "type": "object",
+      "properties": {
+        "attr": {
+          "description": "`attr` of the version, if known.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "sat": {
+          "description": "Whether the version satisfies the predicate (false for absent and tombstone).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "token": {
+          "description": "Last token of the version, or null for `absent`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "tombstone": {
+          "description": "Whether this version is the tombstone.",
+          "type": "boolean"
+        },
+        "writer": {
+          "description": "Index of the writing transaction, or null for `absent`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "tombstone"
+      ]
+    },
+    "WitnessEdge": {
+      "description": "One edge of a witness.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "Source transaction index.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "kind": {
+          "description": "Edge kind.",
+          "$ref": "#/$defs/EdgeKind"
+        },
+        "proof": {
+          "description": "Structured proof.",
+          "$ref": "#/$defs/Justification"
+        },
+        "source": {
+          "description": "Item, predicate or order.",
+          "$ref": "#/$defs/EdgeSource"
+        },
+        "to": {
+          "description": "Target transaction index.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "kind",
+        "source",
+        "proof"
+      ]
+    }
+  }
+}

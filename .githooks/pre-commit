@@ -1,0 +1,15 @@
+#!/bin/sh
+# Secret scan of staged changes and a formatting check.
+set -e
+GITLEAKS=$(command -v gitleaks || echo "$HOME/.local/bin/gitleaks")
+if [ -x "$GITLEAKS" ]; then
+  "$GITLEAKS" git --staged --no-banner --redact -v >/dev/null 2>&1 || {
+    echo "pre-commit: gitleaks found a possible secret; run '$GITLEAKS git --staged -v'" >&2; exit 1; }
+else
+  echo "pre-commit: gitleaks not found; install it (scripts/preflight.sh)" >&2; exit 1
+fi
+if git diff --cached --name-only | grep -q '\.rs$'; then
+  . "$HOME/.cargo/env" 2>/dev/null || true
+  cargo fmt --all -- --check >/dev/null || { echo "pre-commit: run 'cargo fmt --all'" >&2; exit 1; }
+fi
+exit 0

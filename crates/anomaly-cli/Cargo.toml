@@ -1,0 +1,29 @@
+[package]
+name = "anomaly-cli"
+description = "The anomaly command-line tool"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "anomaly"
+path = "src/main.rs"
+
+[dependencies]
+anomaly-history.workspace = true
+anomaly-core.workspace = true
+anomaly-oracle-brute.workspace = true
+anomaly-workload.workspace = true
+anomaly-refdb.workspace = true
+anomaly-target.workspace = true
+anomaly-adapters.workspace = true
+anomaly-faultproxy.workspace = true
+anomaly-runner.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

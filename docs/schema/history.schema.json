@@ -1,0 +1,532 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Op",
+  "description": "One line of a history after the header.",
+  "type": "object",
+  "properties": {
+    "endpoint": {
+      "description": "Endpoint label, for session hops (primary, replica, pooler).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "error": {
+      "description": "Error text on `fail` or `info`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "index": {
+      "description": "Position in the history, from 0.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "process": {
+      "description": "Client process (one outstanding transaction at a time).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "session": {
+      "description": "Session; a session may span processes and endpoints.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "time": {
+      "description": "Monotonic client time in nanoseconds.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "txn": {
+      "description": "Micro-operations.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Mop"
+      }
+    },
+    "type": {
+      "description": "Lifecycle step.",
+      "$ref": "#/$defs/OpType"
+    }
+  },
+  "required": [
+    "index",
+    "process",
+    "session",
+    "type",
+    "time",
+    "txn"
+  ],
+  "$defs": {
+    "AggFn": {
+      "description": "Aggregate function.",
+      "oneOf": [
+        {
+          "description": "`COUNT(*)`.",
+          "type": "string",
+          "const": "count"
+        },
+        {
+          "description": "`SUM(w)` where every row's `w` is a distinct power of two.",
+          "type": "string",
+          "const": "sum"
+        }
+      ]
+    },
+    "Mop": {
+      "description": "A micro-operation. `tbl` is an index into the header's `tables`.",
+      "oneOf": [
+        {
+          "description": "Item read by primary key; `lock` is `FOR UPDATE`. Result: the trace\nread, `[]` when no row was returned.",
+          "type": "object",
+          "properties": {
+            "f": {
+              "type": "string",
+              "const": "r"
+            },
+            "id": {
+              "description": "Primary key.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "lock": {
+              "description": "`SELECT ... FOR UPDATE`.",
+              "type": "boolean"
+            },
+            "out": {
+              "description": "Trace read, or null if unknown.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0
+              }
+            },
+            "tbl": {
+              "description": "Table index.",
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "f",
+            "tbl",
+            "id"
+          ]
+        },
+        {
+          "description": "Append a token; `attr` unchanged.",
+          "type": "object",
+          "properties": {
+            "f": {
+              "type": "string",
+              "const": "ap"
+            },
+            "id": {
+              "description": "Primary key.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "tbl": {
+              "description": "Table index.",
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "tok": {
+              "description": "Token appended.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "f",
+            "tbl",
+            "id",
+            "tok"
+          ]
+        },
+        {
+          "description": "Append a token and set `attr`.",
+          "type": "object",
+          "properties": {
+            "attr": {
+              "description": "New `attr`.",
+              "type": "integer",
+              "format": "int64"
+            },
+            "f": {
+              "type": "string",
+              "const": "mv"
+            },
+            "id": {
+              "description": "Primary key.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "tbl": {
+              "description": "Table index.",
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "tok": {
+              "description": "Token appended.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "f",
+            "tbl",
+            "id",
+            "tok",
+            "attr"
+          ]
+        },
+        {
+          "description": "Insert a row whose trace is `[tok]`; `w` is `2^wbit`.",
+          "type": "object",
+          "properties": {
+            "attr": {
+              "description": "Initial `attr`.",
+              "type": "integer",
+              "format": "int64"
+            },
+            "f": {
+              "type": "string",
+              "const": "ins"
+            },
+            "grp": {
+              "description": "Partition label, fixed for the row's life.",
+              "type": "integer",
+              "format": "int16",
+              "maximum": 32767,
+              "minimum": -32768
+            },
+            "id": {
+              "description": "Primary key.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "tbl": {
+              "description": "Table index.",
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "tok": {
+              "description": "Insert token.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "wbit": {
+              "description": "Exponent of the row weight.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "f",
+            "tbl",
+            "id",
+            "tok",
+            "attr",
+            "wbit",
+            "grp"
+          ]
+        },
+        {
+          "description": "Delete the row; `tok` names the tombstone version.",
+          "type": "object",
+          "properties": {
+            "f": {
+              "type": "string",
+              "const": "del"
+            },
+            "id": {
+              "description": "Primary key.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "tbl": {
+              "description": "Table index.",
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "tok": {
+              "description": "Tombstone token.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "f",
+            "tbl",
+            "id",
+            "tok"
+          ]
+        },
+        {
+          "description": "Predicate read; `lock` is `FOR UPDATE`.",
+          "type": "object",
+          "properties": {
+            "f": {
+              "type": "string",
+              "const": "pr"
+            },
+            "lock": {
+              "description": "`SELECT ... FOR UPDATE`.",
+              "type": "boolean"
+            },
+            "out": {
+              "description": "Rows returned, or null if unknown.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "$ref": "#/$defs/PredRow"
+              }
+            },
+            "pred": {
+              "description": "Predicate.",
+              "$ref": "#/$defs/Pred"
+            },
+            "tbl": {
+              "description": "Table index.",
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "f",
+            "tbl",
+            "pred"
+          ]
+        },
+        {
+          "description": "Aggregate under a predicate. The value is a decimal string because\n`SUM(w)` over powers of two can exceed 64 bits.",
+          "type": "object",
+          "properties": {
+            "f": {
+              "type": "string",
+              "const": "agg"
+            },
+            "func": {
+              "description": "Function.",
+              "$ref": "#/$defs/AggFn"
+            },
+            "out": {
+              "description": "Decimal result, or null if unknown.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pred": {
+              "description": "Predicate.",
+              "$ref": "#/$defs/Pred"
+            },
+            "tbl": {
+              "description": "Table index.",
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "f",
+            "tbl",
+            "pred",
+            "func"
+          ]
+        },
+        {
+          "description": "`INSERT ... ON CONFLICT (id) DO UPDATE` appending `tok`, with\n`RETURNING trace`. On insert the row gets `attr`, `wbit` and `grp`.",
+          "type": "object",
+          "properties": {
+            "attr": {
+              "description": "`attr` used if the row is inserted.",
+              "type": "integer",
+              "format": "int64"
+            },
+            "f": {
+              "type": "string",
+              "const": "ups"
+            },
+            "grp": {
+              "description": "Partition label used if the row is inserted.",
+              "type": "integer",
+              "format": "int16",
+              "maximum": 32767,
+              "minimum": -32768
+            },
+            "id": {
+              "description": "Primary key.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "out": {
+              "description": "Trace after the write, or null if unknown.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0
+              }
+            },
+            "tbl": {
+              "description": "Table index.",
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "tok": {
+              "description": "Token appended.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "wbit": {
+              "description": "Weight exponent used if the row is inserted.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "f",
+            "tbl",
+            "id",
+            "tok",
+            "attr",
+            "wbit",
+            "grp"
+          ]
+        }
+      ]
+    },
+    "OpType": {
+      "description": "Jepsen operation type.",
+      "oneOf": [
+        {
+          "description": "The client sent the transaction.",
+          "type": "string",
+          "const": "invoke"
+        },
+        {
+          "description": "The transaction committed.",
+          "type": "string",
+          "const": "ok"
+        },
+        {
+          "description": "The transaction definitely did not commit.",
+          "type": "string",
+          "const": "fail"
+        },
+        {
+          "description": "The outcome is unknown.",
+          "type": "string",
+          "const": "info"
+        }
+      ]
+    },
+    "Pred": {
+      "description": "`lo <= attr <= hi`, either bound optional, optionally `AND grp = g`.\n\n`attr >= a` is `{lo: a}`, `attr <= b` is `{hi: b}`, `BETWEEN a AND b` is both.",
+      "type": "object",
+      "properties": {
+        "grp": {
+          "description": "Optional partition label.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768
+        },
+        "hi": {
+          "description": "Inclusive upper bound.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "lo": {
+          "description": "Inclusive lower bound.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        }
+      }
+    },
+    "PredRow": {
+      "description": "One row returned by a predicate read.",
+      "type": "object",
+      "properties": {
+        "attr": {
+          "description": "`attr` of the version read.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "id": {
+          "description": "Primary key.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "trace": {
+          "description": "Trace of the version read.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          }
+        }
+      },
+      "required": [
+        "id",
+        "trace",
+        "attr"
+      ]
+    }
+  }
+}

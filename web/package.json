@@ -1,0 +1,24 @@
+{
+  "name": "anomaly-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "solid-js": "^1.9"
+  },
+  "devDependencies": {
+    "vite": "^7",
+    "vite-plugin-solid": "^2",
+    "@playwright/test": "^1",
+    "jsdom": "^26",
+    "@solidjs/testing-library": "^0.8"
+  }
+}

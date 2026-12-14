@@ -1,0 +1,14 @@
+#!/bin/sh
+# Rejects commit messages that break the repository's git rules
+# (CONTRIBUTING.md, "Commits").
+msg_file="$1"
+subject=$(sed -n '/^[^#]/{p;q}' "$msg_file")
+fail() { echo "commit-msg: $1" >&2; exit 1; }
+[ "${#subject}" -le 72 ] || fail "subject longer than 72 characters"
+body=$(grep -v '^#' "$msg_file")
+printf '%s' "$body" | grep -qi 'co-authored-by' && fail "Co-Authored-By lines are not allowed"
+printf '%s' "$body" | grep -qi 'generated with' && fail "\"Generated with\" lines are not allowed"
+printf '%s' "$body" | grep -qiE 'claude|anthropic|\bAI[- ]assist|\bAI[- ]generated|\bLLM\b|chatgpt|copilot' && fail "no AI tool attribution"
+printf '%s' "$body" | grep -q "$(printf '\342\200\224')" && fail "em dashes are not allowed"
+printf '%s' "$body" | LC_ALL=C grep -qP '[\xF0][\x9F][\x8C-\xAB]|[\xE2][\x98-\x9E]' && fail "emojis are not allowed"
+exit 0

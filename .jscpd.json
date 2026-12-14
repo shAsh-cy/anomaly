@@ -1,0 +1,11 @@
+{
+  "threshold": 3,
+  "reporters": ["console"],
+  "format": ["rust", "typescript", "tsx"],
+  "path": ["crates", "web/src", "targets/cloudflare/src"],
+  "ignore": ["**/gen/**", "**/target/**", "**/node_modules/**", "**/*.test.ts", "**/tests/**"],
+  "minLines": 8,
+  "minTokens": 70,
+  "absolute": false,
+  "gitignore": true
+}
