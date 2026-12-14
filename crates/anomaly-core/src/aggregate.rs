@@ -112,9 +112,12 @@ fn dirty_writes(c: &Ctx<'_>, tbl: u16, p: &Pred) -> (Vec<u32>, Vec<u32>) {
         if creates {
             wbits.push(w.wbit);
         }
+        // The row's group may be unknown (inserted only by a failed
+        // transaction): then any group may explain the result.
         let grp = if creates { Some(w.grp) } else { r.grp };
         let sets = creates || w.kind == WKind::Mv;
-        if sets && (p.grp.is_none() || grp.is_some()) && p.sat(w.attr, grp.unwrap_or(0)) {
+        let in_grp = grp.or(p.grp).unwrap_or(0);
+        if sets && p.sat(w.attr, in_grp) {
             rows.push(w.row);
         }
     }

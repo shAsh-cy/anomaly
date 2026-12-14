@@ -219,3 +219,21 @@ fn single_class(r: &anomaly_history::Report, which: NonCycle) -> bool {
         .iter()
         .any(|a| a.class == anomaly_history::AnomalyClass::Single { which })
 }
+
+/// COUNT that includes a dirty move of a row only a failed transaction
+/// inserted (soundness gate, random seed 113679).
+#[test]
+fn count_of_a_dirty_move_is_g1a_predicate() {
+    let mut b = B::new(Family::A);
+    let t = [ins(2, 1, 1), mv(2, 2, 0)];
+    let mut p = ge(0);
+    p.lo = None;
+    p.hi = Some(0);
+    p.grp = Some(0);
+    b.begin(2, &t);
+    b.ok(1, &[agg(p, AggFn::Count, "1")]);
+    b.end(2, OpType::Fail, &t);
+    let rep = run(&b.history());
+    assert!(!has(&rep, "aggregate-mismatch"), "{:?}", names(&rep));
+    assert_eq!(verdict(&rep, "read-uncommitted"), Verdict::Consistent);
+}
