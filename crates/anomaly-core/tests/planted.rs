@@ -119,6 +119,8 @@ fn g_nonadjacent() {
         names(&rep)
     );
     assert_eq!(verdict(&rep, "snapshot-isolation"), Verdict::Inconsistent);
+    // Adya PL-2.99 forbids every cycle whose anti-dependencies are item-tagged.
+    assert_eq!(verdict(&rep, "repeatable-read"), Verdict::Inconsistent);
 }
 
 /// Write skew on items.

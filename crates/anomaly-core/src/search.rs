@@ -21,6 +21,7 @@ pub(crate) enum Target {
     GSingle,
     GSinglePred,
     GNonadj,
+    GNonadjPred,
     G2Item,
     G2,
 }
@@ -31,12 +32,13 @@ const PRED: u8 = 4;
 const STATES: usize = 8;
 
 impl Target {
-    pub(crate) const ALL: [Target; 7] = [
+    pub(crate) const ALL: [Target; 8] = [
         Target::G0,
         Target::G1c,
         Target::GSingle,
         Target::GSinglePred,
         Target::GNonadj,
+        Target::GNonadjPred,
         Target::G2Item,
         Target::G2,
     ];
@@ -48,6 +50,7 @@ impl Target {
             Target::GSingle => CycleBase::GSingle,
             Target::GSinglePred => CycleBase::GSinglePredicate,
             Target::GNonadj => CycleBase::GNonadjacent,
+            Target::GNonadjPred => CycleBase::GNonadjacentPredicate,
             Target::G2Item => CycleBase::G2Item,
             Target::G2 => CycleBase::G2,
         }
@@ -64,9 +67,9 @@ impl Target {
         match self {
             Target::G0 => ww,
             Target::G1c => ww | wr,
-            Target::GSingle | Target::G2Item => ww | wr | ri,
+            Target::GSingle | Target::GNonadj | Target::G2Item => ww | wr | ri,
             Target::GSinglePred => ww | wr | rp,
-            Target::GNonadj | Target::G2 => DATA,
+            Target::GNonadjPred | Target::G2 => DATA,
         }
     }
 
@@ -74,9 +77,9 @@ impl Target {
         match self {
             Target::G0 => l == Label::Ww,
             Target::G1c => l == Label::Wr,
-            Target::GSingle | Target::G2Item => l == Label::RwItem,
+            Target::GSingle | Target::GNonadj | Target::G2Item => l == Label::RwItem,
             Target::GSinglePred => l == Label::RwPred,
-            Target::GNonadj | Target::G2 => l.is_rw(),
+            Target::GNonadjPred | Target::G2 => l.is_rw(),
         }
     }
 
@@ -98,7 +101,9 @@ impl Target {
         let pred = if l == Label::RwPred { PRED } else { 0 };
         match self {
             Target::G0 | Target::G1c | Target::GSingle | Target::GSinglePred => None,
-            Target::GNonadj => (st & PREV_RW == 0).then_some(PREV_RW | FLAG | (st & PRED) | pred),
+            Target::GNonadj | Target::GNonadjPred => {
+                (st & PREV_RW == 0).then_some(PREV_RW | FLAG | (st & PRED) | pred)
+            }
             Target::G2Item | Target::G2 => {
                 let adj = if st & PREV_RW != 0 { FLAG } else { 0 };
                 Some(PREV_RW | (st & (FLAG | PRED)) | adj | pred)
@@ -111,6 +116,7 @@ impl Target {
         match self {
             Target::G0 | Target::G1c | Target::GSingle | Target::GSinglePred => true,
             Target::GNonadj => st & PREV_RW == 0 && st & FLAG != 0,
+            Target::GNonadjPred => st & PREV_RW == 0 && st & FLAG != 0 && st & PRED != 0,
             Target::G2Item => adjacent,
             Target::G2 => adjacent && st & PRED != 0,
         }

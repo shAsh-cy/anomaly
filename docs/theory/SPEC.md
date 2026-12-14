@@ -138,8 +138,10 @@ Cycle classes follow Elle's naming (`G0`, `G1c`, `G-single`,
   predicate-tagged, that is not a `G2-item`.
 - `G-single-predicate`: a cycle with exactly one anti-dependency, which is
   predicate-tagged.
-- `G-nonadjacent` covers both tags; it is defined by the positions of the
-  anti-dependencies, not their source.
+- `G-nonadjacent`: two or more anti-dependencies, none adjacent, all
+  item-tagged (Elle's class).
+- `G-nonadjacent-predicate`: the same with at least one predicate-tagged
+  anti-dependency.
 
 Non-cycle anomalies: `G1a`, `G1a-predicate`, `G1b`, `internal`,
 `internal-predicate`, `predicate-mismatch`, `aggregate-mismatch`,

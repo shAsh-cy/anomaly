@@ -215,9 +215,14 @@
           "const": "G-single-predicate"
         },
         {
-          "description": "Two or more anti-dependencies, none adjacent.",
+          "description": "Two or more anti-dependencies, none adjacent, all item-tagged.",
           "type": "string",
           "const": "G-nonadjacent"
+        },
+        {
+          "description": "Two or more anti-dependencies, none adjacent, at least one predicate-tagged.",
+          "type": "string",
+          "const": "G-nonadjacent-predicate"
         },
         {
           "description": "Anti-dependencies, all item-tagged.",

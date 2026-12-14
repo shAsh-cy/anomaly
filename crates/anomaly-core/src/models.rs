@@ -46,6 +46,7 @@ const RR_CYCLES: &[CycleBase] = &[
     CycleBase::G0,
     CycleBase::G1c,
     CycleBase::GSingle,
+    CycleBase::GNonadjacent,
     CycleBase::G2Item,
 ];
 const SI_CYCLES: &[CycleBase] = &[
@@ -54,6 +55,7 @@ const SI_CYCLES: &[CycleBase] = &[
     CycleBase::GSingle,
     CycleBase::GSinglePredicate,
     CycleBase::GNonadjacent,
+    CycleBase::GNonadjacentPredicate,
 ];
 const SER_CYCLES: &[CycleBase] = &[
     CycleBase::G0,
@@ -61,6 +63,7 @@ const SER_CYCLES: &[CycleBase] = &[
     CycleBase::GSingle,
     CycleBase::GSinglePredicate,
     CycleBase::GNonadjacent,
+    CycleBase::GNonadjacentPredicate,
     CycleBase::G2Item,
     CycleBase::G2,
 ];

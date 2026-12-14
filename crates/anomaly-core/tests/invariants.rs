@@ -40,7 +40,13 @@ fn classify(es: &[(EdgeKind, EdgeSource)]) -> Option<(CycleBase, OrderTag)> {
         0 => CycleBase::G0,
         1 if rws[0].1 == EdgeSource::Predicate => CycleBase::GSinglePredicate,
         1 => CycleBase::GSingle,
-        _ if !(0..n).any(|i| is_rw(&es[i]) && is_rw(&es[(i + 1) % n])) => CycleBase::GNonadjacent,
+        _ if !(0..n).any(|i| is_rw(&es[i]) && is_rw(&es[(i + 1) % n])) => {
+            if rws.iter().any(|e| e.1 == EdgeSource::Predicate) {
+                CycleBase::GNonadjacentPredicate
+            } else {
+                CycleBase::GNonadjacent
+            }
+        }
         _ if rws.iter().any(|e| e.1 == EdgeSource::Predicate) => CycleBase::G2,
         _ => CycleBase::G2Item,
     };

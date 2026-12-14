@@ -4,7 +4,7 @@
 //! cycle is `G0`; with `ww` and `wr` (at least one `wr`) it is `G1c`; with
 //! exactly one `rw` it is `G-single` or `G-single-predicate` by that edge's
 //! tag; with two or more `rw`, none adjacent (cyclically), it is
-//! `G-nonadjacent`; otherwise `G2-item` when every `rw` is item-tagged and
+//! `G-nonadjacent` (all item-tagged) or `G-nonadjacent-predicate`; otherwise `G2-item` when every `rw` is item-tagged and
 //! `G2` when any is predicate-tagged. The order tag is the strongest order
 //! edge used.
 
@@ -34,7 +34,9 @@ pub(crate) fn classify(labels: &[Label]) -> Option<(CycleBase, OrderTag)> {
         _ => {
             let n = labels.len();
             let adjacent = (0..n).any(|i| labels[i].is_rw() && labels[(i + 1) % n].is_rw());
-            if !adjacent {
+            if !adjacent && rws.contains(&Label::RwPred) {
+                CycleBase::GNonadjacentPredicate
+            } else if !adjacent {
                 CycleBase::GNonadjacent
             } else if rws.contains(&Label::RwPred) {
                 CycleBase::G2
@@ -58,7 +60,11 @@ mod tests {
         assert_eq!(c(&[Ww, Wr]), Some(CycleBase::G1c));
         assert_eq!(c(&[RwItem, Wr]), Some(CycleBase::GSingle));
         assert_eq!(c(&[RwPred, Ww]), Some(CycleBase::GSinglePredicate));
-        assert_eq!(c(&[RwItem, Wr, RwPred, Ww]), Some(CycleBase::GNonadjacent));
+        assert_eq!(
+            c(&[RwItem, Wr, RwPred, Ww]),
+            Some(CycleBase::GNonadjacentPredicate)
+        );
+        assert_eq!(c(&[RwItem, Wr, RwItem, Ww]), Some(CycleBase::GNonadjacent));
         assert_eq!(c(&[RwItem, RwItem]), Some(CycleBase::G2Item));
         assert_eq!(c(&[RwPred, RwPred]), Some(CycleBase::G2));
         assert_eq!(c(&[RwItem, Wr, RwItem]), Some(CycleBase::G2Item));

@@ -22,9 +22,12 @@ pub enum CycleBase {
     /// Exactly one anti-dependency, predicate-tagged.
     #[serde(rename = "G-single-predicate")]
     GSinglePredicate,
-    /// Two or more anti-dependencies, none adjacent.
+    /// Two or more anti-dependencies, none adjacent, all item-tagged.
     #[serde(rename = "G-nonadjacent")]
     GNonadjacent,
+    /// Two or more anti-dependencies, none adjacent, at least one predicate-tagged.
+    #[serde(rename = "G-nonadjacent-predicate")]
+    GNonadjacentPredicate,
     /// Anti-dependencies, all item-tagged.
     #[serde(rename = "G2-item")]
     G2Item,
@@ -108,6 +111,7 @@ impl fmt::Display for CycleBase {
             CycleBase::GSingle => "G-single",
             CycleBase::GSinglePredicate => "G-single-predicate",
             CycleBase::GNonadjacent => "G-nonadjacent",
+            CycleBase::GNonadjacentPredicate => "G-nonadjacent-predicate",
             CycleBase::G2Item => "G2-item",
             CycleBase::G2 => "G2",
         })
@@ -196,6 +200,7 @@ mod name_tests {
             CycleBase::GSingle,
             CycleBase::GSinglePredicate,
             CycleBase::GNonadjacent,
+            CycleBase::GNonadjacentPredicate,
             CycleBase::G2Item,
             CycleBase::G2,
         ];

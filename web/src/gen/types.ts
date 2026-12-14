@@ -236,7 +236,7 @@ endpoint?: string,
  */
 error?: string, };
 
-export type CycleBase = "G0" | "G1c" | "G-single" | "G-single-predicate" | "G-nonadjacent" | "G2-item" | "G2";
+export type CycleBase = "G0" | "G1c" | "G-single" | "G-single-predicate" | "G-nonadjacent" | "G-nonadjacent-predicate" | "G2-item" | "G2";
 
 export type OrderTag = "none" | "process" | "session" | "realtime";
 
