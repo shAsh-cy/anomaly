@@ -51,3 +51,44 @@ The sentinel table makes `anomaly init` a precondition for every run (R6).
 - The client's sentinel check is a read of `anomaly_sentinel` id 0: `ok`
   with a non-empty trace means initialised; `no-sentinel`, or `ok` with an
   empty trace, means not initialised.
+
+## Limits and quotas (amended 2026-12-14)
+
+These bound what one bearer secret can spend of the free allowances
+(`docs/targets`, CONTRIBUTING R6). They replace the earlier limits of 64
+tables and 256 micro-operations.
+
+- `txn` holds at most 64 micro-operations, the history default
+  (`Limits::max_mops`). More is `bad-request` (400).
+- `tables` holds at most as many names as the Worker's allowlist,
+  `anomaly_sentinel` included, and never more than 16. More is
+  `bad-request` (400).
+- `anomaly_sentinel` is read-only for callers. A request may use `r`, `pr`
+  and `agg` on it; any other micro-operation on it is `bad-request` (400),
+  except the init request's single `ins` of id 0.
+- Daily quotas, per backend (`d1` and `do` separately), per UTC day, kept
+  in Durable Object storage in one instance for the whole Worker (not per
+  token, not in memory): 10,000 rows written and 10,000 admitted
+  transactions. A transaction is charged before it runs: one row per write
+  micro-operation (`ap`, `mv`, `ins`, `del`, `ups`), one more when the
+  table name ends in `_ix` (D1 bills index updates), and for an init
+  request one per DDL statement. A transaction that would pass either cap
+  is not run and gets 429 with
+  `{"status":"fail","txn":[],"error":"quota-exhausted","bookmark":null}`.
+  The same answer is given when the quota cannot be checked (fail closed).
+  Requests rejected earlier (404, 401, 429 `rate-limited`, 400, 413) are
+  not charged.
+- `rate-limited` (429) remains the per-token per-second limit; it is
+  transient. `quota-exhausted` (429) lasts until the next UTC day; the
+  client treats it as `fail` and does not retry.
+- A `pr` returns at most 1000 rows. The result is never truncated: a
+  larger one makes the whole transaction refused. On `do` the transaction
+  rolls back inside `transactionSync` and the answer is 200 with
+  `{"status":"fail","txn":[],"error":"result-too-large","bookmark":null}`.
+  On `d1` the batch has already committed when the rows are counted: a
+  transaction without writes gets the same `result-too-large` `fail`; one
+  with writes gets `internal` (500, `info`), because its writes took
+  effect.
+
+Error codes added: `quota-exhausted` (429, `fail`), `result-too-large`
+(200, `fail`).

@@ -17,13 +17,14 @@ hosted services are not observed by these tests.
 
 | Path | Purpose |
 | --- | --- |
-| `wrangler.toml` | Local config: D1 binding `DB`, Durable Objects `STORE` (`TxnStore`) and `LIMITER` (`RateLimiter`), both with SQLite storage. No routes, no account id, `send_metrics = false`. |
+| `wrangler.toml` | Local config: D1 binding `DB`, Durable Objects `STORE` (`TxnStore`), `LIMITER` (`RateLimiter`) and `QUOTA` (`QuotaKeeper`), all with SQLite storage. No routes, no account id, `send_metrics = false`. |
 | `src/index.ts` | Entry point; exports the handler and the two Durable Object classes. |
 | `src/handler.ts` | Routing, auth, rate limit, body cap, validation, execution. |
 | `src/validate.ts` | Strict schema validation of the request and every micro-operation. |
 | `src/sql.ts`, `src/tables.ts` | Fixed parameterised statements and lazy DDL. |
 | `src/d1.ts`, `src/store.ts` | The two backends. |
 | `src/results.ts` | Rows to `out` values, exact BigInt sums. |
+| `src/quota.ts`, `src/quota-do.ts` | Daily quotas per backend. |
 | `scripts/test-dev.sh` | Integration test against `wrangler dev`. |
 
 ## Behaviour
@@ -36,19 +37,34 @@ hosted services are not observed by these tests.
   token digest: a token bucket with capacity and refill of
   `RATE_LIMIT_PER_SEC` (default 5). Bucket state lives in memory; an evicted
   object restarts with a full bucket.
+- Daily quotas in the `QuotaKeeper` Durable Object (one instance,
+  `anomaly-quota`, SQL storage): per backend and UTC day, 10,000 rows
+  written and 10,000 admitted transactions. Each transaction is charged
+  before it runs, one row per write micro-operation plus one on `_ix`
+  tables, plus the DDL of an init request. Over a cap, or when the quota
+  cannot be read, the answer is 429 `quota-exhausted` and nothing runs.
 - Order of checks: route (404), auth (401), rate limit (429), content type
   (400), declared `Content-Length` (413), body bytes actually read, capped
-  at 65536 (413), JSON and schema (400), level (`unsupported`).
+  at 65536 (413), JSON and schema (400), level (`unsupported`), daily quota
+  (429 `quota-exhausted`).
 - Status codes: `bad-request` 400, `unauthorized` 401, `too-large` 413,
-  `rate-limited` 429, `internal` 500 with `"status":"info"` (the outcome may
-  be unknown). `unique-violation`, `unsupported` and `no-sentinel` are 200
-  with `"status":"fail"`. Failure bodies carry `"txn":[]`.
+  `rate-limited` 429, `quota-exhausted` 429, `internal` 500 with
+  `"status":"info"` (the outcome may be unknown). `unique-violation`,
+  `unsupported`, `no-sentinel` and `result-too-large` are 200 with
+  `"status":"fail"`. Failure bodies carry `"txn":[]`.
 - Validation: unknown fields are rejected at every level; `id`, `tok` are
   safe integers `>= 0`; `attr`, `lo`, `hi` are safe integers; `grp` is in
   the `i16` range; `wbit` is in `0..=4096`; `tbl` indexes `tables`; `out`
-  must be `null`; `lock` is optional boolean. At most 64 tables and 256
-  micro-operations. Table names must match `^anomaly_[a-z0-9_]{1,40}$` and
-  appear in `TABLE_ALLOWLIST`; `anomaly_sentinel` is always allowed.
+  must be `null`; `lock` is optional boolean. At most 64 micro-operations,
+  and at most as many tables as the allowlist holds (sentinel included,
+  never more than 16). Table names must match `^anomaly_[a-z0-9_]{1,40}$`
+  and appear in `TABLE_ALLOWLIST`; `anomaly_sentinel` is always allowed.
+  Only `r`, `pr` and `agg` may touch `anomaly_sentinel`, except the init
+  request's single insert.
+- A `pr` returns at most 1000 rows; a larger result is refused, never
+  truncated: `result-too-large` (`fail`) on `do`, where the transaction
+  rolls back, and on `d1` for a transaction without writes; `internal`
+  (`info`) on `d1` when the transaction wrote, since the batch committed.
 - `level` must be `"serializable"`, the only level D1 and SQLite Durable
   Objects provide; anything else is `unsupported`. `lock: true` is
   accepted and needs no extra statement, because both backends run each
@@ -136,5 +152,34 @@ agent or script runs them.
 4. Set `TABLE_ALLOWLIST` and `RATE_LIMIT_PER_SEC` for the run.
 5. `npx wrangler secret put WORKER_SECRET` with a fresh random secret;
    store the same value in the runner's `.env`.
-6. `npx wrangler deploy`.
-7. Rotate the secret after the run, or delete the Worker.
+6. Add the WAF rate-limit rule below.
+7. `npx wrangler deploy`.
+8. Rotate the secret after the run, or delete the Worker.
+
+### WAF rate-limit rule
+
+The Worker limits and charges authenticated requests only. A request with
+a wrong or missing secret is answered 401 without touching a Durable
+Object, but it still counts as a Worker request against the account's
+daily allowance, and nothing in the Worker limits how many arrive. Before
+deploying, add a Cloudflare WAF rate limiting rule on the Worker's route
+(Security, WAF, Rate limiting rules):
+
+- Match: the Worker's hostname, and either a path other than `/v1/txn`,
+  a method other than `POST`, or no `Authorization` header.
+- Characteristics: per IP address.
+- Rate: 10 requests per 10 seconds; action Block for 10 minutes.
+
+A second, looser rule on all traffic to the hostname bounds a client that
+sends a wrong bearer secret. It must stay above the run's own rate: at the
+default of 5 transactions per second the runner sends 300 requests per
+minute, so a limit of 600 requests per minute per IP leaves room. Rate limiting rules are configured in the dashboard, not in
+`wrangler.toml`. A `workers.dev` hostname cannot carry WAF rules; use a
+route on a zone you control, or keep `workers_dev = false` and delete the
+Worker after the run.
+
+Each admitted transaction makes two or three Durable Object requests (the
+limiter, the quota and, for `do`, the store). At the default 5
+transactions per second a token holder can send far more limiter calls
+per day than the Durable Object free allowance; the secret is the control
+for that, so rotate it after each run.
