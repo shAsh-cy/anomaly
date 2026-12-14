@@ -78,6 +78,20 @@ Pending preflight items:
   `wasm-bindgen` version (the two must match).
 - Playwright Chromium: installed with the UI workstream.
 
+## Open soundness findings (independent review, 2026-12-14)
+
+- P0 at read-uncommitted: a dirty read of a row marks it broken, and a
+  COUNT over that row is then reported as `aggregate-mismatch` under every
+  model (four-transaction repro from the review). Being fixed in the
+  checker. The oracle cannot judge this shape at read-uncommitted.
+- ADR 0011: empty point reads become predicate reads, and the
+  strong-session models stop enforcing process order. Both shared by the
+  checker and the oracle, so the gate could not catch them. Being
+  implemented on both sides.
+- Review fuzzing found 0 violations in 300,000 further random histories
+  against the oracle and 0 false positives in 40,000 reference-engine
+  histories across all levels and families.
+
 ## Open security findings (review of 60ecfdc, 2026-12-14)
 
 No critical findings. Being fixed; no hosted run may happen until M1 to M4
