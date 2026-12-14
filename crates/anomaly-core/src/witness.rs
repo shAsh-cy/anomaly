@@ -55,7 +55,10 @@ fn order_mask(tag: OrderTag) -> u8 {
 }
 
 /// Search every class at every order level.
-pub(crate) fn search(g: &Graph, budget: &mut Budget) -> Found {
+/// `ok_nodes[v]`: transaction `v` committed with `ok`. Under read
+/// uncommitted an observed `info` writer may have aborted, so `G0` counts
+/// only cycles of `ok` transactions (SPEC 4.1, H8).
+pub(crate) fn search(g: &Graph, ok_nodes: &[bool], budget: &mut Budget) -> Found {
     let mut found = Found::default();
     let mut searcher = Searcher::new(g.n);
     // Bit `t` of `covered[v]`: `v` lies on a reported witness of class `t`.
@@ -68,7 +71,8 @@ pub(crate) fn search(g: &Graph, budget: &mut Budget) -> Found {
             }
             let bit = 1u8 << ti;
             let mask = t.data_mask() | order_mask(tag);
-            let sc = sccs(g, mask);
+            let only = (t == Target::G0).then_some(ok_nodes);
+            let sc = sccs(g, mask, only);
             for (ci, members) in sc.members.iter().enumerate() {
                 if members.iter().any(|&v| covered[v as usize] & bit != 0) {
                     continue;

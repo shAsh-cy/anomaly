@@ -39,6 +39,9 @@ pub(crate) fn ww_edges(c: &mut Ctx<'_>) {
         }
         let n = r.chain.len();
         for k in 1..=n {
+            if !c.installed(row, k) {
+                continue;
+            }
             let Some(from) = c.writer_txn(row, k) else {
                 continue;
             };
@@ -137,9 +140,12 @@ fn read_pred(
         return;
     };
     aborted_read(c, t, row, tr, kind);
-    let (broken, dels) = (c.s.rows[row as usize].broken, c.s.rows[row as usize].dels);
+    let info = &c.s.rows[row as usize];
+    let (broken, dels) = (info.broken, info.dels);
     let k = tr.len();
-    if !ext || broken || (k == 0 && kind == ReadKind::Returned) {
+    // A trace that is not a prefix of the chain ends in a failed write (a
+    // dirty read, reported as G1a): no edge is derived from it.
+    if !ext || broken || (k == 0 && kind == ReadKind::Returned) || !info.chain.starts_with(tr) {
         return;
     }
     let obs = u32::try_from(k).unwrap_or(NONE);
@@ -222,4 +228,69 @@ fn intermediate(c: &mut Ctx<'_>, t: u32, row: u32, tr: &[Token]) {
         show_trace(tr)
     );
     c.f.add(NonCycle::G1b, vec![wt.min(t), wt.max(t)], detail);
+}
+
+/// ADR 0010: every update reads the version it replaces, the token before
+/// its own in the chain (or `absent`). The first write of a transaction to
+/// a row gets item `wr` and `rw` edges, `G1a` and `G1b` for that read.
+pub(crate) fn implicit_reads(c: &mut Ctx<'_>) {
+    for row in 0..c.s.rows.len() {
+        let row = u32::try_from(row).unwrap_or(NONE);
+        if c.s.rows[row as usize].broken {
+            continue;
+        }
+        let mut seen: Vec<u32> = Vec::new();
+        for wi in 0..c.s.rows[row as usize].writes.len() {
+            let w = &c.s.writes[c.s.rows[row as usize].writes[wi] as usize];
+            let (t, pos) = (w.txn, w.pos);
+            if seen.contains(&t) {
+                continue;
+            }
+            seen.push(t);
+            if pos == NONE
+                || !c
+                    .txns
+                    .get(t as usize)
+                    .is_some_and(crate::txn::Txn::committed)
+            {
+                continue;
+            }
+            implicit_read(c, t, row, pos as usize - 1);
+        }
+    }
+}
+
+fn implicit_read(c: &mut Ctx<'_>, t: u32, row: u32, k: usize) {
+    let obs = u32::try_from(k).unwrap_or(NONE);
+    if k > 0 {
+        let tok = c.s.rows[row as usize].chain[k - 1];
+        aborted_read(c, t, row, &[tok], ReadKind::Item);
+        if let Some(w) = c.writer_txn(row, k) {
+            let extra = (None, None, NONE);
+            c.edge(
+                w,
+                t,
+                Label::Wr,
+                EdgeSource::Item,
+                RuleId::ItemWr,
+                row,
+                obs,
+                extra,
+            );
+            intermediate(c, t, row, &[tok]);
+        }
+    }
+    for s in c.successors(row, k) {
+        let extra = (None, None, s.tail);
+        c.edge(
+            t,
+            s.txn,
+            Label::RwItem,
+            EdgeSource::Item,
+            RuleId::ItemRw,
+            row,
+            obs,
+            extra,
+        );
+    }
 }

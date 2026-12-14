@@ -14,7 +14,7 @@ use rustc_hash::FxHashSet;
 /// Build chains, check order and lifecycle, decide `info` inclusion (H8),
 /// and compute tails, `attr`, `grp` and `wbit`.
 pub(crate) fn infer(ops: &[Op], txns: &mut [Txn], s: &mut Store, f: &mut Findings) {
-    longest_traces(ops, s, f);
+    longest_traces(ops, txns, s, f);
     assign_positions(s, f);
     include_observed_info(txns, s);
     for row in 0..s.rows.len() {
@@ -38,13 +38,39 @@ pub(crate) fn show_trace(t: &[Token]) -> String {
     format!("[{}]", parts.join(", "))
 }
 
-fn longest_traces(ops: &[Op], s: &mut Store, f: &mut Findings) {
+/// `t` without trailing tokens of transactions that failed, or, with
+/// `info`, that may have aborted. Under read uncommitted such tokens can
+/// be dirty reads; a write is never stacked on an uncommitted token
+/// (that would be a dirty write, `G0`), so only trailing tokens can be.
+pub(crate) fn trim<'t>(
+    s: &Store,
+    txns: &[Txn],
+    row: u32,
+    t: &'t [Token],
+    info: bool,
+) -> &'t [Token] {
+    let mut n = t.len();
+    while let Some(&tok) = n.checked_sub(1).and_then(|i| t.get(i)) {
+        let st = s
+            .writer(row, tok)
+            .and_then(|w| txns.get(w.txn as usize))
+            .map(|x| x.status);
+        if st == Some(Status::Fail) || (info && st == Some(Status::Info)) {
+            n -= 1;
+        } else {
+            break;
+        }
+    }
+    &t[..n]
+}
+
+fn longest_traces(ops: &[Op], txns: &[Txn], s: &mut Store, f: &mut Findings) {
     let mut best: Vec<Option<(TraceRef, u32)>> = vec![None; s.rows.len()];
     for &(row, tr, txn) in &s.reads {
-        let len = tr.get(ops).len();
+        let len = trim(s, txns, row, tr.get(ops), false).len();
         if let Some(slot) = best.get_mut(row as usize) {
             match slot {
-                Some((b, _)) if b.get(ops).len() >= len => {}
+                Some((b, _)) if trim(s, txns, row, b.get(ops), false).len() >= len => {}
                 _ => *slot = Some((tr, txn)),
             }
         }
@@ -54,25 +80,45 @@ fn longest_traces(ops: &[Op], s: &mut Store, f: &mut Findings) {
         let Some(Some((b, btxn))) = best.get(row as usize) else {
             continue;
         };
-        let (long, short) = (b.get(ops), tr.get(ops));
+        let long = trim(s, txns, row, b.get(ops), false);
+        let short = trim(s, txns, row, tr.get(ops), false);
         if long.starts_with(short) || !reported.insert(row) {
             continue;
         }
-        if let Some(r) = s.rows.get_mut(row as usize) {
-            r.broken = true;
+        let (l2, s2) = (
+            trim(s, txns, row, long, true),
+            trim(s, txns, row, short, true),
+        );
+        let dirty = l2.starts_with(s2) || s2.starts_with(l2);
+        if let Some(r) = s.rows.get(row as usize) {
+            let (which, why) = if dirty {
+                (
+                    NonCycle::G1a,
+                    " (one of them may be a read of a write that aborted)",
+                )
+            } else {
+                (NonCycle::IncompatibleOrder, "")
+            };
             let detail = format!(
-                "Row {} of table {}: trace {} read by T{txn} is not a prefix of trace {} read by T{btxn}.",
+                "Row {} of table {}: trace {} read by T{txn} is not a prefix of trace {} read by T{btxn}{why}.",
                 r.id,
                 r.tbl,
                 show_trace(short),
                 show_trace(long)
             );
-            f.add(NonCycle::IncompatibleOrder, sorted(txn, *btxn), detail);
+            f.add(which, sorted(txn, *btxn), detail);
+        }
+        if let Some(r) = s.rows.get_mut(row as usize) {
+            r.broken = true;
         }
     }
     for (row, slot) in best.into_iter().enumerate() {
-        if let (Some((b, _)), Some(r)) = (slot, s.rows.get_mut(row)) {
-            r.chain = b.get(ops).to_vec();
+        let row32 = u32::try_from(row).unwrap_or(NONE);
+        if let Some((b, _)) = slot {
+            let chain = trim(s, txns, row32, b.get(ops), false).to_vec();
+            if let Some(r) = s.rows.get_mut(row) {
+                r.chain = chain;
+            }
         }
     }
 }
@@ -144,18 +190,40 @@ fn lifecycle(txns: &[Txn], s: &mut Store, row: u32, f: &mut Findings) {
         .collect();
     let mut problem = None;
     let mut involved = Vec::new();
+    let ok = |t: u32| txns.get(t as usize).is_some_and(Txn::committed);
     if ins.len() > 1 {
         involved = ins.iter().map(|&w| s.writes[w as usize].txn).collect();
-        problem = Some((
-            NonCycle::DuplicateElement,
-            "two committed inserts".to_string(),
-        ));
+        let sure = ins
+            .iter()
+            .filter(|&&w| ok(s.writes[w as usize].txn))
+            .count();
+        // An observed `info` insert may be a dirty read of an aborted one.
+        problem = Some(if sure > 1 {
+            (
+                NonCycle::DuplicateElement,
+                "two committed inserts".to_string(),
+            )
+        } else {
+            (
+                NonCycle::G1a,
+                "an insert that may have aborted was read".to_string(),
+            )
+        });
     } else if let Some(&w) = ins.first() {
         let w = &s.writes[w as usize];
         if r.chain.first().is_some_and(|&t| t != w.tok) {
             involved.push(w.txn);
-            let msg = format!("the trace does not start with insert token {}", w.tok);
-            problem = Some((NonCycle::LifecycleViolation, msg));
+            let clean = trim(s, txns, row, &r.chain, true);
+            problem = Some(if clean.first().is_none_or(|&t| t == w.tok) {
+                let msg = format!(
+                    "a read of a write that may have aborted precedes insert token {}",
+                    w.tok
+                );
+                (NonCycle::G1a, msg)
+            } else {
+                let msg = format!("the trace does not start with insert token {}", w.tok);
+                (NonCycle::LifecycleViolation, msg)
+            });
         }
     }
     for (i, &tok) in r.chain.iter().enumerate() {

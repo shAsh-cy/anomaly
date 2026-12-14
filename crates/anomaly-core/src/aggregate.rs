@@ -10,8 +10,9 @@ use crate::ctx::Ctx;
 use crate::item::writes_row;
 use crate::pindex::{Index, relevant};
 use crate::predicate::{matched, unmatched};
-use crate::store::NONE;
+use crate::store::{NONE, WKind};
 use crate::text::pred_text;
+use crate::txn::Txn;
 use anomaly_history::{AggFn, Mop, NonCycle, Pred, RuleId};
 use rustc_hash::FxHashMap;
 
@@ -75,14 +76,51 @@ fn wbit_map(c: &Ctx<'_>) -> FxHashMap<(u16, u32), u32> {
     m
 }
 
-fn mismatch(c: &mut Ctx<'_>, a: &Agg<'_>, v: &str, why: &str) {
+/// Report an impossible aggregate. When writes of transactions that failed
+/// or may have aborted (`info`) would explain it, it may be a dirty read
+/// (`G1a-predicate`, allowed at read uncommitted) rather than a definite
+/// bug (SPEC 4.1, H8).
+fn mismatch(c: &mut Ctx<'_>, a: &Agg<'_>, v: &str, why: &str, dirty: bool) {
+    let (which, tail) = if dirty {
+        (
+            NonCycle::G1aPredicate,
+            "; writes of transactions that may have aborted explain it",
+        )
+    } else {
+        (NonCycle::AggregateMismatch, "")
+    };
     let detail = format!(
-        "T{} computed an aggregate over rows of table {} with {} and got {v}, but {why}.",
+        "T{} computed an aggregate over rows of table {} with {} and got {v}, but {why}{tail}.",
         a.t,
         a.tbl,
         pred_text(&a.pred)
     );
-    c.f.add(NonCycle::AggregateMismatch, vec![a.t], detail);
+    c.f.add(which, vec![a.t], detail);
+}
+
+/// Writes of table `tbl` by transactions that failed or may have aborted:
+/// rows they could make match `p`, and the weights of rows they insert.
+fn dirty_writes(c: &Ctx<'_>, tbl: u16, p: &Pred) -> (Vec<u32>, Vec<u32>) {
+    let mut rows = Vec::new();
+    let mut wbits = Vec::new();
+    for w in &c.s.writes {
+        let r = &c.s.rows[w.row as usize];
+        if r.tbl != tbl || c.txns.get(w.txn as usize).is_none_or(Txn::committed) {
+            continue;
+        }
+        let creates = matches!(w.kind, WKind::Ins | WKind::Ups);
+        if creates {
+            wbits.push(w.wbit);
+        }
+        let grp = if creates { Some(w.grp) } else { r.grp };
+        let sets = creates || w.kind == WKind::Mv;
+        if sets && (p.grp.is_none() || grp.is_some()) && p.sat(w.attr, grp.unwrap_or(0)) {
+            rows.push(w.row);
+        }
+    }
+    rows.sort_unstable();
+    rows.dedup();
+    (rows, wbits)
 }
 
 fn edges_for(c: &mut Ctx<'_>, a: &Agg<'_>, row: u32, is_member: bool) {
@@ -113,7 +151,8 @@ fn sum(c: &mut Ctx<'_>, idx: &mut Index, wbits: &FxHashMap<(u16, u32), u32>, a: 
             Some(&NONE) => return,
             Some(&row) => members.push(row),
             None if !unknown_weight => {
-                return mismatch(c, a, v, &format!("no row has weight 2^{b}"));
+                let dirty = dirty_writes(c, a.tbl, &a.pred).1.contains(&b);
+                return mismatch(c, a, v, &format!("no row has weight 2^{b}"), dirty);
             }
             None => {}
         }
@@ -121,7 +160,8 @@ fn sum(c: &mut Ctx<'_>, idx: &mut Index, wbits: &FxHashMap<(u16, u32), u32>, a: 
     for &row in &members {
         if !relevant(&c.s, &c.s.rows[row as usize], &a.pred) {
             let id = c.s.rows[row as usize].id;
-            return mismatch(c, a, v, &format!("row {id} never matches"));
+            let dirty = dirty_writes(c, a.tbl, &a.pred).0.contains(&row);
+            return mismatch(c, a, v, &format!("row {id} never matches"), dirty);
         }
     }
     for &row in &members {
@@ -147,7 +187,12 @@ fn count(c: &mut Ctx<'_>, idx: &mut Index, a: &Agg<'_>, v: &str) {
     let total = rel.len() as u64;
     if n > total {
         let why = format!("only {total} rows can match");
-        return mismatch(c, a, v, &why);
+        let extra = dirty_writes(c, a.tbl, &a.pred)
+            .0
+            .iter()
+            .filter(|r| !rel.contains(r))
+            .count() as u64;
+        return mismatch(c, a, v, &why, n <= total + extra);
     }
     if n != 0 && n != total {
         return;

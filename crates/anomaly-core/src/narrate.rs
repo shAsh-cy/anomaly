@@ -41,6 +41,13 @@ fn at(j: &Justification, i: Option<u32>) -> Option<&VersionInfo> {
     j.versions.get(i? as usize)
 }
 
+/// The first version after index `i` written by transaction `t`: the
+/// next installed version, skipping intermediate writes of others.
+fn later_by(j: &Justification, i: Option<u32>, t: u32) -> Option<&VersionInfo> {
+    let i = i? as usize;
+    j.versions.iter().skip(i + 1).find(|v| v.writer == Some(t))
+}
+
 fn list(j: &Justification, lo: u32, hi: u32) -> String {
     let names: Vec<String> = (lo..=hi).map(|i| ver(at(j, Some(i)))).collect();
     format!("[{}]", names.join(", "))
@@ -55,7 +62,7 @@ fn sentence(e: &WitnessEdge) -> String {
     let (src, dst, j) = (e.from, e.to, &e.proof);
     let rown = row(j);
     let obs = ver(at(j, j.observed));
-    let next = ver(at(j, j.observed.map(|o| o + 1)));
+    let next = ver(later_by(j, j.observed, dst));
     let pred = j.pred.as_ref().map_or_else(String::new, pred_text);
     match (j.rule, e.kind) {
         (RuleId::Process, _) => {
@@ -88,7 +95,7 @@ fn sentence(e: &WitnessEdge) -> String {
 fn bound(e: &WitnessEdge, rown: &str, pred: &str) -> String {
     let (src, dst, j) = (e.from, e.to, &e.proof);
     let (lo, hi) = j.candidates.unwrap_or((0, 0));
-    let succ = ver(j.versions.get(hi as usize + 1));
+    let succ = ver(later_by(j, Some(hi), dst));
     let matched = j.rule == RuleId::H6 && lo > 0;
     let verb = if j.rule == RuleId::H6 {
         "computed an aggregate over rows with"

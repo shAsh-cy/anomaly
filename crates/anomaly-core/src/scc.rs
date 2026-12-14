@@ -12,8 +12,10 @@ pub(crate) struct Sccs {
     pub(crate) members: Vec<Vec<u32>>,
 }
 
-/// Components of the subgraph whose edge labels are in `mask`.
-pub(crate) fn sccs(g: &Graph, mask: u8) -> Sccs {
+/// Components of the subgraph whose edge labels are in `mask`, over the
+/// nodes `allowed` admits (every node when `None`).
+pub(crate) fn sccs(g: &Graph, mask: u8, allowed: Option<&[bool]>) -> Sccs {
+    let ok = |v: usize| allowed.is_none_or(|a| a.get(v).copied().unwrap_or(false));
     let n = g.n;
     let mut index = vec![NONE; n];
     let mut low = vec![0u32; n];
@@ -24,7 +26,7 @@ pub(crate) fn sccs(g: &Graph, mask: u8) -> Sccs {
     let mut next = 0u32;
     let mut raw: Vec<Vec<u32>> = Vec::new();
     for root in 0..n {
-        if index[root] != NONE {
+        if index[root] != NONE || !ok(root) {
             continue;
         }
         let root = u32::try_from(root).unwrap_or(NONE);
@@ -41,11 +43,11 @@ pub(crate) fn sccs(g: &Graph, mask: u8) -> Sccs {
             while pos < end {
                 let p = pos;
                 pos += 1;
-                if g.label(p).bit() & mask == 0 {
-                    continue;
-                }
                 let w = g.target(p);
                 let wu = w as usize;
+                if g.label(p).bit() & mask == 0 || !ok(wu) {
+                    continue;
+                }
                 if index[wu] == NONE {
                     child = Some(w);
                     break;
@@ -130,10 +132,15 @@ mod tests {
                 (4, 3, Label::RwItem),
             ],
         );
-        let s = sccs(&gr, 0xff);
+        let s = sccs(&gr, 0xff, None);
         assert_eq!(s.members, vec![vec![0, 1, 2], vec![3, 4]]);
         assert_eq!(s.comp[5], NONE);
-        let s = sccs(&gr, Label::Ww.bit() | Label::Wr.bit());
+        let s = sccs(&gr, Label::Ww.bit() | Label::Wr.bit(), None);
+        assert_eq!(s.members, vec![vec![0, 1, 2]]);
+        let only = [true, true, false, true, true, true];
+        let s = sccs(&gr, 0xff, Some(&only));
+        assert_eq!(s.members, vec![vec![3, 4]]);
+        let s = sccs(&gr, Label::Ww.bit() | Label::Wr.bit(), None);
         assert_eq!(s.members, vec![vec![0, 1, 2]]);
     }
 
@@ -141,7 +148,7 @@ mod tests {
     fn long_path_is_iterative() {
         let n = 200_000u32;
         let es: Vec<(u32, u32, Label)> = (0..n).map(|i| (i, (i + 1) % n, Label::Ww)).collect();
-        let s = sccs(&g(n as usize, &es), 0xff);
+        let s = sccs(&g(n as usize, &es), 0xff, None);
         assert_eq!(s.members.len(), 1);
         assert_eq!(s.members[0].len(), n as usize);
     }

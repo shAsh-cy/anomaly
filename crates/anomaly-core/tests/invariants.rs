@@ -103,11 +103,18 @@ fn check_proof(e: &WitnessEdge) {
     );
     assert!(!j.ops.is_empty(), "{e:?}");
     let writer = |i: u32| j.versions.get(i as usize).and_then(|v| v.writer);
+    // The successor is the first later version its writer installed.
+    let later = |i: u32, t: u32| {
+        j.versions
+            .iter()
+            .skip(i as usize + 1)
+            .any(|v| v.writer == Some(t))
+    };
     match j.rule {
         RuleId::ItemWw => {
             let o = j.observed.unwrap();
             assert_eq!(writer(o), Some(e.from), "{e:?}");
-            assert_eq!(writer(o + 1), Some(e.to), "{e:?}");
+            assert!(later(o, e.to), "{e:?}");
         }
         RuleId::ItemWr | RuleId::H7 => assert_eq!(writer(j.observed.unwrap()), Some(e.from)),
         RuleId::H1 if e.kind == EdgeKind::Wr => {
@@ -115,13 +122,13 @@ fn check_proof(e: &WitnessEdge) {
             assert_eq!(writer(j.observed.unwrap()), Some(e.from));
         }
         RuleId::ItemRw | RuleId::H1 => {
-            assert_eq!(writer(j.observed.unwrap() + 1), Some(e.to), "{e:?}");
+            assert!(later(j.observed.unwrap(), e.to), "{e:?}");
         }
         RuleId::H4Hi | RuleId::H4Lo | RuleId::H6 => {
             assert!(j.pred.is_some(), "{e:?}");
             let (lo, hi) = j.candidates.unwrap();
             if e.kind == EdgeKind::Rw {
-                assert_eq!(writer(hi + 1), Some(e.to), "{e:?}");
+                assert!(later(hi, e.to), "{e:?}");
                 for i in lo..=hi {
                     let sat = j.versions[i as usize].sat;
                     if j.rule == RuleId::H6 && lo > 0 {

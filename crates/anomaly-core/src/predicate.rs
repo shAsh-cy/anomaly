@@ -18,8 +18,8 @@
 use crate::ctx::Ctx;
 use crate::edges::Label;
 use crate::item::writes_row;
-use crate::pindex::{Index, relevant, sat, tail};
-use crate::store::NONE;
+use crate::pindex::{Index, sat, tail};
+use crate::store::{NONE, WKind};
 use crate::text::pred_text;
 use anomaly_history::{EdgeSource, Mop, NonCycle, Pred, PredRow, RuleId};
 
@@ -59,7 +59,8 @@ fn check_returned(c: &mut Ctx<'_>, txn: u32, tbl: u16, pred: &Pred, pr: &PredRow
         Some("with an empty trace".to_string())
     } else if !range.sat(pr.attr, 0) || pred.grp.zip(info.grp).is_some_and(|(a, b)| a != b) {
         Some(format!("with attr {} that does not match", pr.attr))
-    } else if info.broken {
+    } else if info.broken || !info.chain.starts_with(&pr.trace) {
+        // A version outside the chain is a dirty read (G1a).
         None
     } else {
         match info.attrs.get_mut(len) {
@@ -114,11 +115,36 @@ pub(crate) fn bound_edges(c: &mut Ctx<'_>, idx: &mut Index) {
     }
 }
 
+/// SPEC 4.1, H4 rw half: the last observed version satisfies `p`, no `ok`
+/// or `info` transaction deletes the row, and every unobserved `ins`, `mv`
+/// or `ups` of an `ok` or `info` transaction sets an `attr` satisfying `p`.
+/// Then the version read is in the chain and before its last version.
+fn rw_condition(c: &Ctx<'_>, row: u32, pred: &Pred) -> bool {
+    let info = &c.s.rows[row as usize];
+    let len = info.chain.len();
+    if len == 0 || sat(info, len, pred) != Some(true) || info.dels > 0 {
+        return false;
+    }
+    info.tail.iter().all(|&wi| {
+        let Some(w) = c.s.writes.get(wi as usize) else {
+            return false;
+        };
+        match w.kind {
+            WKind::Ap => true,
+            WKind::Del => false,
+            WKind::Ins | WKind::Mv | WKind::Ups => {
+                let grp = info.grp.unwrap_or(0);
+                pred.sat(w.attr, grp) && (pred.grp.is_none() || info.grp.is_some())
+            }
+        }
+    })
+}
+
 /// R did not see row `row` match `p`: it read a version that does not
 /// satisfy `p`. Derive `R =>rw writer(succ(hi))`.
 pub(crate) fn unmatched(c: &mut Ctx<'_>, txn: u32, row: u32, pred: &Pred, rule: RuleId) {
     let info = &c.s.rows[row as usize];
-    if info.broken || !relevant(&c.s, info, pred) || tail(&c.s, info, pred).maybe_unsat {
+    if info.broken || !rw_condition(c, row, pred) {
         return;
     }
     let len = info.chain.len();
@@ -162,7 +188,10 @@ pub(crate) fn matched(c: &mut Ctx<'_>, txn: u32, row: u32, pred: &Pred) {
     // end of the chain; only the `wr` edge is derived then.
     let hi32 = u32::try_from(hi.unwrap_or(len)).unwrap_or(NONE);
     let cand = Some((lo32, hi32));
+    // SPEC 4.1 H6: only when the first matching version is its writer's
+    // final write to the row.
     if let Some(lo) = lo
+        && c.s.version_writer(row, lo).is_some_and(|w| w.is_final)
         && let Some(w) = c.writer_txn(row, lo)
     {
         let extra = (Some(*pred), cand, NONE);
