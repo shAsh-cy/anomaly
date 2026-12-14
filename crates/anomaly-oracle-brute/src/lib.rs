@@ -17,7 +17,8 @@
 //! order edges (`dsg.rs`) and checks the model (`model.rs`). The code is
 //! written to be checked by reading, not to be fast: explicit enumeration,
 //! plain depth-first search, no shared logic with `anomaly-core`.
-
+//!
+//! The crate also holds the random adversarial generator (`random`).
 #![forbid(unsafe_code)]
 
 mod bits;
@@ -25,6 +26,7 @@ pub mod build;
 mod chain;
 mod dsg;
 pub mod model;
+pub mod random;
 mod search;
 mod sites;
 mod view;
@@ -35,6 +37,7 @@ mod tests_basic;
 mod tests_pred;
 
 pub use model::Model;
+pub use random::{RandomParams, random_history};
 
 use anomaly_history::io::History;
 
