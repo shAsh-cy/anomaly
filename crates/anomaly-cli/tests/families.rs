@@ -101,15 +101,20 @@ fn every_family_runs_on_sqlite() {
         assert_eq!(h.header.tables[0], table);
         assert!(h.ops.iter().any(|o| o.kind == OpType::Ok), "{w}");
         if w == "b" {
-            // The setup transaction runs first and alone.
-            let first = &h.ops[0];
-            assert!(first.txn.iter().all(|m| matches!(m, Mop::Ins { .. })));
-            let done = h
+            // The setup transaction (inserts from token 1) completes before
+            // any other transaction. Other processes may log their
+            // invocation first: they wait in the gate.
+            let setup = h
                 .ops
                 .iter()
-                .position(|o| o.kind != OpType::Invoke && o.process == first.process)
+                .find(|o| {
+                    o.txn.iter().all(|m| matches!(m, Mop::Ins { .. }))
+                        && matches!(o.txn.first(), Some(Mop::Ins { tok: 1, .. }))
+                })
                 .unwrap();
-            assert!(h.ops[done].kind == OpType::Ok, "setup did not commit");
+            let done = h.ops.iter().find(|o| o.kind != OpType::Invoke).unwrap();
+            assert_eq!(done.process, setup.process, "another txn finished first");
+            assert!(done.kind == OpType::Ok, "setup did not commit");
         }
     }
     let o = anomaly(
