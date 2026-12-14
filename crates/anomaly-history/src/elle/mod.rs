@@ -52,6 +52,8 @@ mod edn;
 mod event;
 mod export;
 mod json;
+#[cfg(test)]
+mod json_memory;
 mod lex;
 
 #[cfg(test)]
