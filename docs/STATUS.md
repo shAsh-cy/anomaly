@@ -21,16 +21,20 @@ Phase 2 integration in progress (2026-12-14).
   --include-ignored`, 8 and 100 seeds) now passes.
 - W1 oracle: integrated, including ADR 0010 (updates read the prior
   version).
-- C1 soundness gate (2026-12-14, `ANOMALY_RANDOM_COUNT=1000000 cargo test
-  --release -p anomaly-oracle-brute --test soundness_gate -- --ignored`,
-  2 min 19 s on the loaded host): 0 violations at every model on tiny
-  (17,685 histories), deletes (2,362), small (395,222), wide (985,085)
-  and random (1,000,000). Checker inconsistent versus oracle
-  inconsistent, read-uncommitted / strict-serializable: tiny 12,834 of
-  14,468 / 14,527 of 16,370; small 188,854 of 231,110 / 222,498 of
-  253,176; wide 907,443 of 926,073 / 951,180 of 977,573; random 47,732 of
-  99,685 / 53,371 of 106,458. The gap is incompleteness, reported in
-  `docs/theory/ENUMERATION.md`.
+- C1 soundness gate (2026-12-14, after ADR 0010 and 0011 and the review
+  fixes; `ANOMALY_RANDOM_COUNT=1000000 cargo test --release -p
+  anomaly-oracle-brute --test soundness_gate -- --ignored`, 3 min 18 s on
+  the loaded host): 0 violations at every model on tiny (17,685
+  histories), deletes (2,362), small (395,222), wide (985,085) and random
+  (1,000,000). Checker inconsistent versus oracle inconsistent,
+  read-uncommitted / repeatable read / strict serializable: tiny 12,834 of
+  14,468 / 13,813 of 15,629 / 14,527 of 16,370; small 188,470 of 231,110 /
+  205,900 of 238,208 / 222,498 of 253,176; wide 907,443 of 926,073 /
+  923,321 of 960,369 / 951,180 of 977,573; random 47,732 of 99,685 /
+  49,218 of 101,515 / 53,371 of 106,458. The gap is incompleteness,
+  reported in `docs/theory/ENUMERATION.md`. The oracle cannot judge one
+  read-uncommitted shape (a dirty write applied, read, then rolled back);
+  see `docs/theory/SOUNDNESS.md`.
 - W4 runner, adapters, fault proxy and CLI: integrated. Line coverage of
   the four crates 91.2%. Local PostgreSQL smoke run with terminate-backend
   and proxy faults: 411 invokes (347 ok, 64 fail, 0 info). Turso child
@@ -78,18 +82,16 @@ Pending preflight items:
   `wasm-bindgen` version (the two must match).
 - Playwright Chromium: installed with the UI workstream.
 
-## Open soundness findings (independent review, 2026-12-14)
+## Soundness review (independent, 2026-12-14)
 
-- P0 at read-uncommitted: a dirty read of a row marks it broken, and a
-  COUNT over that row is then reported as `aggregate-mismatch` under every
-  model (four-transaction repro from the review). Being fixed in the
-  checker. The oracle cannot judge this shape at read-uncommitted.
-- ADR 0011: empty point reads become predicate reads, and the
-  strong-session models stop enforcing process order. Both shared by the
-  checker and the oracle, so the gate could not catch them. Being
-  implemented on both sides.
-- Review fuzzing found 0 violations in 300,000 further random histories
-  against the oracle and 0 false positives in 40,000 reference-engine
+- Fixed P0 at read-uncommitted: a dirty read of a row marked it broken
+  and a COUNT over it was reported as `aggregate-mismatch` under every
+  model. Rows with a broken version order now count as possibly matching.
+- ADR 0011, implemented in the checker and the oracle: empty point reads
+  are predicate reads; the strong-session models enforce session order
+  only.
+- Review fuzzing: 0 violations in 300,000 further random histories
+  against the oracle; 0 false positives in 40,000 reference-engine
   histories across all levels and families.
 
 ## Security review (of 60ecfdc, 2026-12-14)
