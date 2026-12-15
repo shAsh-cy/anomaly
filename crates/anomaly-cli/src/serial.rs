@@ -3,8 +3,12 @@
 //! serial database returns. The reference engine keeps every version and
 //! its ground truth, which does not scale to a million operations; this
 //! executor keeps only the current state. Deterministic for a seed.
+//!
+//! Aggregates follow ADR 0013: every aggregate names one `grp`, weights
+//! are distinct powers of two within a group (`wbit` at most
+//! [`anomaly_history::MAX_WBIT`]), so a `SUM` is a 64-bit integer and
+//! costs at most one addition per live row of the table.
 
-use anomaly_adapters::common::{pow2_decimal, sum_decimals};
 use anomaly_history::io::History;
 use anomaly_history::{AggFn, Family, Mop, Op, OpType, PredRow, Trace};
 use anomaly_workload::{GenParams, Generator};
@@ -129,17 +133,22 @@ impl Db {
                 let rows = self.scan(*tbl, pred);
                 *out = Some(match func {
                     AggFn::Count => rows.len().to_string(),
-                    AggFn::Sum => {
-                        let parts: Vec<String> =
-                            rows.iter().map(|(_, r)| pow2_decimal(r.wbit)).collect();
-                        sum_decimals(parts.iter().map(String::as_str))
-                            .unwrap_or_else(|_| "0".into())
-                    }
+                    AggFn::Sum => weight_sum(rows.iter().map(|(_, r)| r.wbit)).to_string(),
                 });
             }
         }
         out
     }
+}
+
+/// `SUM(w)` over rows with these weight exponents, `w = 2^wbit`. Within
+/// one group the exponents are distinct and at most 62, so the sum is
+/// below 2^63; the 128-bit accumulator keeps it exact for any input, and
+/// a test checks that generated sums fit in 64 bits.
+fn weight_sum(wbits: impl Iterator<Item = u32>) -> u128 {
+    wbits
+        .map(|b| 1u128.checked_shl(b).unwrap_or(0))
+        .fold(0u128, u128::saturating_add)
 }
 
 fn op(index: u64, process: u32, kind: OpType, txn: Vec<Mop>) -> Op {
@@ -242,5 +251,51 @@ mod tests {
             );
         }
         assert_eq!(history(Family::D, 1, 10).ops, history(Family::D, 1, 10).ops);
+    }
+
+    /// Every aggregate names a group and every sum fits in a signed 64-bit
+    /// integer (ADR 0013), also after more than 63 rows per group slot.
+    #[test]
+    fn sums_are_per_group_and_fit_in_64_bits() {
+        for f in [Family::A, Family::C] {
+            let h = history(f, 5, 3000);
+            let mut sums = 0;
+            for m in h
+                .ops
+                .iter()
+                .filter(|o| o.kind == OpType::Ok)
+                .flat_map(|o| &o.txn)
+            {
+                if let Mop::Agg {
+                    pred, func, out, ..
+                } = m
+                {
+                    assert!(pred.grp.is_some(), "{f:?}: aggregate without grp");
+                    if *func == AggFn::Sum {
+                        let v: u128 = out.as_deref().unwrap().parse().unwrap();
+                        assert!(v <= i64::MAX as u128, "{f:?}: sum {v}");
+                        sums += 1;
+                    }
+                }
+            }
+            assert!(f == Family::C || sums > 0, "{f:?}: no sums");
+        }
+        assert_eq!(weight_sum([0, 1, 62].into_iter()), (1 << 62) + 3);
+    }
+
+    /// History size grows linearly with the number of transactions, up to
+    /// the width of decimal indices and tokens: from 2,000 to 20,000
+    /// transactions the bytes per operation grow by less than a fifth.
+    #[test]
+    fn size_is_linear_in_transactions() {
+        for f in [Family::A, Family::C] {
+            #[allow(clippy::cast_precision_loss)]
+            let per_op = |n| {
+                let h = history(f, 1, n);
+                anomaly_history::io::write_history(&h).len() as f64 / h.ops.len() as f64
+            };
+            let r = per_op(20_000) / per_op(2_000);
+            assert!((0.9..1.2).contains(&r), "{f:?}: ratio {r}");
+        }
     }
 }
