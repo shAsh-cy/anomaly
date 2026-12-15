@@ -126,6 +126,18 @@ Installed after preflight: wasm-bindgen-cli 0.2.130 (matching the
   100k). A and C were not run at 1M because aggregate sums grow with the
   history. Open: no checker change yet.
 
+## Open P0 (fuzzing, 2026-12-15)
+
+The `check_structured` fuzz target found a false positive at
+read-uncommitted outside the enumeration bounds: an insert by a
+transaction that never committed is assumed applied, so a row whose trace
+starts with another transaction's token is reported as
+`lifecycle-violation` under every model, although a legal read-uncommitted
+schedule exists (the uncommitted insert failed on a duplicate key). Being
+fixed in the checker. C1 is not met until it is. Also found: the oracle's
+completion budget does not bound its run time on some read-uncommitted
+histories (being fixed; no verdict affected).
+
 ## Soundness review (independent, 2026-12-14)
 
 - Fixed P0 at read-uncommitted: a dirty read of a row marked it broken
