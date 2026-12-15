@@ -121,8 +121,8 @@ Families A and C, with and without the index, 10 seeds each.
 
 | Level | Runs | Not serializable (Anomaly) | Not serializable (adya) | Anomaly only (predicate G2) | Violations of the level |
 | --- | --- | --- | --- | --- | --- |
-| READ COMMITTED | <!--n:c2.rc.runs-->40<!--/n--> | <!--n:c2.rc.anomaly_ser-->40<!--/n--> | <!--n:c2.rc.adya_ser-->39<!--/n--> | <!--n:c2.rc.headline-->1<!--/n--> | <!--n:c2.rc.claimed-->0<!--/n--> |
-| REPEATABLE READ | <!--n:c2.rr.runs-->40<!--/n--> | <!--n:c2.rr.anomaly_ser-->31<!--/n--> | <!--n:c2.rr.adya_ser-->26<!--/n--> | <!--n:c2.rr.headline-->5<!--/n--> | <!--n:c2.rr.claimed-->0<!--/n--> |
+| READ COMMITTED | <!--n:c2.rc.runs-->40<!--/n--> | <!--n:c2.rc.anomaly_ser-->40<!--/n--> | <!--n:c2.rc.adya_ser-->40<!--/n--> | <!--n:c2.rc.headline-->0<!--/n--> | <!--n:c2.rc.claimed-->0<!--/n--> |
+| REPEATABLE READ | <!--n:c2.rr.runs-->40<!--/n--> | <!--n:c2.rr.anomaly_ser-->28<!--/n--> | <!--n:c2.rr.adya_ser-->26<!--/n--> | <!--n:c2.rr.headline-->2<!--/n--> | <!--n:c2.rr.claimed-->0<!--/n--> |
 | SERIALIZABLE | <!--n:c2.ser.runs-->40<!--/n--> | <!--n:c2.ser.anomaly_ser-->0<!--/n--> | <!--n:c2.ser.adya_ser-->0<!--/n--> | <!--n:c2.ser.headline-->0<!--/n--> | <!--n:c2.ser.claimed-->0<!--/n--> |
 
 PostgreSQL REPEATABLE READ is snapshot isolation, which allows write skew;
@@ -138,13 +138,18 @@ meaningful figures.
 
 | Family, ops | Total / floor | Predicate / floor | adya / Anomaly |
 | --- | --- | --- | --- |
-| D, 100,000 | <!--n:bench.d.100000.total_over_floor-->1.85<!--/n--> | <!--n:bench.d.100000.predicate_over_floor-->0.03<!--/n--> | <!--n:bench.d.100000.adya_ratio-->2.65<!--/n--> |
-| D, 1,000,000 | <!--n:bench.d.1000000.total_over_floor-->1.80<!--/n--> | <!--n:bench.d.1000000.predicate_over_floor-->0.03<!--/n--> | <!--n:bench.d.1000000.adya_ratio-->2.29<!--/n--> |
-| A, 100,000 | <!--n:bench.a.100000.total_over_floor-->6.24<!--/n--> | <!--n:bench.a.100000.predicate_over_floor-->4.55<!--/n--> | |
-| C, 100,000 | <!--n:bench.c.100000.total_over_floor-->11.28<!--/n--> | <!--n:bench.c.100000.predicate_over_floor-->9.56<!--/n--> | |
+| D, 100,000 | <!--n:bench.d.100000.total_over_floor-->1.89<!--/n--> | <!--n:bench.d.100000.predicate_over_floor-->0.03<!--/n--> | <!--n:bench.d.100000.adya_ratio-->1.14<!--/n--> |
+| D, 1,000,000 | <!--n:bench.d.1000000.total_over_floor-->1.94<!--/n--> | <!--n:bench.d.1000000.predicate_over_floor-->0.03<!--/n--> | <!--n:bench.d.1000000.adya_ratio-->1.13<!--/n--> |
+| A, 100,000 | <!--n:bench.a.100000.total_over_floor-->1.98<!--/n--> | <!--n:bench.a.100000.predicate_over_floor-->0.22<!--/n--> | |
+| C, 100,000 | <!--n:bench.c.100000.total_over_floor-->2.07<!--/n--> | <!--n:bench.c.100000.predicate_over_floor-->0.21<!--/n--> | |
 
-The predicate stage grows faster than linearly on families A and C in the
-measured range; this misses the design target and is open work.
+Between 11,000 and 114,000 operations the predicate stage on families A and
+C grows with an exponent of 1.06 and 1.11 (`docs/BENCHMARKS.md`, Growth).
+An earlier version grew with exponents 1.70 and 2.22; that version scanned
+every row the history had ever held for each predicate read; the fix
+indexes the rows that can take a predicate edge and caches per-row and
+per-predicate results. Families A and C were
+not run at 1,000,000 operations.
 
 ## 7. Field study method
 

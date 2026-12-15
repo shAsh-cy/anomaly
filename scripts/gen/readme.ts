@@ -79,7 +79,23 @@ function scale(): string {
   const row = obj(arr(b["rows"], "rows")[0], "row");
   const med = (k: string): number => num(obj(row[k], k)["median"], `${k}.median`);
   const ops = num(row["ops"], "ops");
-  return `- C3 scale: ${fmt(ops)} operations (family D, items only) take ${med("total_seconds").toFixed(1)} s to read and check against eight models, ${med("total_over_floor").toFixed(2)} times the parse floor (median, loaded host); adya takes ${med("adya_seconds").toFixed(1)} s on the same history. The predicate stage grows faster than linearly on families A and C ([BENCHMARKS](docs/BENCHMARKS.md)).`;
+  const pred = predicateScale();
+  return `- C3 scale: ${fmt(ops)} operations (family D, items only) take ${med("total_seconds").toFixed(1)} s to read and check against eight models, ${med("total_over_floor").toFixed(2)} times the parse floor (median, loaded host); adya takes ${med("adya_seconds").toFixed(1)} s on the same history. On families A and C at ${fmt(pred.ops)} operations the whole check takes at most ${pred.total.toFixed(2)} times the parse floor and the predicate stage at most ${pred.predicate.toFixed(2)} times ([BENCHMARKS](docs/BENCHMARKS.md)).`;
+}
+
+/** The largest predicate-family size in bench.json and the worst ratios there. */
+function predicateScale(): { ops: number; total: number; predicate: number } {
+  const b = must("evidence/bench/bench.json");
+  const rows = arr(b["rows"], "rows").map((r) => obj(r, "row"));
+  const pred = rows.filter((r) => r["family"] === "a" || r["family"] === "c");
+  const size = Math.max(...pred.map((r) => num(r["size"], "size")));
+  const top = pred.filter((r) => r["size"] === size);
+  const med = (r: ReturnType<typeof obj>, k: string): number => num(obj(r[k], k)["median"], `${k}.median`);
+  return {
+    ops: Math.min(...top.map((r) => num(r["ops"], "ops"))),
+    total: Math.max(...top.map((r) => med(r, "total_over_floor"))),
+    predicate: Math.max(...top.map((r) => med(r, "predicate_over_floor"))),
+  };
 }
 
 /** The generated strip, one line per claim. */

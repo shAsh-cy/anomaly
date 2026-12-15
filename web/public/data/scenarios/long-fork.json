@@ -1,29 +1,29 @@
 {
   "anomaly": 1,
-  "description": "The reference engine at snapshot isolation with planted bug B7: replicas apply independent commits in different orders. Two read-only transactions on different replicas disagree about which writer came first. Seed 47, 24 transactions.",
-  "generated_at": "2026-12-15T01:55:33Z",
-  "generated_by": "anomaly scenarios --out web/public/data/scenarios --pg evidence/c2/histories/pg-rr-a-unindexed-seed9.jsonl",
-  "history": "{\"v\":1,\"workload\":\"e\",\"tables\":[\"anomaly_e0\"],\"indexed\":[],\"target\":\"refdb-si+B7\",\"seed\":47}\n{\"index\":0,\"process\":3,\"session\":3,\"type\":\"invoke\",\"time\":2,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":5},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":6},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":7},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null}],\"endpoint\":\"pooler\"}\n{\"index\":1,\"process\":5,\"session\":5,\"type\":\"invoke\",\"time\":4,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null}],\"endpoint\":\"replica-0\"}\n{\"index\":2,\"process\":4,\"session\":4,\"type\":\"invoke\",\"time\":6,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":8}],\"endpoint\":\"primary\"}\n{\"index\":3,\"process\":0,\"session\":0,\"type\":\"invoke\",\"time\":8,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"ins\",\"tbl\":0,\"id\":4,\"tok\":1,\"attr\":0,\"wbit\":3,\"grp\":0},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"ins\",\"tbl\":0,\"id\":1,\"tok\":2,\"attr\":0,\"wbit\":0,\"grp\":0}],\"endpoint\":\"pooler\"}\n{\"index\":4,\"process\":4,\"session\":4,\"type\":\"ok\",\"time\":11,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":8}],\"endpoint\":\"primary\"}\n{\"index\":5,\"process\":5,\"session\":5,\"type\":\"ok\",\"time\":13,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]}],\"endpoint\":\"replica-0\"}\n{\"index\":6,\"process\":1,\"session\":1,\"type\":\"invoke\",\"time\":18,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":3},{\"f\":\"ins\",\"tbl\":0,\"id\":2,\"tok\":4,\"attr\":0,\"wbit\":1,\"grp\":0},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null}],\"endpoint\":\"pooler\"}\n{\"index\":7,\"process\":2,\"session\":2,\"type\":\"invoke\",\"time\":24,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null}],\"endpoint\":\"pooler\"}\n{\"index\":8,\"process\":2,\"session\":2,\"type\":\"ok\",\"time\":31,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[]}],\"endpoint\":\"pooler\"}\n{\"index\":9,\"process\":3,\"session\":3,\"type\":\"ok\",\"time\":33,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":5},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":6},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":7},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":[]}],\"endpoint\":\"pooler\"}\n{\"index\":10,\"process\":3,\"session\":3,\"type\":\"invoke\",\"time\":34,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":16},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null}],\"endpoint\":\"pooler\"}\n{\"index\":11,\"process\":1,\"session\":1,\"type\":\"ok\",\"time\":45,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":[]},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":3},{\"f\":\"ins\",\"tbl\":0,\"id\":2,\"tok\":4,\"attr\":0,\"wbit\":1,\"grp\":0},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]}],\"endpoint\":\"pooler\"}\n{\"index\":12,\"process\":2,\"session\":2,\"type\":\"invoke\",\"time\":46,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":14},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":15},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null}],\"endpoint\":\"pooler\"}\n{\"index\":13,\"process\":2,\"session\":2,\"type\":\"ok\",\"time\":57,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":14},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":15},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":[]}],\"endpoint\":\"pooler\"}\n{\"index\":14,\"process\":2,\"session\":2,\"type\":\"invoke\",\"time\":58,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":21}],\"endpoint\":\"primary\"}\n{\"index\":15,\"process\":4,\"session\":4,\"type\":\"invoke\",\"time\":68,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":9},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":10},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":11}],\"endpoint\":\"primary\"}\n{\"index\":16,\"process\":0,\"session\":0,\"type\":\"ok\",\"time\":73,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]},{\"f\":\"ins\",\"tbl\":0,\"id\":4,\"tok\":1,\"attr\":0,\"wbit\":3,\"grp\":0},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]},{\"f\":\"ins\",\"tbl\":0,\"id\":1,\"tok\":2,\"attr\":0,\"wbit\":0,\"grp\":0}],\"endpoint\":\"pooler\"}\n{\"index\":17,\"process\":2,\"session\":2,\"type\":\"fail\",\"time\":89,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":21}],\"endpoint\":\"primary\",\"error\":\"client-abort\"}\n{\"index\":18,\"process\":0,\"session\":0,\"type\":\"invoke\",\"time\":92,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":22},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":23},{\"f\":\"ins\",\"tbl\":0,\"id\":3,\"tok\":24,\"attr\":0,\"wbit\":2,\"grp\":0},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":25}],\"endpoint\":\"primary\"}\n{\"index\":19,\"process\":4,\"session\":4,\"type\":\"ok\",\"time\":97,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":9},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":10},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":[]},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":11}],\"endpoint\":\"primary\"}\n{\"index\":20,\"process\":5,\"session\":5,\"type\":\"invoke\",\"time\":98,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":12},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":13}],\"endpoint\":\"pooler\"}\n{\"index\":21,\"process\":5,\"session\":5,\"type\":\"ok\",\"time\":107,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":12},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":13}],\"endpoint\":\"pooler\"}\n{\"index\":22,\"process\":0,\"session\":0,\"type\":\"fail\",\"time\":111,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":22},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":23},{\"f\":\"ins\",\"tbl\":0,\"id\":3,\"tok\":24,\"attr\":0,\"wbit\":2,\"grp\":0},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":25}],\"endpoint\":\"primary\",\"error\":\"serialization-failure\"}\n{\"index\":23,\"process\":1,\"session\":1,\"type\":\"invoke\",\"time\":112,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":17},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":18},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":19},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":20},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null}],\"endpoint\":\"pooler\"}\n{\"index\":24,\"process\":2,\"session\":2,\"type\":\"invoke\",\"time\":114,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":26}],\"endpoint\":\"pooler\"}\n{\"index\":25,\"process\":2,\"session\":2,\"type\":\"ok\",\"time\":117,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":26}],\"endpoint\":\"pooler\"}\n{\"index\":26,\"process\":2,\"session\":2,\"type\":\"invoke\",\"time\":118,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null}],\"endpoint\":\"pooler\"}\n{\"index\":27,\"process\":4,\"session\":4,\"type\":\"invoke\",\"time\":124,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null}],\"endpoint\":\"replica-0\"}\n{\"index\":28,\"process\":5,\"session\":5,\"type\":\"invoke\",\"time\":126,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":27},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":28}],\"endpoint\":\"pooler\"}\n{\"index\":29,\"process\":2,\"session\":2,\"type\":\"ok\",\"time\":139,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":[2,26]},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":[1,12,13]},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[4,14,9,11]}],\"endpoint\":\"pooler\"}\n{\"index\":30,\"process\":0,\"session\":0,\"type\":\"invoke\",\"time\":144,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":3,\"tok\":29},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":30}],\"endpoint\":\"pooler\"}\n{\"index\":31,\"process\":2,\"session\":2,\"type\":\"invoke\",\"time\":148,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null}],\"endpoint\":\"replica-0\"}\n{\"index\":32,\"process\":4,\"session\":4,\"type\":\"ok\",\"time\":153,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[4,14,9,11]},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":[1]},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]}],\"endpoint\":\"replica-0\"}\n{\"index\":33,\"process\":4,\"session\":4,\"type\":\"invoke\",\"time\":156,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":31},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":32},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":33}],\"endpoint\":\"pooler\"}\n{\"index\":34,\"process\":2,\"session\":2,\"type\":\"ok\",\"time\":169,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":[1,12,13]},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":[2,26]},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]}],\"endpoint\":\"replica-0\"}\n{\"index\":35,\"process\":2,\"session\":2,\"type\":\"invoke\",\"time\":170,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null}],\"endpoint\":\"replica-1\"}\n{\"index\":36,\"process\":1,\"session\":1,\"type\":\"ok\",\"time\":173,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":17},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":18},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":19},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":[2]},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":20},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":[2]}],\"endpoint\":\"pooler\"}\n{\"index\":37,\"process\":1,\"session\":1,\"type\":\"invoke\",\"time\":174,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":34},{\"f\":\"r\",\"tbl\":0,\"id\":5,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":35}],\"endpoint\":\"pooler\"}\n{\"index\":38,\"process\":2,\"session\":2,\"type\":\"ok\",\"time\":179,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[4,14,9,11]}],\"endpoint\":\"replica-1\"}\n{\"index\":39,\"process\":2,\"session\":2,\"type\":\"invoke\",\"time\":190,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":5,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":5,\"out\":null}],\"endpoint\":\"replica-0\"}\n{\"index\":40,\"process\":3,\"session\":3,\"type\":\"ok\",\"time\":199,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":[]},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":16},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":[]}],\"endpoint\":\"pooler\"}\n{\"index\":41,\"process\":5,\"session\":5,\"type\":\"fail\",\"time\":201,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":27},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":28}],\"endpoint\":\"pooler\",\"error\":\"serialization-failure\"}\n{\"index\":42,\"process\":1,\"session\":1,\"type\":\"ok\",\"time\":207,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":34},{\"f\":\"r\",\"tbl\":0,\"id\":5,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":[1,12,13,17]},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":35}],\"endpoint\":\"pooler\"}\n{\"index\":43,\"process\":0,\"session\":0,\"type\":\"fail\",\"time\":211,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":3,\"tok\":29},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":30}],\"endpoint\":\"pooler\",\"error\":\"serialization-failure\"}\n{\"index\":44,\"process\":3,\"session\":3,\"type\":\"invoke\",\"time\":216,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":36},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null}],\"endpoint\":\"primary\"}\n{\"index\":45,\"process\":4,\"session\":4,\"type\":\"fail\",\"time\":221,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":31},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":32},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":33}],\"endpoint\":\"pooler\",\"error\":\"serialization-failure\"}\n{\"index\":46,\"process\":2,\"session\":2,\"type\":\"ok\",\"time\":223,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":5,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":5,\"out\":[]}],\"endpoint\":\"replica-0\"}\n{\"index\":47,\"process\":3,\"session\":3,\"type\":\"ok\",\"time\":227,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":36},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":[2,26,35]}],\"endpoint\":\"primary\"}\n",
+  "description": "The reference engine at snapshot isolation with planted bug B7: replicas apply independent commits in different orders. Two read-only transactions on different replicas disagree about which writer came first. Seed 126, 12 transactions.",
+  "generated_at": "2026-12-15T03:58:21Z",
+  "generated_by": "anomaly scenarios --out web/public/data/scenarios --pg evidence/c2/histories/pg-rr-a-indexed-seed4.jsonl",
+  "history": "{\"v\":1,\"workload\":\"e\",\"tables\":[\"anomaly_e0\"],\"indexed\":[],\"target\":\"refdb-si+B7\",\"seed\":126}\n{\"index\":0,\"process\":1,\"session\":1,\"type\":\"invoke\",\"time\":2,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":2}],\"endpoint\":\"primary\"}\n{\"index\":1,\"process\":5,\"session\":5,\"type\":\"invoke\",\"time\":6,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null}],\"endpoint\":\"pooler\"}\n{\"index\":2,\"process\":0,\"session\":0,\"type\":\"invoke\",\"time\":10,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"ins\",\"tbl\":0,\"id\":4,\"tok\":1,\"attr\":0,\"wbit\":3,\"grp\":0}],\"endpoint\":\"pooler\"}\n{\"index\":3,\"process\":3,\"session\":3,\"type\":\"invoke\",\"time\":12,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":4},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":5},{\"f\":\"ins\",\"tbl\":0,\"id\":1,\"tok\":6,\"attr\":0,\"wbit\":0,\"grp\":0},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":7}],\"endpoint\":\"pooler\"}\n{\"index\":4,\"process\":5,\"session\":5,\"type\":\"ok\",\"time\":15,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":[]}],\"endpoint\":\"pooler\"}\n{\"index\":5,\"process\":5,\"session\":5,\"type\":\"invoke\",\"time\":16,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":9},{\"f\":\"ins\",\"tbl\":0,\"id\":3,\"tok\":10,\"attr\":0,\"wbit\":2,\"grp\":0},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":11}],\"endpoint\":\"pooler\"}\n{\"index\":6,\"process\":1,\"session\":1,\"type\":\"ok\",\"time\":27,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":[]},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":2}],\"endpoint\":\"primary\"}\n{\"index\":7,\"process\":4,\"session\":4,\"type\":\"invoke\",\"time\":30,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":8}],\"endpoint\":\"pooler\"}\n{\"index\":8,\"process\":3,\"session\":3,\"type\":\"fail\",\"time\":39,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":4},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":5},{\"f\":\"ins\",\"tbl\":0,\"id\":1,\"tok\":6,\"attr\":0,\"wbit\":0,\"grp\":0},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":7}],\"endpoint\":\"pooler\",\"error\":\"client-abort\"}\n{\"index\":9,\"process\":2,\"session\":2,\"type\":\"invoke\",\"time\":40,\"txn\":[{\"f\":\"ins\",\"tbl\":0,\"id\":2,\"tok\":3,\"attr\":0,\"wbit\":1,\"grp\":0}],\"endpoint\":\"primary\"}\n{\"index\":10,\"process\":2,\"session\":2,\"type\":\"ok\",\"time\":45,\"txn\":[{\"f\":\"ins\",\"tbl\":0,\"id\":2,\"tok\":3,\"attr\":0,\"wbit\":1,\"grp\":0}],\"endpoint\":\"primary\"}\n{\"index\":11,\"process\":1,\"session\":1,\"type\":\"invoke\",\"time\":46,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":12},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":3,\"tok\":13},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null}],\"endpoint\":\"pooler\"}\n{\"index\":12,\"process\":5,\"session\":5,\"type\":\"ok\",\"time\":49,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":[]},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":9},{\"f\":\"ins\",\"tbl\":0,\"id\":3,\"tok\":10,\"attr\":0,\"wbit\":2,\"grp\":0},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":11}],\"endpoint\":\"pooler\"}\n{\"index\":13,\"process\":3,\"session\":3,\"type\":\"invoke\",\"time\":52,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":3,\"tok\":14}],\"endpoint\":\"pooler\"}\n{\"index\":14,\"process\":5,\"session\":5,\"type\":\"invoke\",\"time\":54,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":17},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":18},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":19}],\"endpoint\":\"primary\"}\n{\"index\":15,\"process\":3,\"session\":3,\"type\":\"ok\",\"time\":59,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":3,\"tok\":14}],\"endpoint\":\"pooler\"}\n{\"index\":16,\"process\":0,\"session\":0,\"type\":\"ok\",\"time\":61,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[]},{\"f\":\"ins\",\"tbl\":0,\"id\":4,\"tok\":1,\"attr\":0,\"wbit\":3,\"grp\":0}],\"endpoint\":\"pooler\"}\n{\"index\":17,\"process\":3,\"session\":3,\"type\":\"invoke\",\"time\":62,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null}],\"endpoint\":\"replica-0\"}\n{\"index\":18,\"process\":2,\"session\":2,\"type\":\"invoke\",\"time\":70,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":15},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":16}],\"endpoint\":\"pooler\"}\n{\"index\":19,\"process\":3,\"session\":3,\"type\":\"ok\",\"time\":89,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]}],\"endpoint\":\"replica-0\"}\n{\"index\":20,\"process\":4,\"session\":4,\"type\":\"ok\",\"time\":101,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[]},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":8}],\"endpoint\":\"pooler\"}\n{\"index\":21,\"process\":1,\"session\":1,\"type\":\"ok\",\"time\":103,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":12},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[3,12]},{\"f\":\"ap\",\"tbl\":0,\"id\":3,\"tok\":13},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]}],\"endpoint\":\"pooler\"}\n{\"index\":22,\"process\":2,\"session\":2,\"type\":\"fail\",\"time\":107,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":15},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":16}],\"endpoint\":\"pooler\",\"error\":\"serialization-failure\"}\n{\"index\":23,\"process\":5,\"session\":5,\"type\":\"fail\",\"time\":117,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":17},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":18},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":19}],\"endpoint\":\"primary\",\"error\":\"serialization-failure\"}\n",
   "id": "long-fork",
   "report": {
     "anomalies": [
       {
         "class": {
-          "base": "G-single",
+          "base": "G-single-predicate",
           "kind": "cycle",
           "order": "realtime"
         },
         "detail": "",
         "edges": [
           {
-            "from": 11,
+            "from": 4,
             "kind": "realtime",
             "proof": {
               "candidates": null,
               "observed": null,
               "ops": [
-                21,
-                24
+                12,
+                13
               ],
               "pred": null,
               "row": null,
@@ -32,39 +32,39 @@
               "versions": []
             },
             "source": "order",
-            "to": 13
+            "to": 8
           },
           {
-            "from": 13,
-            "kind": "realtime",
+            "from": 8,
+            "kind": "process",
             "proof": {
               "candidates": null,
               "observed": null,
               "ops": [
-                25,
-                27
+                15,
+                17
               ],
               "pred": null,
               "row": null,
-              "rule": "Realtime",
+              "rule": "Process",
               "tbl": null,
               "versions": []
             },
             "source": "order",
-            "to": 15
+            "to": 10
           },
           {
-            "from": 15,
+            "from": 10,
             "kind": "rw",
             "proof": {
               "candidates": null,
-              "observed": 1,
+              "observed": 0,
               "ops": [
-                32,
-                21
+                19,
+                12
               ],
               "pred": null,
-              "row": 4,
+              "row": 3,
               "rule": "item-rw",
               "tbl": 0,
               "versions": [
@@ -78,83 +78,141 @@
                 {
                   "attr": 0,
                   "sat": null,
-                  "token": 1,
+                  "token": 10,
                   "tombstone": false,
-                  "writer": 3
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 12,
-                  "tombstone": false,
-                  "writer": 11
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 13,
-                  "tombstone": false,
-                  "writer": 11
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 17,
-                  "tombstone": false,
-                  "writer": 12
+                  "writer": 4
                 }
               ]
             },
-            "source": "item",
-            "to": 11
+            "source": "predicate",
+            "to": 4
           }
         ],
         "id": 0,
-        "name": "G-single-realtime",
+        "name": "G-single-predicate-realtime",
         "txns": [
           {
-            "complete": 21,
-            "invoke": 20,
+            "complete": 12,
+            "invoke": 5,
             "process": 5,
             "session": 5,
-            "txn": 11
+            "txn": 4
           },
           {
-            "complete": 25,
-            "invoke": 24,
-            "process": 2,
-            "session": 2,
-            "txn": 13
+            "complete": 15,
+            "invoke": 13,
+            "process": 3,
+            "session": 3,
+            "txn": 8
           },
           {
-            "complete": 32,
-            "invoke": 27,
-            "process": 4,
-            "session": 4,
-            "txn": 15
+            "complete": 19,
+            "invoke": 17,
+            "process": 3,
+            "session": 3,
+            "txn": 10
           }
         ]
       },
       {
         "class": {
-          "base": "G-nonadjacent",
+          "base": "G-nonadjacent-predicate",
           "kind": "cycle",
           "order": "realtime"
         },
         "detail": "",
         "edges": [
           {
-            "from": 11,
+            "from": 4,
+            "kind": "realtime",
+            "proof": {
+              "candidates": null,
+              "observed": null,
+              "ops": [
+                12,
+                13
+              ],
+              "pred": null,
+              "row": null,
+              "rule": "Realtime",
+              "tbl": null,
+              "versions": []
+            },
+            "source": "order",
+            "to": 8
+          },
+          {
+            "from": 8,
+            "kind": "process",
+            "proof": {
+              "candidates": null,
+              "observed": null,
+              "ops": [
+                15,
+                17
+              ],
+              "pred": null,
+              "row": null,
+              "rule": "Process",
+              "tbl": null,
+              "versions": []
+            },
+            "source": "order",
+            "to": 10
+          },
+          {
+            "from": 10,
+            "kind": "rw",
+            "proof": {
+              "candidates": null,
+              "observed": 0,
+              "ops": [
+                19,
+                10
+              ],
+              "pred": null,
+              "row": 2,
+              "rule": "item-rw",
+              "tbl": 0,
+              "versions": [
+                {
+                  "attr": null,
+                  "sat": null,
+                  "token": null,
+                  "tombstone": false,
+                  "writer": null
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 3,
+                  "tombstone": false,
+                  "writer": 6
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 12,
+                  "tombstone": false,
+                  "writer": 7
+                }
+              ]
+            },
+            "source": "predicate",
+            "to": 6
+          },
+          {
+            "from": 6,
             "kind": "ww",
             "proof": {
               "candidates": null,
-              "observed": 3,
+              "observed": 1,
               "ops": [
-                21,
-                36
+                10,
+                21
               ],
               "pred": null,
-              "row": 4,
+              "row": 2,
               "rule": "item-ww",
               "tbl": 0,
               "versions": [
@@ -168,48 +226,34 @@
                 {
                   "attr": 0,
                   "sat": null,
-                  "token": 1,
+                  "token": 3,
                   "tombstone": false,
-                  "writer": 3
+                  "writer": 6
                 },
                 {
                   "attr": 0,
                   "sat": null,
                   "token": 12,
                   "tombstone": false,
-                  "writer": 11
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 13,
-                  "tombstone": false,
-                  "writer": 11
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 17,
-                  "tombstone": false,
-                  "writer": 12
+                  "writer": 7
                 }
               ]
             },
             "source": "item",
-            "to": 12
+            "to": 7
           },
           {
-            "from": 12,
+            "from": 7,
             "kind": "rw",
             "proof": {
               "candidates": null,
-              "observed": 1,
+              "observed": 0,
               "ops": [
-                36,
-                25
+                21,
+                12
               ],
               "pred": null,
-              "row": 1,
+              "row": 3,
               "rule": "item-rw",
               "tbl": 0,
               "versions": [
@@ -223,157 +267,76 @@
                 {
                   "attr": 0,
                   "sat": null,
-                  "token": 2,
+                  "token": 10,
                   "tombstone": false,
-                  "writer": 3
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 26,
-                  "tombstone": false,
-                  "writer": 13
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 35,
-                  "tombstone": false,
-                  "writer": 21
+                  "writer": 4
                 }
               ]
             },
-            "source": "item",
-            "to": 13
-          },
-          {
-            "from": 13,
-            "kind": "realtime",
-            "proof": {
-              "candidates": null,
-              "observed": null,
-              "ops": [
-                25,
-                27
-              ],
-              "pred": null,
-              "row": null,
-              "rule": "Realtime",
-              "tbl": null,
-              "versions": []
-            },
-            "source": "order",
-            "to": 15
-          },
-          {
-            "from": 15,
-            "kind": "rw",
-            "proof": {
-              "candidates": null,
-              "observed": 1,
-              "ops": [
-                32,
-                21
-              ],
-              "pred": null,
-              "row": 4,
-              "rule": "item-rw",
-              "tbl": 0,
-              "versions": [
-                {
-                  "attr": null,
-                  "sat": null,
-                  "token": null,
-                  "tombstone": false,
-                  "writer": null
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 1,
-                  "tombstone": false,
-                  "writer": 3
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 12,
-                  "tombstone": false,
-                  "writer": 11
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 13,
-                  "tombstone": false,
-                  "writer": 11
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 17,
-                  "tombstone": false,
-                  "writer": 12
-                }
-              ]
-            },
-            "source": "item",
-            "to": 11
+            "source": "predicate",
+            "to": 4
           }
         ],
         "id": 1,
-        "name": "G-nonadjacent-realtime",
+        "name": "G-nonadjacent-predicate-realtime",
         "txns": [
           {
-            "complete": 21,
-            "invoke": 20,
+            "complete": 12,
+            "invoke": 5,
             "process": 5,
             "session": 5,
-            "txn": 11
+            "txn": 4
           },
           {
-            "complete": 36,
-            "invoke": 23,
-            "process": 1,
-            "session": 1,
-            "txn": 12
+            "complete": 15,
+            "invoke": 13,
+            "process": 3,
+            "session": 3,
+            "txn": 8
           },
           {
-            "complete": 25,
-            "invoke": 24,
+            "complete": 19,
+            "invoke": 17,
+            "process": 3,
+            "session": 3,
+            "txn": 10
+          },
+          {
+            "complete": 10,
+            "invoke": 9,
             "process": 2,
             "session": 2,
-            "txn": 13
+            "txn": 6
           },
           {
-            "complete": 32,
-            "invoke": 27,
-            "process": 4,
-            "session": 4,
-            "txn": 15
+            "complete": 21,
+            "invoke": 11,
+            "process": 1,
+            "session": 1,
+            "txn": 7
           }
         ]
       },
       {
         "class": {
-          "base": "G2-item",
+          "base": "G2",
           "kind": "cycle",
           "order": "none"
         },
         "detail": "",
         "edges": [
           {
-            "from": 12,
+            "from": 2,
             "kind": "rw",
             "proof": {
               "candidates": null,
-              "observed": 1,
+              "observed": 0,
               "ops": [
-                36,
-                25
+                16,
+                10
               ],
               "pred": null,
-              "row": 1,
+              "row": 2,
               "rule": "item-rw",
               "tbl": 0,
               "versions": [
@@ -387,42 +350,35 @@
                 {
                   "attr": 0,
                   "sat": null,
-                  "token": 2,
+                  "token": 3,
                   "tombstone": false,
-                  "writer": 3
+                  "writer": 6
                 },
                 {
                   "attr": 0,
                   "sat": null,
-                  "token": 26,
+                  "token": 12,
                   "tombstone": false,
-                  "writer": 13
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 35,
-                  "tombstone": false,
-                  "writer": 21
+                  "writer": 7
                 }
               ]
             },
-            "source": "item",
-            "to": 13
+            "source": "predicate",
+            "to": 6
           },
           {
-            "from": 13,
-            "kind": "wr",
+            "from": 6,
+            "kind": "ww",
             "proof": {
               "candidates": null,
-              "observed": 2,
+              "observed": 1,
               "ops": [
-                25,
-                29
+                10,
+                21
               ],
               "pred": null,
-              "row": 1,
-              "rule": "item-wr",
+              "row": 2,
+              "rule": "item-ww",
               "tbl": 0,
               "versions": [
                 {
@@ -435,38 +391,65 @@
                 {
                   "attr": 0,
                   "sat": null,
-                  "token": 2,
+                  "token": 3,
                   "tombstone": false,
-                  "writer": 3
+                  "writer": 6
                 },
                 {
                   "attr": 0,
                   "sat": null,
-                  "token": 26,
+                  "token": 12,
                   "tombstone": false,
-                  "writer": 13
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 35,
-                  "tombstone": false,
-                  "writer": 21
+                  "writer": 7
                 }
               ]
             },
             "source": "item",
-            "to": 14
+            "to": 7
           },
           {
-            "from": 14,
+            "from": 7,
             "kind": "rw",
             "proof": {
               "candidates": null,
-              "observed": 3,
+              "observed": 0,
               "ops": [
-                29,
-                36
+                21,
+                12
+              ],
+              "pred": null,
+              "row": 3,
+              "rule": "item-rw",
+              "tbl": 0,
+              "versions": [
+                {
+                  "attr": null,
+                  "sat": null,
+                  "token": null,
+                  "tombstone": false,
+                  "writer": null
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 10,
+                  "tombstone": false,
+                  "writer": 4
+                }
+              ]
+            },
+            "source": "predicate",
+            "to": 4
+          },
+          {
+            "from": 4,
+            "kind": "rw",
+            "proof": {
+              "candidates": null,
+              "observed": 0,
+              "ops": [
+                12,
+                16
               ],
               "pred": null,
               "row": 4,
@@ -485,69 +468,55 @@
                   "sat": null,
                   "token": 1,
                   "tombstone": false,
-                  "writer": 3
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 12,
-                  "tombstone": false,
-                  "writer": 11
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 13,
-                  "tombstone": false,
-                  "writer": 11
-                },
-                {
-                  "attr": 0,
-                  "sat": null,
-                  "token": 17,
-                  "tombstone": false,
-                  "writer": 12
+                  "writer": 2
                 }
               ]
             },
-            "source": "item",
-            "to": 12
+            "source": "predicate",
+            "to": 2
           }
         ],
         "id": 2,
-        "name": "G2-item",
+        "name": "G2",
         "txns": [
           {
-            "complete": 36,
-            "invoke": 23,
+            "complete": 16,
+            "invoke": 2,
+            "process": 0,
+            "session": 0,
+            "txn": 2
+          },
+          {
+            "complete": 10,
+            "invoke": 9,
+            "process": 2,
+            "session": 2,
+            "txn": 6
+          },
+          {
+            "complete": 21,
+            "invoke": 11,
             "process": 1,
             "session": 1,
-            "txn": 12
+            "txn": 7
           },
           {
-            "complete": 25,
-            "invoke": 24,
-            "process": 2,
-            "session": 2,
-            "txn": 13
-          },
-          {
-            "complete": 29,
-            "invoke": 26,
-            "process": 2,
-            "session": 2,
-            "txn": 14
+            "complete": 12,
+            "invoke": 5,
+            "process": 5,
+            "session": 5,
+            "txn": 4
           }
         ]
       }
     ],
     "budget_exhausted": false,
     "counts": {
-      "edges": 86,
-      "ops": 48,
-      "predicate_edges": 4,
+      "edges": 27,
+      "ops": 24,
+      "predicate_edges": 9,
       "sccs": 1,
-      "txns": 24
+      "txns": 12
     },
     "models": [
       {
@@ -561,11 +530,9 @@
         "verdict": "consistent"
       },
       {
-        "anomalies": [
-          2
-        ],
+        "anomalies": [],
         "model": "repeatable-read",
-        "verdict": "inconsistent"
+        "verdict": "consistent"
       },
       {
         "anomalies": [],
@@ -640,7 +607,7 @@
       }
     ],
     "v": 1,
-    "weakest_ruled_out": "repeatable-read"
+    "weakest_ruled_out": "serializable"
   },
   "title": "Long fork from replicas",
   "v": 1
