@@ -93,6 +93,14 @@ pub struct EngineConfig {
     pub info_permille: u16,
     /// Bug timing constants.
     pub knobs: Knobs,
+    /// At [`Level::ReadUncommitted`] only: writes take no row locks and
+    /// apply to the latest version present, committed or not (dirty
+    /// writes, allowed by the read-uncommitted model, which forbids `G0`
+    /// over committed transactions only). A write that would close a
+    /// cycle of write-write dependencies aborts with a serialization
+    /// failure, so committed transactions never form `G0`. Off by
+    /// default; other levels ignore it.
+    pub dirty_writes: bool,
 }
 
 impl EngineConfig {
@@ -107,12 +115,22 @@ impl EngineConfig {
             abort_permille: 0,
             info_permille: 0,
             knobs: Knobs::default(),
+            dirty_writes: false,
         }
+    }
+
+    /// Whether dirty writes are on: [`EngineConfig::dirty_writes`] at
+    /// read-uncommitted.
+    pub fn dirty_writes_active(&self) -> bool {
+        self.dirty_writes && self.level == Level::ReadUncommitted
     }
 
     /// Target label, for example `refdb-si` or `refdb-ssi+B5+P1`.
     pub fn target_label(&self) -> String {
         let mut s = format!("refdb-{}", self.level.label());
+        if self.dirty_writes_active() {
+            s.push_str("-dirty");
+        }
         let mut ms = self.mutations.clone();
         ms.sort_unstable();
         ms.dedup();

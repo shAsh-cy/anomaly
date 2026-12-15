@@ -101,6 +101,17 @@ fn with_fate(eng: &Engine, a: Action, cfg: &EngineConfig, rng: &mut SplitMix64) 
     }
 }
 
+/// Choices [`explore_with`] branches on besides interleavings and
+/// deadlock victims.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ExploreOptions {
+    /// At every commit step, also try a client rollback (`fail`, error
+    /// `client-abort`). With [`EngineConfig::dirty_writes`] at
+    /// read-uncommitted this reaches executions where the writer under a
+    /// dirty write, or the dirty writer itself, rolls back.
+    pub client_aborts: bool,
+}
+
 /// Visit every execution of `programs` (one list of transactions per
 /// client slot, all on the primary) at micro-operation granularity: every
 /// interleaving of steps, and every choice of deadlock victim. Replicas,
@@ -110,6 +121,17 @@ fn with_fate(eng: &Engine, a: Action, cfg: &EngineConfig, rng: &mut SplitMix64) 
 pub fn explore(
     config: &EngineConfig,
     programs: &[Vec<Vec<Mop>>],
+    visit: impl FnMut(&History, &GroundTruth),
+) -> u64 {
+    explore_with(config, programs, ExploreOptions::default(), visit)
+}
+
+/// [`explore`] with options: with `client_aborts`, every commit step is
+/// tried both as a commit and as a client rollback.
+pub fn explore_with(
+    config: &EngineConfig,
+    programs: &[Vec<Vec<Mop>>],
+    opts: ExploreOptions,
     mut visit: impl FnMut(&History, &GroundTruth),
 ) -> u64 {
     let mut cfg = config.clone();
@@ -133,6 +155,17 @@ pub fn explore(
             continue;
         }
         for a in acts.iter().rev() {
+            if opts.client_aborts
+                && let Action::Step { slot, .. } = *a
+                && e.at_commit(slot)
+            {
+                let mut child = e.clone();
+                child.apply(Action::Step {
+                    slot,
+                    fate: Fate::ClientAbort,
+                });
+                stack.push(child);
+            }
             let mut child = e.clone();
             child.apply(*a);
             stack.push(child);

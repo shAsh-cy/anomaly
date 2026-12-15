@@ -53,6 +53,8 @@ pub enum Action {
 #[derive(Debug, Clone)]
 pub struct Engine {
     pub(crate) level: Level,
+    /// Dirty writes at read-uncommitted ([`EngineConfig::dirty_writes`]).
+    pub(crate) dirty_writes: bool,
     pub(crate) hooks: Hooks,
     pub(crate) header: Header,
     pub(crate) indexed: Vec<bool>,
@@ -78,6 +80,7 @@ impl Engine {
             .collect();
         Engine {
             level: cfg.level,
+            dirty_writes: cfg.dirty_writes_active(),
             hooks: Hooks::new(&cfg.mutations, cfg.knobs),
             store: Store::new(header.tables.len()),
             header,

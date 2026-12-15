@@ -12,6 +12,7 @@
 
 mod config;
 mod decimal;
+mod dirty;
 mod drive;
 mod engine;
 mod hooks;
@@ -29,7 +30,7 @@ mod view;
 mod writes;
 
 pub use config::{ClientTxn, Endpoint, EngineConfig, Knobs, Level};
-pub use drive::{explore, run, run_with_setup};
+pub use drive::{ExploreOptions, explore, explore_with, run, run_with_setup};
 pub use engine::{Action, Engine, Fate};
 pub use mutation::Mutation;
 pub use store::{RowKey, TxnId};

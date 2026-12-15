@@ -114,6 +114,9 @@ impl Engine {
     /// The version a write of `t` applies to, or `None` when the row is not
     /// there for it (the write then affects nothing).
     fn write_base(&self, t: TxnId, row: &Row) -> Result<Option<usize>, TxnError> {
+        if self.dirty_writes {
+            return self.dirty_base(t, row);
+        }
         let latest = row.latest_committed(t);
         match policy(self.level).writes() {
             WriteRule::LatestCommitted => Ok(live(row, latest)),
@@ -224,10 +227,14 @@ impl Engine {
     }
 
     fn insert(&mut self, t: TxnId, n: NewRow) -> Result<(), TxnError> {
-        let taken = self
-            .store
-            .rows_of(n.tbl, n.id)
-            .any(|(_, row)| live(row, row.latest_committed(t)).is_some());
+        let dirty = self.dirty_writes;
+        let taken = self.store.rows_of(n.tbl, n.id).any(|(_, row)| {
+            if dirty {
+                Engine::dirty_live(row)
+            } else {
+                live(row, row.latest_committed(t)).is_some()
+            }
+        });
         if taken {
             return Err(TxnError::UniqueViolation);
         }
@@ -257,7 +264,9 @@ impl Engine {
     /// uniqueness check reads the latest committed version (hook P5:
     /// the statement snapshot).
     fn upsert(&mut self, t: TxnId, n: NewRow) -> Result<Trace, TxnError> {
-        let check = if self.hooks.upsert_checks_snapshot() {
+        let check = if self.dirty_writes {
+            View::Dirty
+        } else if self.hooks.upsert_checks_snapshot() {
             self.plain_view(Some(t), self.txns[t as usize].endpoint, self.clock)
         } else {
             View::Committed
@@ -269,6 +278,7 @@ impl Engine {
             return self.insert_unchecked(t, n);
         };
         let base = match policy(self.level).writes() {
+            _ if self.dirty_writes => self.dirty_base(t, row)?,
             WriteRule::LatestCommitted => live(row, row.latest_committed(t)),
             WriteRule::FirstCommitterWins => {
                 let latest = live(row, row.latest_committed(t));

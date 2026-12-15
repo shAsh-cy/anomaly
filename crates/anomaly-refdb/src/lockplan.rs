@@ -83,6 +83,10 @@ impl Engine {
         mop: &Mop,
         now: u64,
     ) -> Vec<LockReq> {
+        if self.dirty_writes {
+            // Read-uncommitted with dirty writes: no lock is ever taken.
+            return Vec::new();
+        }
         let me = t.unwrap_or(NOT_STARTED);
         let two_phase = policy(self.level).shared_locks();
         let weak = self.hooks.weak_locking_read();
