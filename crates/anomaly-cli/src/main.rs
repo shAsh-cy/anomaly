@@ -174,41 +174,7 @@ fn evidence(cmd: Cmd, root: &std::path::Path) -> anyhow::Result<i32> {
         }),
         Cmd::Experiment(e) => experiment_cmd(e, root),
         c @ Cmd::Differential { .. } => differential_cmd(c),
-        Cmd::Bench {
-            sizes,
-            runs,
-            families,
-            data,
-            out,
-            adya_timeout,
-        } => {
-            let s: Vec<String> = sizes.iter().map(u64::to_string).collect();
-            if let Some(f) = families
-                .iter()
-                .find(|f| !bench::FAMILIES.contains(&f.as_str()))
-            {
-                anyhow::bail!("unknown bench family {f:?} (expected a, c or d)");
-            }
-            let fam = if families.len() == bench::FAMILIES.len() {
-                String::new()
-            } else {
-                format!(" --families {}", families.join(","))
-            };
-            bench::bench(&bench::BenchArgs {
-                command: format!(
-                    "anomaly bench --sizes {} --runs {runs}{fam} --data {} --out {} --adya-timeout {adya_timeout}",
-                    s.join(","),
-                    data.display(),
-                    out.display()
-                ),
-                sizes,
-                runs,
-                families,
-                data,
-                out,
-                adya_timeout: std::time::Duration::from_secs(adya_timeout),
-            })
-        }
+        Cmd::Bench(c) => bench::run(&c),
         Cmd::BenchChild { file } => bench::child(&file),
         Cmd::ElleTime { file, model, cold } => elle_time::run(&file, &model, cold),
         Cmd::ElleReference {

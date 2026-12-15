@@ -251,31 +251,9 @@ pub enum Cmd {
         #[arg(long, default_value_t = 20)]
         timeout: u64,
     },
-    /// Checker cost against a measured floor, and adya on the same files.
-    Bench {
-        /// Sizes in history operations, comma-separated.
-        #[arg(
-            long,
-            value_delimiter = ',',
-            default_value = "1000,10000,100000,1000000"
-        )]
-        sizes: Vec<u64>,
-        /// Runs per measurement.
-        #[arg(long, default_value_t = 5)]
-        runs: usize,
-        /// Families, comma-separated, from a, c and d.
-        #[arg(long, value_delimiter = ',', default_value = "a,c,d")]
-        families: Vec<String>,
-        /// History cache directory.
-        #[arg(long, default_value = "bench/data")]
-        data: PathBuf,
-        /// Raw JSON output.
-        #[arg(long, default_value = "evidence/bench/bench.json")]
-        out: PathBuf,
-        /// Seconds before an adya run is abandoned.
-        #[arg(long, default_value_t = 900)]
-        adya_timeout: u64,
-    },
+    /// Checker cost against a measured floor, and adya and Elle on the
+    /// same files, each run behind the quiet-host guard.
+    Bench(crate::bench::BenchCli),
     /// Time one Elle check of a history's item projection (JSON on stdout).
     #[command(hide = true)]
     ElleTime {
