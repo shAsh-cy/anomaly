@@ -123,7 +123,7 @@ export interface BenchRow {
   workload: string;
   /** Operations in the benchmarked history. */
   ops: number;
-  /** Wall time, or null when the checker did not finish. */
+  /** Wall time, or null when the checker was not run or did not finish. */
   seconds: number | null;
   ops_per_sec: number | null;
 }

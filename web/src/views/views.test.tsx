@@ -43,7 +43,7 @@ describe("Evidence view", () => {
     });
     expect(screen.getByText("90.0%")).toBeTruthy();
     expect(screen.getByText("not computed")).toBeTruthy();
-    expect(screen.getByText("did not finish")).toBeTruthy();
+    expect(screen.getByText("no time recorded (not run or did not finish)")).toBeTruthy();
     expect(screen.getByText("2,000 ops/s")).toBeTruthy();
     expect(screen.getAllByText("not run").length).toBeGreaterThan(0);
     expect(screen.getByText(/max transactions 3/)).toBeTruthy();

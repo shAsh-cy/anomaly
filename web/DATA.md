@@ -108,7 +108,8 @@ run". Targets with `hosted: true` always read "not run".
 }
 ```
 
-`seconds` and `ops_per_sec` are `null` when a checker did not finish.
+`seconds` and `ops_per_sec` are `null` when a checker was not run or did
+not finish.
 Rows are grouped by `workload`, one bar per checker.
 
 ## `enumeration.json`

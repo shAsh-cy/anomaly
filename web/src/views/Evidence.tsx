@@ -223,7 +223,7 @@ export function BenchBody(props: { b: Bench }): JSX.Element {
                       <span class="bar-fill" style={{ width: `${((r.ops_per_sec ?? 0) / max()) * 100}%` }} />
                     </span>
                     <span class="bar-value tabular">
-                      {r.ops_per_sec === null ? "did not finish" : `${n(Math.round(r.ops_per_sec))} ops/s`}
+                      {r.ops_per_sec === null ? "no time recorded (not run or did not finish)" : `${n(Math.round(r.ops_per_sec))} ops/s`}
                     </span>
                   </li>
                 )}
@@ -257,7 +257,7 @@ export default function EvidenceView(): JSX.Element {
         <DataCard heading="Agreement with Elle" file="elle.json" check={elleCheck}>
           {(e) => <ElleBody e={e} />}
         </DataCard>
-        <DataCard heading="Throughput against Elle and adya" file="bench.json" check={benchCheck}>
+        <DataCard heading="Throughput per checker" file="bench.json" check={benchCheck}>
           {(b) => <BenchBody b={b} />}
         </DataCard>
       </div>
