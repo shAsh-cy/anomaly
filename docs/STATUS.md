@@ -127,6 +127,16 @@ Installed after preflight: wasm-bindgen-cli 0.2.130 (matching the
   1.31 on a loaded host (the parse floor's is 1.15);
   A and C were not run at 1M because aggregate sums grow with the
   history.
+- Browser (`make bench-ui`, `evidence/ui/perf.json`, Chromium headless,
+  loaded host, median of 5): initial JavaScript 24,335 bytes gzip (target
+  under 90 KB: met); WASM 169,389 bytes brotli after wasm-opt (no numeric
+  target); first rendered demo scenario with 4x CPU throttling 847 ms
+  (720 to 1170; target under 1.0 s: met on the median, 1 of 5 runs over).
+  Missed: WASM within 3 times native, ratio 17.02 on a 402-operation
+  history (2.29 at 11,310 and 1.58 at 100,000 operations); timeline at
+  60 fps for 20,000 operations, because the timeline draws only the
+  witness cycle's transactions (measured on a 20,400-operation history:
+  59.9 fps median, 0.4% of frames over 25 ms).
 - Soak (`scripts/soak.sh 120`, local PostgreSQL, family A at
   SERIALIZABLE, faults terminate, reset, delay and timeout): ran the full
   2 hours, 450,535 transactions (146,627 ok, 265,828 fail, 38,080 info),
