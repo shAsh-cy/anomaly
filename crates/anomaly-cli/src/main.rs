@@ -175,6 +175,8 @@ fn experiment_cmd(e: cli::Experiment, root: &std::path::Path) -> anyhow::Result<
     match e {
         cli::Experiment::C2 {
             seeds,
+            profiles,
+            skew_processes,
             duration,
             max_txns,
             processes,
@@ -182,13 +184,19 @@ fn experiment_cmd(e: cli::Experiment, root: &std::path::Path) -> anyhow::Result<
         } => {
             let a = experiment::C2Args {
                 command: format!(
-                    "anomaly experiment c2 --seeds {seeds} --duration {duration} --max-txns {max_txns} --processes {processes} --out {}",
+                    "anomaly experiment c2 --seeds {seeds} --profile {} --duration {duration} --max-txns {max_txns} --processes {processes} --skew-processes {skew_processes} --out {}",
+                    profiles.join(","),
                     out.display()
                 ),
                 seeds,
                 duration: run_cmd::parse_duration(&duration)?,
                 max_txns,
                 processes,
+                skew_processes,
+                profiles: profiles
+                    .iter()
+                    .map(|p| workload::parse_profile(p))
+                    .collect::<anyhow::Result<_>>()?,
                 out,
             };
             runtime()?.block_on(experiment::c2(&a, root))

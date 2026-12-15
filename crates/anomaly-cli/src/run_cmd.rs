@@ -147,6 +147,8 @@ pub struct RunArgs {
     pub target: String,
     /// Workload family.
     pub workload: String,
+    /// Workload profile (`skew` for families A and C).
+    pub profile: anomaly_workload::Profile,
     /// Seed.
     pub seed: u64,
     /// Duration.
@@ -272,7 +274,9 @@ pub async fn run(args: RunArgs, root: &Path) -> Result<i32> {
 
 /// Run a workload and return the summary and whether the target is hosted.
 pub async fn execute(args: RunArgs, root: &Path) -> Result<(RunSummary, bool)> {
-    let g = Workload::parse(&args.workload)?.generator(args.seed);
+    let g = Workload::parse(&args.workload)?
+        .with_profile(args.profile)?
+        .generator(args.seed);
     let mut header = g.header();
     if args.unindexed {
         header.indexed.clear();

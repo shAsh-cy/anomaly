@@ -7,35 +7,72 @@ use anomaly_history::{Family, Header, Mop, Token};
 use anomaly_runner::source::retoken_with;
 use anomaly_runner::{Planned, TxnSource};
 use anomaly_target::EndpointKind;
-use anomaly_workload::{GenParams, Generator, POOLER, PRIMARY};
-use anyhow::{Result, bail};
+use anomaly_workload::{GenParams, Generator, POOLER, PRIMARY, Profile};
+use anyhow::{Context, Result, bail};
 
 /// Retried transactions get tokens from here up, far above anything a
 /// generator hands out, so tokens stay unique.
 const RETRY_TOKENS: Token = 1 << 48;
 
-/// A workload choice: family plus, for E, the base family.
+/// A workload choice: family plus, for E, the base family, and the
+/// profile.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Workload {
     /// Family.
     pub family: Family,
     /// Family E: base family (A or D).
     pub e_base: Family,
+    /// Profile: the random mix, or `skew` for A and C (ADR 0020).
+    pub profile: Profile,
+}
+
+/// Parse `--profile`: `random` or `skew`.
+pub fn parse_profile(s: &str) -> Result<Profile> {
+    Profile::parse(s).with_context(|| format!("unknown profile {s:?}; expected random or skew"))
 }
 
 impl Workload {
-    /// Parse `a` to `e`, `e-a`, `e-d` (E is E over A).
+    /// Parse `a` to `e`, `e-a`, `e-d` (E is E over A), and `a-skew` or
+    /// `c-skew` for the skew profile.
     pub fn parse(s: &str) -> Result<Workload> {
-        let (family, e_base) = match s.to_ascii_lowercase().as_str() {
+        let lower = s.to_ascii_lowercase();
+        let (name, profile) = match lower.strip_suffix("-skew") {
+            Some(base) => (base, Profile::Skew),
+            None => (lower.as_str(), Profile::Random),
+        };
+        let (family, e_base) = match name {
             "a" => (Family::A, Family::A),
             "b" => (Family::B, Family::A),
             "c" => (Family::C, Family::A),
             "d" | "list-append" => (Family::D, Family::A),
             "e" | "e-a" => (Family::E, Family::A),
             "e-d" => (Family::E, Family::D),
-            other => bail!("unknown workload {other:?}; expected a, b, c, d, e, e-a or e-d"),
+            _ => {
+                bail!("unknown workload {s:?}; expected a, b, c, d, e, e-a, e-d, a-skew or c-skew")
+            }
         };
-        Ok(Workload { family, e_base })
+        Workload {
+            family,
+            e_base,
+            profile: Profile::Random,
+        }
+        .with_profile(profile)
+    }
+
+    /// The same workload with `profile`; `random` keeps the current one.
+    /// Fails when the family does not have the profile.
+    pub fn with_profile(self, profile: Profile) -> Result<Workload> {
+        if profile == Profile::Random {
+            return Ok(self);
+        }
+        if !profile.supports(self.family) {
+            bail!(
+                "profile {} is for families a and c, not {:?}",
+                profile.label(),
+                self.family
+            );
+        }
+        Ok(Workload { profile, ..self })
     }
 
     /// Generator parameters (defaults, with the E base and two replicas).
@@ -48,7 +85,10 @@ impl Workload {
 
     /// A seeded generator.
     pub fn generator(self, seed: u64) -> Generator {
-        Generator::new(self.family, seed, self.params())
+        // `with_profile` admits only profiles the family has; the random
+        // profile is `Generator::new` itself.
+        Generator::with_profile(self.family, seed, self.params(), self.profile)
+            .unwrap_or_else(|| Generator::new(self.family, seed, self.params()))
     }
 }
 
@@ -173,5 +213,29 @@ mod tests {
         assert_eq!(endpoint_kind("primary"), EndpointKind::Primary);
         let header = Workload::parse("a").unwrap().generator(1).header();
         assert_eq!(schema_of(&header).unwrap().tables().len(), 2);
+        assert_eq!(header.profile, None);
+    }
+
+    #[test]
+    fn skew_profiles() {
+        let w = Workload::parse("c-skew").unwrap();
+        assert_eq!(w.profile, Profile::Skew);
+        assert_eq!(w.generator(2).header().profile.as_deref(), Some("skew"));
+        let a = Workload::parse("a").unwrap();
+        assert_eq!(
+            a.with_profile(Profile::Skew).unwrap().profile,
+            Profile::Skew
+        );
+        assert_eq!(w.with_profile(Profile::Random).unwrap(), w);
+        assert!(Workload::parse("b-skew").is_err());
+        assert!(
+            Workload::parse("d")
+                .unwrap()
+                .with_profile(Profile::Skew)
+                .is_err()
+        );
+        assert_eq!(parse_profile("skew").unwrap(), Profile::Skew);
+        assert!(parse_profile("hot").is_err());
+        assert_eq!(Workload::parse("e-d").unwrap().profile, Profile::Random);
     }
 }

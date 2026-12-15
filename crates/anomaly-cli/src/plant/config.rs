@@ -39,6 +39,7 @@ impl WorkloadKey {
         Workload::parse(self.0).unwrap_or(Workload {
             family: anomaly_history::Family::D,
             e_base: anomaly_history::Family::A,
+            profile: anomaly_workload::Profile::Random,
         })
     }
 }

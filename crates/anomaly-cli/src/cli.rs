@@ -45,6 +45,10 @@ pub struct RunCli {
     /// Workload family: a, b, c, d, e (E over A) or e-d (E over D).
     #[arg(long)]
     pub workload: String,
+    /// Workload profile: random, or skew (families a and c: predicate
+    /// write skew on hot groups; run it with 8 to 16 processes).
+    #[arg(long, default_value = "random")]
+    pub profile: String,
     /// Seed.
     #[arg(long, default_value_t = 1)]
     pub seed: u64,
@@ -79,6 +83,7 @@ impl RunCli {
         Ok(RunArgs {
             target: self.target,
             workload: self.workload,
+            profile: crate::workload::parse_profile(&self.profile)?,
             seed: self.seed,
             duration: run_cmd::parse_duration(&self.duration)?,
             faults: run_cmd::parse_faults(&self.faults)?,
@@ -248,11 +253,18 @@ pub enum Cmd {
 #[derive(Subcommand)]
 pub enum Experiment {
     /// Families A and C on local PostgreSQL at RC, RR and SER, with and
-    /// without the attr index, checked by Anomaly, adya and Elle.
+    /// without the attr index, for the random and the skew profile,
+    /// checked by Anomaly, adya and Elle.
     C2 {
-        /// Seeds per configuration.
-        #[arg(long, default_value_t = 3)]
+        /// Seeds per profile, family, level and index variant.
+        #[arg(long, default_value_t = 20)]
         seeds: u64,
+        /// Profiles, comma-separated: random, skew.
+        #[arg(long = "profile", value_delimiter = ',', default_value = "random,skew")]
+        profiles: Vec<String>,
+        /// Client processes for the skew profile (8 to 16 recommended).
+        #[arg(long, default_value_t = 12)]
+        skew_processes: u32,
         /// Wall time per run.
         #[arg(long, default_value = "20s")]
         duration: String,
