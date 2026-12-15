@@ -1,7 +1,6 @@
 //! `anomaly convert`: a history to the input of an external checker.
 
 use crate::check_cmd::read_capped;
-use anomaly_history::Mop;
 use anomaly_history::elle::export_edn;
 use anomaly_history::io::{History, Limits, read_history};
 use anomaly_history::project::{item_projection, register_projection, write_register_text};
@@ -28,50 +27,13 @@ impl Format {
     }
 }
 
-/// Elle EDN of the item projection of `h`, without unobserved appends.
-///
-/// An update that finds no row changes nothing (SPEC section 3, ADR
-/// 0010), but Elle and adya read every committed append as applied: an
-/// append that no read shows is placed after every observed element, which
-/// turns a no-op update into an invented `ww` or `rw` dependency (false
-/// G0, G1c, G-single and internal reports on correct histories). Dropping
-/// the appends whose token no read observed removes only constraints, so
-/// it can hide anomalies from the external checker but never create one.
-/// Inserts are kept: a committed insert always created its row.
+/// Elle EDN of the item projection of `h`. The projection keeps only
+/// writes known to have applied (an update that finds no row changes
+/// nothing, SPEC section 3, ADR 0010), because Elle and adya read every
+/// committed append as applied.
 pub fn item_edn(h: &History) -> Result<String> {
-    let inserts: std::collections::BTreeSet<u64> = h
-        .ops
-        .iter()
-        .flat_map(|o| &o.txn)
-        .filter_map(|m| match m {
-            Mop::Ins { tok, .. } => Some(*tok),
-            _ => None,
-        })
-        .collect();
-    let p = drop_unobserved(item_projection(h).context("item projection")?, &inserts);
+    let p = item_projection(h).context("item projection")?;
     export_edn(&p).context("EDN export")
-}
-
-/// Remove `ap` micro-operations whose token appears in no read result,
-/// except tokens in `keep` (inserts, which never change nothing: a
-/// duplicate insert fails its transaction).
-pub fn drop_unobserved(mut h: History, keep: &std::collections::BTreeSet<u64>) -> History {
-    let seen: std::collections::BTreeSet<u64> = h
-        .ops
-        .iter()
-        .flat_map(|o| &o.txn)
-        .filter_map(|m| match m {
-            Mop::R { out: Some(t), .. } => Some(t.iter().copied()),
-            _ => None,
-        })
-        .flatten()
-        .collect();
-    for op in &mut h.ops {
-        op.txn.retain(
-            |m| !matches!(m, Mop::Ap { tok, .. } if !seen.contains(tok) && !keep.contains(tok)),
-        );
-    }
-    h
 }
 
 /// Convert `h` to `format`.
@@ -116,6 +78,7 @@ pub fn run(file: &Path, to: &str, out: Option<&Path>) -> Result<i32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use anomaly_history::Mop;
     use anomaly_workload::{GenParams, Generator};
 
     #[test]
@@ -150,9 +113,9 @@ mod tests {
             header: h.header,
             ops: vec![op(anomaly_history::OpType::Ok, vec![ap(1), ap(2), r])],
         };
-        let d = drop_unobserved(h.clone(), &std::collections::BTreeSet::new());
-        assert_eq!(d.ops[0].txn.len(), 2);
-        let d = drop_unobserved(h, &[1].into_iter().collect());
-        assert_eq!(d.ops[0].txn.len(), 3);
+        // No read shows token 1 and the transaction made no row live before
+        // it, so the projection drops that append and keeps the observed one.
+        let edn = convert(&h, Format::Elle).unwrap();
+        assert!(edn.contains("2]") && !edn.contains(" 1]"), "{edn}");
     }
 }
