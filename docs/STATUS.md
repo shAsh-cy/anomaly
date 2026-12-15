@@ -126,17 +126,18 @@ Installed after preflight: wasm-bindgen-cli 0.2.130 (matching the
   100k). A and C were not run at 1M because aggregate sums grow with the
   history. Open: no checker change yet.
 
-## Open P0 (fuzzing, 2026-12-15)
+## Fuzzing P0 (2026-12-15, fixed)
 
 The `check_structured` fuzz target found a false positive at
 read-uncommitted outside the enumeration bounds: an insert by a
 transaction that never committed is assumed applied, so a row whose trace
 starts with another transaction's token is reported as
 `lifecycle-violation` under every model, although a legal read-uncommitted
-schedule exists (the uncommitted insert failed on a duplicate key). Being
-fixed in the checker. C1 is not met until it is. Also found: the oracle's
-completion budget does not bound its run time on some read-uncommitted
-histories (being fixed; no verdict affected).
+schedule exists (the uncommitted insert failed on a duplicate key). Fixed:
+such a history is now G1a, as the oracle judges it; the gate counts did
+not change. Also found and fixed: the oracle's completion budget did not
+bound its run time on some read-uncommitted histories (no verdict
+affected).
 
 ## Soundness review (independent, 2026-12-14)
 
@@ -177,8 +178,8 @@ takeover works on Linux only.
 ## Gate stages not yet live
 
 Every stage in `scripts/gate/` is live (2026-12-15), including fuzz
-(`docs/FUZZING.md`). `make fuzz-smoke` can fail on the open P0 above until
-the checker fix lands.
+(`docs/FUZZING.md`). The fresh-clone `make full` run is recorded in
+`docs/FINAL_REPORT.md`.
 
 ## Boundary incidents
 

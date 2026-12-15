@@ -87,3 +87,8 @@ commits. Started by the first build.
 - **Predicate inference is superlinear.** Measured exponents 1.70 and
   2.22 between 10,000 and 100,000 operations, against a near-linear
   design target.
+- **An uncommitted insert was assumed applied.** Outside the enumeration
+  bounds, fuzzing against the oracle found a read-uncommitted history the
+  checker called a `lifecycle-violation` under every model: the
+  uncommitted insert had legally failed on a duplicate key. The gate never
+  produced that shape; the fuzz target did, in 89 seconds.

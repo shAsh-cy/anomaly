@@ -149,7 +149,7 @@ scripts/gate/fuzz.sh long 5` fails with exit status 1 and names the target.
 
 ## Crashes found
 
-### P0: checker false positive at read-uncommitted (open, not fixed)
+### P0: checker false positive at read-uncommitted (fixed 2026-12-15)
 
 Found by `check_structured`, reported to the checker workstream, not
 fixed here (anomaly-core is outside this workstream). Minimised with the
@@ -180,10 +180,14 @@ not commit, was never applied. The second crash input minimises to the
 same shape with an `info` outcome
 (`fuzz/regressions/p0-info-insert-lifecycle.jsonl`).
 
-Pinned in `fuzz/tests/known_violations.rs`: an ignored test that asserts
-the correct verdict (remove the `ignore` with the fix) and a test of the
-current verdicts. The gate keeps the assertion: until the checker is
-fixed, `check_structured` can fail any fuzz run that reaches this shape.
+Fixed in anomaly-core (`versions.rs`, commit "Do not assume an
+uncommitted insert applied"): an insert by a transaction that did not
+commit and whose token is absent from the trace may have failed on the
+existing row; the read of that transaction's other write is G1a.
+Pinned in `fuzz/tests/known_violations.rs` (checker and oracle verdicts at
+every model) and `crates/anomaly-core/tests/fuzz_regressions.rs`. An
+11-minute `check_structured` run on the fixed checker (20,298 runs) found
+no violation.
 
 ### Harness timeouts
 
@@ -205,7 +209,11 @@ libFuzzer `-timeout=30` reports, fixed in the harness, not in a crate:
    `oracle_sized` check; the input is pinned in
    `fuzz/regressions/oracle-slow-read-uncommitted.jsonl` with a unit test.
 
-### Oracle running time (reported to the oracle workstream, not fixed)
+### Oracle running time (fixed 2026-12-15)
+
+Fixed in anomaly-oracle-brute: every unit of search work now counts
+against the budget (`docs/theory/ENUMERATION.md`, "Work budget"). The
+original report follows.
 
 `OracleLimits::max_completions` does not bound the oracle's running time.
 In `anomaly-oracle-brute`, `search::search` loops over every commit
