@@ -384,10 +384,15 @@ chosen by it:
 
 ## Soundness gate results against `anomaly-core`
 
-Command:
+Current result: with ADR 0011 in the checker (commits 94a2656 and
+56756d0), the gate reports 0 violations at every model on `tiny`,
+`deletes`, `small`, `wide` and 1,000,000 random histories
+(`evidence/enumeration/*.json`, `docs/theory/ENUMERATION.md`).
+
+Earlier run, kept because it shows what ADR 0011 changed. Command:
 `cargo test --release -p anomaly-oracle-brute --test soundness_gate -- --ignored --nocapture`
 (oracle with ADR 0010 and ADR 0011; checker at `main` commit 7e15fe3,
-which has adopted ADR 0010 but not yet ADR 0011).
+which had adopted ADR 0010 but not yet ADR 0011).
 
 Violations per model (checker inconsistent, oracle consistent):
 
@@ -401,10 +406,10 @@ Violations per model (checker inconsistent, oracle consistent):
 | random, seeds 0 to 999,999 | 1,000,000 | 0 | 0 | 1,486 | 0 | 0 | 199 | 189 | 0 |
 
 No history was `TooLarge`. Classified by the checker's anomaly names,
-every remaining violation is ADR 0011 not yet in the checker:
+every violation in that run was ADR 0011 not yet in the checker:
 
 - Repeatable-read: cycles through an empty point read, which the checker
-  still tags as item anti-dependencies (G-single: `tiny` 210, `small`
+  then tagged as item anti-dependencies (G-single: `tiny` 210, `small`
   2,076, random 35; G2-item: `small` 48, random 2). With the predicate tag
   they are G-single-predicate or G2, which PL-2.99 allows. Repro:
   `review_c2_empty_point_read_gives_a_predicate_anti_dependency`.

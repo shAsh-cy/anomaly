@@ -1,8 +1,8 @@
 # Bounded enumeration
 
 `anomaly_oracle_brute::Enumerator` lists every synthetic history within a
-`Bounds`, without the reference engine, so the soundness gate can run
-before `anomaly-refdb` exists. It uses no randomness: the order is fixed by
+`Bounds`, without the reference engine, so the soundness gate does not
+depend on `anomaly-refdb`. It uses no randomness: the order is fixed by
 the bounds. What a run over these histories does and does not prove is in
 `SOUNDNESS.md`, last section.
 
@@ -113,23 +113,25 @@ cargo test --release -p anomaly-oracle-brute --test soundness_gate -- --ignored 
 
 runs `gate_tiny`, `gate_deletes`, `gate_small`, `gate_wide` and
 `gate_random` (seeds 0 to `ANOMALY_RANDOM_COUNT - 1`, default 20,000;
-`scripts/gate/enumerate.sh random` sets 1,000,000 for `make full`). Against
-`main` at 7e15fe3 (checker with ADR 0010, before ADR 0011): no violation on
-`deletes`; repeatable-read and strong-session violations elsewhere, all
-from ADR 0011 not yet in the checker (`SOUNDNESS.md`). The five gates
-together took 168 s wall and 101 s `user` in one run. Completeness
-(checker also inconsistent, over all models; every enumerated history is
-family C): `tiny` 894 per mille, `deletes` 994, `small` 866, `wide` 972.
+`scripts/gate/enumerate.sh random` sets 1,000,000 for `make full`).
 
-`gate_random` with `ANOMALY_RANDOM_COUNT=1000000` took 92 s wall and 63 s
-`user` (load average about 16 on the 6-CPU host; an earlier run at load
-about 35 took 289 s wall and 65 s `user`). It still reports the ADR 0011
-violations above, which do not change the work done per history, so
-expect about one minute of CPU once they are fixed. Owner to re-measure on
-an idle host.
+Current result, with ADR 0010 and ADR 0011 in both the checker and the
+oracle: 0 violations at every model on every set. The committed evidence
+is `evidence/enumeration/{tiny,deletes,small,wide,random}.json`, written
+by `anomaly enumerate --preset <set> --json` and `anomaly enumerate
+--random 1000000 --json`; each file lists, per model, the histories the
+checker and the oracle find inconsistent, and per family the
+completeness. The generated figures are in `README.md` and section 6.1
+of `docs/paper/draft.md`.
 
-## Suggested gate wiring
+Earlier run, kept for the record: against `main` at 7e15fe3 (checker with
+ADR 0010, before ADR 0011) there was no violation on `deletes` and there
+were repeatable-read and strong-session violations elsewhere, all from
+ADR 0011 not yet in the checker (`SOUNDNESS.md`). Those were fixed by the
+ADR 0011 checker commits (94a2656, 56756d0).
 
-`make check` (bounded): `tiny` and `deletes`, a few seconds. `make full`
-(wide): add `small`, `wide` and random histories. The gate scripts are not
-owned by this workstream; the commands above are what they should run.
+## Gate wiring
+
+`scripts/gate/enumerate.sh`: `make check` runs `bounded` (`tiny` and
+`deletes`); `make full` adds `wide` (`small` and `wide`) and `random`
+(1,000,000 random histories).
