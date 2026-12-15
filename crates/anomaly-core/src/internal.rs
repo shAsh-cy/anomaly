@@ -8,6 +8,14 @@
 //! each statement may read any committed version, `absent` included.
 //! `ins` and `ups` always take effect when committed.
 //! Reads are only checked against own writes that certainly took effect.
+//!
+//! Other transactions' writes may land between a transaction's own write
+//! and its later read of the row: read uncommitted admits such dirty
+//! writes (ADR 0010; the update then reads an intermediate or uncommitted
+//! version, which `G1b` and the cycle classes forbid from read committed
+//! up). So a read must show the own tokens in order, not necessarily at
+//! its end, and an own `attr` is only compared when no other transaction
+//! moves the row.
 
 use crate::findings::Findings;
 use crate::store::{NONE, Store, mop_id};
@@ -61,13 +69,15 @@ impl RowState {
         if self.own.is_empty() {
             return None;
         }
-        let ok = if self.has(EXACT) {
-            t == self.own.as_slice()
-        } else {
-            t.ends_with(&self.own)
-        };
+        let ok = in_order(&self.own, t) && (!self.has(EXACT) || t.first() == self.own.first());
         (!ok).then(|| format!("after writing {}", show_trace(&self.own)))
     }
+}
+
+/// Whether `own` occurs in `t` in order (other tokens may sit between).
+fn in_order(own: &[Token], t: &[Token]) -> bool {
+    let mut rest = t.iter();
+    own.iter().all(|o| rest.any(|x| x == o))
 }
 
 struct Walk<'a> {
@@ -175,8 +185,14 @@ impl Walk<'_> {
         let Some(i) = self.state(tbl, id) else {
             return;
         };
+        let foreign = self.foreign_mv(i);
         let st = &self.rows[i];
-        if self.check && st.checkable() && !st.has(GONE) && st.attr.is_some_and(|a| a != attr) {
+        if self.check
+            && st.checkable()
+            && !st.has(GONE)
+            && !foreign
+            && st.attr.is_some_and(|a| a != attr)
+        {
             let why = format!(
                 "with attr {attr} after setting it to {}",
                 st.attr.unwrap_or(0)
@@ -191,7 +207,10 @@ impl Walk<'_> {
             return;
         }
         let mut missing = Vec::new();
-        for st in &self.rows {
+        for (i, st) in self.rows.iter().enumerate() {
+            if self.foreign_mv(i) {
+                continue;
+            }
             let Some(r) = self.s.rows.get(st.row as usize) else {
                 continue;
             };
@@ -212,6 +231,20 @@ impl Walk<'_> {
             let detail = format!("T{} saw row {id} of table {tbl} {why}.", self.txn);
             self.f.add(NonCycle::Internal, vec![self.txn], detail);
         }
+    }
+
+    /// Whether another transaction moves the row of `rows[i]`: its `mv` may
+    /// land after an own write and change `attr`.
+    fn foreign_mv(&self, i: usize) -> bool {
+        let Some(r) = self.s.rows.get(self.rows[i].row as usize) else {
+            return true;
+        };
+        r.writes.iter().any(|&w| {
+            self.s
+                .writes
+                .get(w as usize)
+                .is_some_and(|w| w.txn != self.txn && w.kind == crate::store::WKind::Mv)
+        })
     }
 
     fn write(&mut self, m: &Mop, mi: u16) {

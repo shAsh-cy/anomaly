@@ -178,6 +178,15 @@ original text above is kept as the record of the hypotheses.
   only writes of `fail` or `info` transactions can explain is
   `G1a-predicate`, not `aggregate-mismatch`.
 
+- **internal.** A read after the transaction's own effective writes to a
+  row must show those tokens in order, starting with the own insert token
+  when the transaction inserted the row. Other transactions' tokens may
+  sit between or after them: read-uncommitted admits a write landing on
+  an uncommitted version (ADR 0010), which `G1b` and the cycle classes
+  forbid from read-committed up. An own `attr` is compared with a
+  returned `attr`, or requires the row in a matching predicate result,
+  only when no other transaction moves (`mv`) the row.
+
 ### 4.2 Empty point reads and session order (ADR 0011)
 
 - An item read that returns no row is an empty predicate read of its key:

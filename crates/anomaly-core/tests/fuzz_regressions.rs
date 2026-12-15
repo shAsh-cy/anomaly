@@ -3,8 +3,8 @@
 
 mod common;
 
-use anomaly_history::Verdict;
 use anomaly_history::io::{Limits, read_history};
+use anomaly_history::{OpType, Verdict};
 use common::*;
 
 fn check_text(text: &str) -> anomaly_history::Report {
@@ -79,4 +79,69 @@ fn committed_insert_not_first_is_a_lifecycle_violation() {
         names(&rep)
     );
     assert_eq!(verdict(&rep, "read-uncommitted"), Verdict::Inconsistent);
+}
+
+/// Fuzz smoke input (`fuzz/regressions/p0-upsert-chain-read-uncommitted.jsonl`).
+/// T0 upserts row 4 of table 1 (token 2); T2 upserts it (token 6), then
+/// upserts token 7 and gets [6, 2, 7]. Under read-uncommitted T0's upsert
+/// may land between T2's two writes (ADR 0010: T0 then read T2's
+/// intermediate version, G1b), so [6, 2] after writing [6] is no
+/// `internal` anomaly. The brute-force oracle agrees: consistent at
+/// read-uncommitted only (checked in `fuzz/tests/known_violations.rs`).
+#[test]
+fn foreign_write_between_own_writes_is_not_internal() {
+    let rep = check_text(include_str!(
+        "../../../fuzz/regressions/p0-upsert-chain-read-uncommitted.jsonl"
+    ));
+    assert!(
+        !names(&rep).iter().any(|n| n == "internal"),
+        "{:?}",
+        names(&rep)
+    );
+    assert!(names(&rep).iter().any(|n| n == "G1b"), "{:?}", names(&rep));
+    for m in &rep.models {
+        let want = if m.model == "read-uncommitted" {
+            Verdict::Consistent
+        } else {
+            Verdict::Inconsistent
+        };
+        assert_eq!(m.verdict, want, "{}: {:?}", m.model, names(&rep));
+    }
+}
+
+/// An own token missing from a later read stays `internal`.
+#[test]
+fn own_token_missing_from_a_later_read_is_internal() {
+    let mut b = B::new(anomaly_history::Family::D);
+    b.ok(0, &[ins(1, 1, 0)]);
+    b.ok(1, &[ins(2, 5, 0), ap(2, 6), r(2, &[5, 7])]);
+    b.ok(2, &[ap(2, 7)]);
+    let rep = run(&b.history());
+    assert!(
+        names(&rep).iter().any(|n| n == "internal"),
+        "{:?}",
+        names(&rep)
+    );
+    assert_eq!(verdict(&rep, "read-uncommitted"), Verdict::Inconsistent);
+}
+
+/// A foreign `mv` may land after an own write under read-uncommitted, so
+/// a returned `attr` that differs from the own one is no `internal`
+/// anomaly then; after a foreign `ap`, which keeps `attr`, it still is.
+#[test]
+fn own_attr_check_allows_a_foreign_move() {
+    for foreign_mv in [true, false] {
+        let mut b = B::new(anomaly_history::Family::C);
+        let foreign = if foreign_mv { mv(2, 3, 9) } else { ap(2, 3) };
+        let own = [ins(2, 1, 5), pr(ge(0), &[(2, &[1, 3], 9)])];
+        b.begin(1, &own);
+        b.ok(2, &[foreign]);
+        b.end(1, OpType::Ok, &own);
+        let rep = run(&b.history());
+        let internal = names(&rep).iter().any(|n| n == "internal");
+        assert_eq!(internal, !foreign_mv, "{foreign_mv}: {:?}", names(&rep));
+        if foreign_mv {
+            assert_eq!(verdict(&rep, "read-uncommitted"), Verdict::Consistent);
+        }
+    }
 }
