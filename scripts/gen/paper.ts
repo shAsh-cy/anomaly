@@ -2,6 +2,7 @@
 // written as <!--n:key-->value<!--/n-->; the generator replaces value with
 // the current figure for key and fails on an unknown key.
 import { readFileSync, writeFileSync } from "node:fs";
+import { benchRows } from "./benchmarks.ts";
 import { readObj, rel, type Json, type Obj } from "./lib.ts";
 
 function o(v: Json | undefined, w: string): Obj {
@@ -122,10 +123,8 @@ function differential(out: Map<string, string>): void {
 
 /** Benchmarks: total and predicate multiples of the floor, adya. */
 function bench(out: Map<string, string>): void {
-  const rows = [
-    ...a(must("evidence/bench/bench.json")["rows"], "rows"),
-    ...a(must("evidence/bench/bench-1m.json")["rows"], "rows"),
-  ].map((r) => o(r, "row"));
+  a(must("evidence/bench/bench.json")["rows"], "rows");
+  const rows = benchRows();
   for (const r of rows) {
     const k = `bench.${text(r["family"], "family")}.${text(r["size"], "size")}`;
     const med = (f: string): number => n(o(r[f], f)["median"], f);
