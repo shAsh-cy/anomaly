@@ -7,7 +7,10 @@
 //! free one. The chosen port and data directory are written to
 //! `<checkout>/.local-data/pg/<name>.port`. A running cluster's port is
 //! read from its own `postmaster.pid`, so the harness only ever connects
-//! to the postmaster of its own data directory.
+//! to the postmaster of its own data directory. When the socket path
+//! would exceed the 107-byte limit (a deep worktree or temporary clone),
+//! the socket moves to a short directory in the temporary directory named
+//! by a hash of the data directory (`socket_dir`).
 
 use super::PgCluster;
 use super::cluster::DirLock;
@@ -27,14 +30,37 @@ fn err(what: &str, detail: impl std::fmt::Display) -> TargetError {
 /// The port a checkout starts probing from for cluster `name`: FNV-1a of
 /// the canonical checkout path and the name, into the range.
 pub fn base_port(checkout: &Path, name: &str) -> u16 {
+    let h = fnv(checkout, name.as_bytes());
+    // The remainder is below PORT_SPAN, so it fits a u16.
+    PORT_BASE + u16::try_from(h % u64::from(PORT_SPAN)).unwrap_or(0)
+}
+
+/// FNV-1a of a path's bytes, a zero byte and `extra`.
+fn fnv(path: &Path, extra: &[u8]) -> u64 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    let path = checkout.as_os_str().as_encoded_bytes();
-    for b in path.iter().chain(&[0u8]).chain(name.as_bytes()) {
+    let bytes = path.as_os_str().as_encoded_bytes();
+    for b in bytes.iter().chain(&[0u8]).chain(extra) {
         h ^= u64::from(*b);
         h = h.wrapping_mul(0x0100_0000_01b3);
     }
-    // The remainder is below PORT_SPAN, so it fits a u16.
-    PORT_BASE + u16::try_from(h % u64::from(PORT_SPAN)).unwrap_or(0)
+    h
+}
+
+/// Longest Unix socket path PostgreSQL accepts (`sun_path` less the NUL).
+const SOCKET_MAX: usize = 107;
+/// Room for `/.s.PGSQL.NNNNN` (15 bytes), appended by the server, plus one.
+const SOCKET_FILE: usize = 16;
+
+/// The socket directory to use for `sock`: `sock` itself when the socket
+/// path fits, else a short directory in the system temporary directory
+/// named by a hash of the data directory, so a deep checkout (a worktree,
+/// a temporary clone) can still start its cluster. The data directory,
+/// port and lock file stay in the checkout.
+pub fn socket_dir(sock: &Path, data: &Path) -> PathBuf {
+    if sock.as_os_str().len() + SOCKET_FILE <= SOCKET_MAX {
+        return sock.to_path_buf();
+    }
+    std::env::temp_dir().join(format!("anomaly-pg-{:016x}", fnv(data, b"sock")))
 }
 
 /// Whether nothing listens on `127.0.0.1:port` (a bind succeeds).
@@ -137,7 +163,7 @@ pub async fn open(
     };
     write_lockfile(&lockfile, port, &data)?;
     Ok(LocalCluster {
-        cluster: PgCluster::new(bin, &data, &sock, port),
+        cluster: PgCluster::new(bin, &data, &socket_dir(&sock, &data), port),
         checkout,
     })
 }
@@ -187,6 +213,22 @@ fn write_lockfile(lockfile: &Path, port: u16, data: &Path) -> Result<(), TargetE
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn long_socket_paths_move_to_a_short_directory() {
+        let short = Path::new("/r/.local-data/pg/main.s");
+        assert_eq!(
+            socket_dir(short, Path::new("/r/.local-data/pg/main")),
+            short
+        );
+        let deep = PathBuf::from(format!("/{}/.local-data/pg/main.s", "d".repeat(100)));
+        let data = deep.with_extension("");
+        let s = socket_dir(&deep, &data);
+        assert!(s.starts_with(std::env::temp_dir()), "{}", s.display());
+        assert!(s.as_os_str().len() + SOCKET_FILE <= SOCKET_MAX);
+        assert_eq!(s, socket_dir(&deep, &data));
+        assert_ne!(s, socket_dir(&deep, &data.with_file_name("fault")));
+    }
 
     #[test]
     fn base_port_is_in_range_and_depends_on_path_and_name() {
