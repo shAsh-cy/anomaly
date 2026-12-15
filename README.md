@@ -46,9 +46,11 @@ commands; see [docs/STATUS.md](docs/STATUS.md) for every missed target.
   [ORACLES](docs/ORACLES.md)).
 - **C3 scale.** Checking is polynomial and close to the cost of parsing for
   item workloads ([BENCHMARKS](docs/BENCHMARKS.md)).
-- **C4 reproducibility.** Every reported anomaly replays from a committed
-  history file or a seed; generators and the reference engine are
-  deterministic.
+- **C4 reproducibility.** Generators and the reference engine are
+  deterministic, so every reference-engine result replays from its seed.
+  Runs against PostgreSQL and the other engines are not deterministic;
+  of those, only the histories committed under `evidence/` (the ones the
+  docs discuss) replay, with `anomaly check`.
 
 ## Quick start (WSL or Linux)
 
