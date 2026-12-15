@@ -296,9 +296,38 @@ pub async fn execute(args: RunArgs, root: &Path) -> Result<(RunSummary, bool)> {
     });
     let source = GenSource::new(g, built.target.capabilities().endpoints.clone());
     let hosted = built.target.capabilities().hosted;
+    if hosted {
+        private_paths_ignored(root)?;
+    }
     let cfg = config(args, header, level, &built, root);
     let s = anomaly_runner::run(Arc::clone(&built.target), source, cfg, nemesis).await?;
     Ok((s, hosted))
+}
+
+/// A hosted run writes vendor results under `runs/` and `findings/private/`
+/// (R7). Refuse unless `root` is this repository and git ignores both.
+fn private_paths_ignored(root: &Path) -> Result<()> {
+    if !root.join("crates/anomaly-cli/Cargo.toml").is_file() {
+        bail!(
+            "hosted runs must start inside the anomaly repository; {} is not it",
+            root.display()
+        );
+    }
+    for path in ["findings/private/probe", "runs/probe"] {
+        let ok = std::process::Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["check-ignore", "-q", path])
+            .status()
+            .is_ok_and(|s| s.success());
+        if !ok {
+            bail!(
+                "refusing a hosted run: git does not ignore {path} in {}",
+                root.display()
+            );
+        }
+    }
+    Ok(())
 }
 
 fn level_label(l: Isolation) -> &'static str {
@@ -332,6 +361,16 @@ pub async fn serve_turso(path: &Path, mode: &str, tables: &str, indexed: &str) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hosted_runs_need_ignored_private_paths() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        private_paths_ignored(&repo).unwrap();
+        let elsewhere = std::env::temp_dir().join(format!("anomaly-l6-{}", std::process::id()));
+        std::fs::create_dir_all(&elsewhere).unwrap();
+        assert!(private_paths_ignored(&elsewhere).is_err());
+        std::fs::remove_dir_all(&elsewhere).unwrap();
+    }
 
     #[test]
     fn parsing() {

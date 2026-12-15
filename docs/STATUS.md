@@ -112,8 +112,8 @@ No critical findings. Fixed, each with a regression test:
   password and a 0700 socket; the Worker sentinel is read-only except the
   init request; response bodies capped at 8 MiB.
 
-Still open: running the CLI from outside this repository can place
-`findings/private/` where it is not git-ignored (L6). Residual risks are
+L6 fixed: a hosted run is refused unless it starts inside this repository
+and git ignores `runs/` and `findings/private/`. Residual risks are
 in `docs/THREAT_MODEL.md`: unauthenticated Worker traffic is bounded only
 by a WAF rule the owner adds; `agg sum` has no row cap; stale-lock
 takeover works on Linux only.
