@@ -1,0 +1,300 @@
+{
+  "generated_by": "make bench-ui (scripts/gate/bench-ui.sh)",
+  "machine": "6 CPUs, 11 GiB RAM, shared host",
+  "browser": "Chromium 160.0.8195.19 (Playwright, headless)",
+  "runs": 5,
+  "load_average_start": "14.97 16.67 16.88",
+  "wasm_vs_native": [
+    {
+      "history": "evidence/planted/histories/P4-si-b-seed0.jsonl",
+      "source": "largest committed history under evidence/",
+      "ops": 402,
+      "bytes": 167151,
+      "native_ms": {
+        "median": 10.697500999999999,
+        "min": 5.474993,
+        "max": 30.893599000000002,
+        "n": 5
+      },
+      "wasm_ms": {
+        "median": 182.0999999642372,
+        "min": 65.5,
+        "max": 340,
+        "n": 5
+      },
+      "runs": [
+        {
+          "native_ms": 30.893599000000002,
+          "wasm_ms": 182.0999999642372,
+          "inconsistent_models": 8,
+          "load_average": "14.97 16.67 16.88"
+        },
+        {
+          "native_ms": 10.697500999999999,
+          "wasm_ms": 340,
+          "inconsistent_models": 8,
+          "load_average": "14.97 16.67 16.88"
+        },
+        {
+          "native_ms": 18.948585,
+          "wasm_ms": 65.5,
+          "inconsistent_models": 8,
+          "load_average": "14.97 16.67 16.88"
+        },
+        {
+          "native_ms": 5.474993,
+          "wasm_ms": 190.30000001192093,
+          "inconsistent_models": 8,
+          "load_average": "15.21 16.69 16.89"
+        },
+        {
+          "native_ms": 10.536534999999999,
+          "wasm_ms": 101,
+          "inconsistent_models": 8,
+          "load_average": "15.21 16.69 16.89"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "history": "a-10000.jsonl",
+      "source": "generated: anomaly bench --runs 0 --families a --sizes 10000 (serial, seed 1)",
+      "ops": 11310,
+      "bytes": 7711095,
+      "native_ms": {
+        "median": 335.927619,
+        "min": 280.081303,
+        "max": 514.9419429999999,
+        "n": 5
+      },
+      "wasm_ms": {
+        "median": 769.5,
+        "min": 579.3000000119209,
+        "max": 1008,
+        "n": 5
+      },
+      "runs": [
+        {
+          "native_ms": 514.9419429999999,
+          "wasm_ms": 1008,
+          "inconsistent_models": 0,
+          "load_average": "15.21 16.69 16.89"
+        },
+        {
+          "native_ms": 448.518551,
+          "wasm_ms": 622.1000000238419,
+          "inconsistent_models": 0,
+          "load_average": "15.21 16.69 16.89"
+        },
+        {
+          "native_ms": 313.42525900000004,
+          "wasm_ms": 579.3000000119209,
+          "inconsistent_models": 0,
+          "load_average": "14.88 16.59 16.85"
+        },
+        {
+          "native_ms": 280.081303,
+          "wasm_ms": 769.5,
+          "inconsistent_models": 0,
+          "load_average": "14.88 16.59 16.85"
+        },
+        {
+          "native_ms": 335.927619,
+          "wasm_ms": 842.8000000119209,
+          "inconsistent_models": 0,
+          "load_average": "14.88 16.59 16.85"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "history": "d-100000.jsonl",
+      "source": "generated: anomaly bench --runs 0 --families d --sizes 100000 (serial, seed 1)",
+      "ops": 100000,
+      "bytes": 24644890,
+      "native_ms": {
+        "median": 1382.9987230000002,
+        "min": 1099.6181179999999,
+        "max": 2849.5208979999998,
+        "n": 5
+      },
+      "wasm_ms": {
+        "median": 2178.399999976158,
+        "min": 1739.800000011921,
+        "max": 4805.899999976158,
+        "n": 5
+      },
+      "runs": [
+        {
+          "native_ms": 1099.6181179999999,
+          "wasm_ms": 2558.199999988079,
+          "inconsistent_models": 0,
+          "load_average": "14.89 16.57 16.84"
+        },
+        {
+          "native_ms": 2849.5208979999998,
+          "wasm_ms": 4805.899999976158,
+          "inconsistent_models": 0,
+          "load_average": "15.46 16.66 16.87"
+        },
+        {
+          "native_ms": 2093.265714,
+          "wasm_ms": 1739.800000011921,
+          "inconsistent_models": 0,
+          "load_average": "14.66 16.41 16.79"
+        },
+        {
+          "native_ms": 1382.9987230000002,
+          "wasm_ms": 2086.100000023842,
+          "inconsistent_models": 0,
+          "load_average": "14.53 16.36 16.77"
+        },
+        {
+          "native_ms": 1143.9675920000002,
+          "wasm_ms": 2178.399999976158,
+          "inconsistent_models": 0,
+          "load_average": "14.80 16.38 16.77"
+        }
+      ],
+      "failures": []
+    }
+  ],
+  "wasm_size": {
+    "file": "web/src/wasm/anomaly_wasm_bg.wasm",
+    "optimiser": "wasm-opt version 134 -Oz (web/scripts/build-wasm.sh)",
+    "raw_bytes": 570908,
+    "gzip_bytes": 218179,
+    "brotli_bytes": 169389
+  },
+  "initial_js": {
+    "files": [
+      {
+        "file": "web/dist/assets/index-B9joNskF.js",
+        "raw_bytes": 65972,
+        "gzip_bytes": 24335,
+        "brotli_bytes": 22025
+      }
+    ],
+    "raw_bytes": 65972,
+    "gzip_bytes": 24335
+  },
+  "first_render": {
+    "cpu_throttling_rate": 4,
+    "viewport": "1366x768, light theme, new browser context per run (empty cache)",
+    "definition": "performance.now() at the first requestAnimationFrame callback, counted from navigation start, in which the first scenario's title (h1.scenario-title), witness ring (.ring-svg), timeline canvas and first narration step (.step) are all in the page with a nonzero size",
+    "ms": {
+      "median": 847,
+      "min": 719.6999999880791,
+      "max": 1169.800000011921,
+      "n": 5
+    },
+    "runs": [
+      {
+        "ms": 1169.800000011921,
+        "scenario": "Phantom write skew on PostgreSQL REPEATABLE READ",
+        "load_average": "14.45 16.25 16.73"
+      },
+      {
+        "ms": 1019.1000000238419,
+        "scenario": "Phantom write skew on PostgreSQL REPEATABLE READ",
+        "load_average": "14.45 16.25 16.73"
+      },
+      {
+        "ms": 719.6999999880791,
+        "scenario": "Phantom write skew on PostgreSQL REPEATABLE READ",
+        "load_average": "14.49 16.23 16.72"
+      },
+      {
+        "ms": 766.6000000238419,
+        "scenario": "Phantom write skew on PostgreSQL REPEATABLE READ",
+        "load_average": "14.49 16.23 16.72"
+      },
+      {
+        "ms": 847,
+        "scenario": "Phantom write skew on PostgreSQL REPEATABLE READ",
+        "load_average": "14.49 16.23 16.72"
+      }
+    ],
+    "failures": []
+  },
+  "timeline": {
+    "history_ops": 20400,
+    "history": "serial family D, 20,000 operations (anomaly bench --runs 0 --families d --sizes 20000, seed 1), then evidence/planted/histories/B3-si-d-seed10.jsonl on its own table, processes and later times",
+    "timeline_label": "Timeline of 6 transactions; highlighted: T193 and T197",
+    "timeline_transactions": 6,
+    "interaction": "4000 ms of mouse moves across the timeline canvas, switching the lanes between process and session every 40 moves",
+    "cpu_throttling_rate": 1,
+    "median_fps": {
+      "median": 59.88023952095874,
+      "min": 59.88023952095874,
+      "max": 59.880239520962,
+      "n": 5
+    },
+    "share_over_16_7_ms": {
+      "median": 0.205761316872428,
+      "min": 0.08823529411764706,
+      "max": 0.3486238532110092,
+      "n": 5
+    },
+    "share_over_25_ms": {
+      "median": 0.004132231404958678,
+      "min": 0,
+      "max": 0.01282051282051282,
+      "n": 5
+    },
+    "runs": [
+      {
+        "frames": 109,
+        "median_frame_ms": 16.69999999999891,
+        "p95_frame_ms": 16.799999999999272,
+        "max_frame_ms": 33.399999999999636,
+        "median_fps": 59.880239520962,
+        "share_over_16_7_ms": 0.3486238532110092,
+        "share_over_25_ms": 0.009174311926605505,
+        "load_average": "15.41 16.40 16.77"
+      },
+      {
+        "frames": 234,
+        "median_frame_ms": 16.699999999999818,
+        "p95_frame_ms": 16.799999999999727,
+        "max_frame_ms": 116.60000000000036,
+        "median_fps": 59.88023952095874,
+        "share_over_16_7_ms": 0.20085470085470086,
+        "share_over_25_ms": 0.01282051282051282,
+        "load_average": "16.55 16.61 16.83"
+      },
+      {
+        "frames": 243,
+        "median_frame_ms": 16.699999999999818,
+        "p95_frame_ms": 16.700000000000728,
+        "max_frame_ms": 33.400000000000546,
+        "median_fps": 59.88023952095874,
+        "share_over_16_7_ms": 0.205761316872428,
+        "share_over_25_ms": 0.00411522633744856,
+        "load_average": "16.34 16.57 16.82"
+      },
+      {
+        "frames": 242,
+        "median_frame_ms": 16.69999999999891,
+        "p95_frame_ms": 16.700000000000728,
+        "max_frame_ms": 33.399999999999636,
+        "median_fps": 59.880239520962,
+        "share_over_16_7_ms": 0.25206611570247933,
+        "share_over_25_ms": 0.004132231404958678,
+        "load_average": "16.48 16.60 16.83"
+      },
+      {
+        "frames": 34,
+        "median_frame_ms": 16.699999999999818,
+        "p95_frame_ms": 16.799999999999272,
+        "max_frame_ms": 16.799999999999272,
+        "median_fps": 59.88023952095874,
+        "share_over_16_7_ms": 0.08823529411764706,
+        "share_over_25_ms": 0,
+        "load_average": "16.81 16.67 16.85"
+      }
+    ],
+    "failures": []
+  },
+  "load_average_end": "16.66 16.65 16.84"
+}

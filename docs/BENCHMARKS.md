@@ -108,3 +108,63 @@ A at 1000000, C at 1000000: not run. The aggregate results in family A and C his
 ## Failed runs
 
 None.
+
+## Browser
+
+From `evidence/ui/perf.json`, written by `make bench-ui (scripts/gate/bench-ui.sh)` (`web/e2e/perf.bench.ts`). Chromium 160.0.8195.19 (Playwright, headless); 6 CPUs, 11 GiB RAM, shared host; 5 runs per measurement, median with the minimum and maximum in brackets. The host was shared with other workloads (load averages at the end of this section), so the times are noisy.
+
+| Target | Measured | Status |
+| --- | --- | --- |
+| WASM checker within 3 times native time on the same history | largest median ratio 17.02 | missed |
+| WASM size after wasm-opt, brotli | 169,389 bytes (570,908 raw) | no numeric target recorded in this repository |
+| First rendered demo scenario under 1.0 s, 4x CPU throttling (median) | 847 (720 to 1170) ms | met |
+| Timeline interaction at 60 frames per second for 20,000 operations | 20,400-operation history, witness cycle of 6 transactions drawn: median 59.9 (59.9 to 59.9) fps; frames over 16.7 ms 20.6 (8.8 to 34.9)%, over 25 ms 0.4 (0.0 to 1.3)% | missed: the timeline draws the witness cycle's transactions only, not the history (below) |
+| Initial JavaScript under 90,000 bytes gzip, WASM excluded | 24,335 bytes | met |
+
+
+### WASM against native
+
+Native: `anomaly bench-child <file>` in a fresh process, read plus check (all eight models, no budget). WASM: one `check` call of the wasm-bindgen module (parse, check with the same defaults, report encoding) in a fresh browser page, timed with `performance.now()` after the module has started and the text has been fetched. Native and WASM runs alternate; both must give the same number of inconsistent models.
+
+| History | Source | Ops | Native ms | WASM ms | WASM / native (medians) | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `evidence/planted/histories/P4-si-b-seed0.jsonl` | largest committed history under evidence/ | 402 | 10.7 (5.5 to 30.9) | 182.1 (65.5 to 340.0) | 17.02 | missed |
+| `a-10000.jsonl` | generated: anomaly bench --runs 0 --families a --sizes 10000 (serial, seed 1) | 11310 | 335.9 (280.1 to 514.9) | 769.5 (579.3 to 1008.0) | 2.29 | met |
+| `d-100000.jsonl` | generated: anomaly bench --runs 0 --families d --sizes 100000 (serial, seed 1) | 100000 | 1383.0 (1099.6 to 2849.5) | 2178.4 (1739.8 to 4805.9) | 1.58 | met |
+
+
+### Sizes
+
+WASM: `web/src/wasm/anomaly_wasm_bg.wasm` after wasm-opt version 134 -Oz (web/scripts/build-wasm.sh): 570,908 bytes raw, 218,179 gzip (level 9), 169,389 brotli (quality 11).
+
+Initial JavaScript: the scripts `web/dist/index.html` loads (`web/dist/assets/index-B9joNskF.js`), 65,972 bytes raw, 24,335 gzip (level 9). Lazily loaded views and the worker are not counted.
+
+
+### First rendered demo scenario
+
+Chromium with `Emulation.setCPUThrottlingRate` 4, 1366x768, light theme, new browser context per run (empty cache), `vite preview` of the production build on the same host (no network throttling). Measured: performance.now() at the first requestAnimationFrame callback, counted from navigation start, in which the first scenario's title (h1.scenario-title), witness ring (.ring-svg), timeline canvas and first narration step (.step) are all in the page with a nonzero size. Scenario: Phantom write skew on PostgreSQL REPEATABLE READ. Time: 847 (720 to 1170) ms.
+
+
+### Timeline
+
+The timeline (`web/src/explorer/Timeline.tsx`) draws one bar per transaction of the selected anomaly's witness cycle, not the whole history, so a 20,000-operation history cannot be shown in it. Measured instead: a 20,400-operation history (serial family D, 20,000 operations (anomaly bench --runs 0 --families d --sizes 20000, seed 1), then evidence/planted/histories/B3-si-d-seed10.jsonl on its own table, processes and later times) checked in Check your own with no step budget, whose first anomaly the page shows ("Timeline of 6 transactions; highlighted: T193 and T197"); then 4000 ms of mouse moves across the timeline canvas, switching the lanes between process and session every 40 moves, no CPU throttling. Frame times are the intervals between `requestAnimationFrame` timestamps. The page is not cross-origin isolated, so Chromium rounds these to 0.1 ms and a 16.67 ms frame reads as 16.6, 16.7 or 16.8 ms: the share over 16.7 ms counts that rounding as well as late frames. The share over 25 ms counts frames that skipped at least one 60 Hz refresh.
+
+| Median fps | Share of frames over 16.7 ms, % | Share of frames over 25 ms, % |
+| --- | --- | --- |
+| 59.9 (59.9 to 59.9) | 20.6 (8.8 to 34.9) | 0.4 (0.0 to 1.3) |
+
+
+### Load average at the start of each run
+
+| Measurement | 1, 5 and 15 minute load averages |
+| --- | --- |
+| WASM and native, `evidence/planted/histories/P4-si-b-seed0.jsonl` | 14.97 16.67 16.88; 14.97 16.67 16.88; 14.97 16.67 16.88; 15.21 16.69 16.89; 15.21 16.69 16.89 |
+| WASM and native, `a-10000.jsonl` | 15.21 16.69 16.89; 15.21 16.69 16.89; 14.88 16.59 16.85; 14.88 16.59 16.85; 14.88 16.59 16.85 |
+| WASM and native, `d-100000.jsonl` | 14.89 16.57 16.84; 15.46 16.66 16.87; 14.66 16.41 16.79; 14.53 16.36 16.77; 14.80 16.38 16.77 |
+| First rendered scenario | 14.45 16.25 16.73; 14.45 16.25 16.73; 14.49 16.23 16.72; 14.49 16.23 16.72; 14.49 16.23 16.72 |
+| Timeline | 15.41 16.40 16.77; 16.55 16.61 16.83; 16.34 16.57 16.82; 16.48 16.60 16.83; 16.81 16.67 16.85 |
+
+
+### Failed runs
+
+None.
