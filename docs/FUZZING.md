@@ -89,16 +89,19 @@ Requirements: the nightly toolchain and cargo-fuzz 0.13.2
   Tally a corpus: `ANOMALY_FUZZ_CORPUS=dir ... tally`.
 - Unit tests of the generator and the comparison: `cd fuzz && cargo +nightly test --lib`.
 
-Corpora: `fuzz/seeds/<target>/` is committed (186 files, 497 KB) and read
+Corpora: `fuzz/seeds/<target>/` is committed (186 files, 488 KB; the runs
+below used the 497 KB set from before `evidence/planted/histories` gained
+a history, which moved five picks) and read
 only during runs; `fuzz/corpus/<target>/` is the working corpus and
-`fuzz/artifacts/` holds crash inputs, both git-ignored. `python3 -I
-fuzz/seeds.py` regenerates the seeds from committed histories: the web
+`fuzz/artifacts/` holds crash inputs, both git-ignored. `node
+fuzz/seeds.ts` regenerates the seeds from committed histories: the web
 fixtures (`web/src/fixtures/histories`, the scenario files with their
 histories and reports) and up to 6 histories from each `evidence/`
 history directory, cut to the header and 24 operations. Elle EDN and JSON
 seeds are the list-append item projection of the same histories; the
-`check_structured` seeds are fixed pseudo-random bytes. The script fails
-above 2 MiB. `crates/*/tests` hold no history files (their histories are
+`check_structured` seeds are fixed pseudo-random bytes (MT19937, seed
+20261215). The script is deterministic and fails above 2 MiB; it is
+type-checked with `tsc -p fuzz/tsconfig.json` and linted with ESLint. `crates/*/tests` hold no history files (their histories are
 built in code), so none come from there.
 
 ## Results (2026-12-15)
