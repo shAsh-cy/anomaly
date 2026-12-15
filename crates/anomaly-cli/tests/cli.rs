@@ -399,11 +399,15 @@ fn postgres_repeatable_read_smoke_with_faults() {
             "--level",
             "rr",
             "--duration",
-            "3s",
+            "30s",
+            "--max-txns",
+            "200",
         ],
         &env,
     );
     assert_eq!(code(&o), 0, "{}", text(&o));
+    // Bounded by transactions, not time, so a loaded host (where more
+    // transactions overlap and fail serialization) still commits enough.
     let h = history_of(&last_run(&d));
     assert_eq!(h.header.target, "postgres-rr");
     let oks = h.ops.iter().filter(|o| o.kind == OpType::Ok).count();

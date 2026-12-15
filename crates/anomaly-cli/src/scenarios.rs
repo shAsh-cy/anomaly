@@ -86,7 +86,7 @@ fn specs() -> Vec<Spec> {
             id: "predicate-write-skew-engine",
             title: "Write skew through a predicate",
             summary: "G2: the cycle needs a predicate anti-dependency.",
-            description: "The reference engine at serializable snapshot isolation with planted bug P1: range scans take no predicate locks. The cycle closes only through a predicate anti-dependency, which no item-level checker can infer.",
+            description: "The reference engine at serializable snapshot isolation with planted bug P1: range scans take no predicate locks. The cycle closes only through a predicate anti-dependency, which the item projection of the history does not contain.",
             level: Level::SerializableSnapshotIsolation,
             workload: "a",
             mutation: Some(Mutation::P1MissingRangeLock),
