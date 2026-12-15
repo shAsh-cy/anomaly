@@ -7,8 +7,11 @@ Updated at every gate so an interrupted session can resume from here.
 Phase 2 integration complete (2026-12-15): every workstream is on
 `main`, followed by the evidence, the generated tables, the README, the
 design document and the paper draft.
-Phase 3 hardening in progress: fuzzing, UI review rounds, a 2-hour soak
-and a fresh-clone `make full`.
+Phase 3 hardening complete (2026-12-15): fuzzing (two P0s found and
+fixed), three UI review rounds, a 2-hour soak, and a fresh-clone `make
+full` that passes (exit 0, 87 min; `docs/FINAL_REPORT.md`). Open: the
+items under Unexercised paths and Unfinished P1 and P2 items below, Elle
+(not built), and the owner steps in `docs/FINAL_REPORT.md`.
 
 Test counts, coverage percentages, sizes and timings in this section and
 in the review notes were read from command output during integration
@@ -218,11 +221,11 @@ in `docs/THREAT_MODEL.md`: unauthenticated Worker traffic is bounded only
 by a WAF rule the owner adds; `agg sum` has no row cap; stale-lock
 takeover works on Linux only.
 
-## Gate stages not yet live
+## Gate stages
 
 Every stage in `scripts/gate/` is live (2026-12-15), including fuzz
-(`docs/FUZZING.md`). The fresh-clone `make full` run is recorded in
-`docs/FINAL_REPORT.md`.
+(`docs/FUZZING.md`). A fresh clone at 757620f passes `make full`
+(`docs/FINAL_REPORT.md`).
 
 ## Boundary incidents
 
