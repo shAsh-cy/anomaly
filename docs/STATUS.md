@@ -39,6 +39,19 @@ for the incidents below.
   host). It left both PostgreSQL test clusters running, the incident
   fixed below.
 
+### Fix 1 phases
+
+- Phase A (lead, 2026-12-15): preflight, incident fixes, history format 2
+  (ADR 0013), group rotation in the generator. `make check` green after
+  it (10 min 45 s, loaded host).
+- Phase B (started 2026-12-15 21:15 UTC): X1 Elle, X2 soundness and
+  completeness, X3 workloads and engines, X4 UI, X5 benchmark harness, in
+  separate worktrees; an independent read-only soundness reviewer reports
+  to X2 through the lead.
+- Phase C: integration in the order X2, X3, X1, X5, X4; evidence,
+  experiments, planted table and benchmarks in one quiet sequence; UI
+  review; public-text review; fresh-clone `make full`.
+
 ### Fix 1 incident fixes (Phase A)
 
 - PostgreSQL ports per checkout (ADR 0014): port derived from the
