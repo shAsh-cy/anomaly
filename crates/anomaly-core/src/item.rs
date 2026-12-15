@@ -24,6 +24,27 @@ pub(crate) fn wrote_before(mops: &[Mop], i: usize, tbl: u16, id: u64) -> bool {
         .any(|m| m.written_token().is_some() && m.tbl() == tbl && mop_id(m) == id)
 }
 
+/// Whether a read of row (`tbl`, `id`) at `mops[i]` with trace `tr` sees
+/// the database rather than the transaction's own writes: it wrote the row
+/// before only with `ap` or `mv`, and `tr` contains none of those tokens.
+/// After an own applied write a read returns exactly that version, so such
+/// a trace proves every earlier own update found no row and changed
+/// nothing; the read then gets external edges, as in the oracle. Own
+/// `ins`, `ups` and `del` always leave a mark (a token or the tombstone,
+/// which reads as `[]`), so they keep the read internal.
+pub(crate) fn sees_database(mops: &[Mop], i: usize, tbl: u16, id: u64, tr: &[Token]) -> bool {
+    let mut own = mops
+        .iter()
+        .take(i)
+        .filter(|m| m.written_token().is_some() && m.tbl() == tbl && mop_id(m) == id)
+        .peekable();
+    own.peek().is_none()
+        || own.all(|m| {
+            matches!(m, Mop::Ap { .. } | Mop::Mv { .. })
+                && m.written_token().is_some_and(|t| !tr.contains(&t))
+        })
+}
+
 /// Whether any micro-operation of `mops` writes row (`tbl`, `id`).
 pub(crate) fn writes_row(mops: &[Mop], tbl: u16, id: u64) -> bool {
     wrote_before(mops, mops.len(), tbl, id)
@@ -80,7 +101,7 @@ pub(crate) fn read_edges(c: &mut Ctx<'_>) {
                     out: Some(tr),
                     ..
                 } => {
-                    let ext = !wrote_before(mops, i, *tbl, *id);
+                    let ext = sees_database(mops, i, *tbl, *id, tr);
                     read(c, t, (*tbl, *id), tr, ext, ReadKind::Item);
                 }
                 Mop::Pr {
@@ -90,7 +111,7 @@ pub(crate) fn read_edges(c: &mut Ctx<'_>) {
                     ..
                 } => {
                     for r in rows {
-                        let ext = !wrote_before(mops, i, *tbl, r.id);
+                        let ext = sees_database(mops, i, *tbl, r.id, &r.trace);
                         let kind = ReadKind::Returned;
                         read_pred(c, t, (*tbl, r.id), &r.trace, ext, kind, *pred);
                     }

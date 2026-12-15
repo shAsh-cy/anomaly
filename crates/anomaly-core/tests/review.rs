@@ -131,3 +131,50 @@ fn stale_read_in_one_session_is_forbidden() {
     let m = "strong-session-snapshot-isolation";
     assert_eq!(verdict(&rep, m), Verdict::Inconsistent, "{:?}", names(&rep));
 }
+
+/// Evidence C2: T1 appends to row 2, which does not exist yet, so the
+/// append changes nothing, and T1 then reads row 2 as missing. The read
+/// result proves the append did not apply, so the read sees the database
+/// and gets external edges: with T2 inserting row 2 and reading row 1
+/// before T1's append to it, the two anti-dependencies form a cycle that
+/// serializable forbids.
+#[test]
+fn read_after_an_own_update_that_did_not_apply_is_external() {
+    let mut b = B::new(Family::D);
+    b.ok(0, &[ins(1, 1, 0)]);
+    let t1 = [ap(2, 10), r(2, &[]), ap(1, 11)];
+    let t2 = [ins(2, 20, 0), r(1, &[1])];
+    b.begin(1, &t1).begin(2, &t2);
+    b.end(1, OpType::Ok, &t1).end(2, OpType::Ok, &t2);
+    b.ok(3, &[r(1, &[1, 11]), r(2, &[20])]);
+    let rep = run(&b.history());
+    assert!(has(&rep, "G2"), "{:?}", names(&rep));
+    assert!(!has(&rep, "internal"), "{:?}", names(&rep));
+    assert_eq!(verdict(&rep, "repeatable-read"), Verdict::Consistent);
+    assert_eq!(verdict(&rep, "serializable"), Verdict::Inconsistent);
+}
+
+/// An own insert leaves its token and an own delete may leave the
+/// tombstone (read as `[]`); a read that shows an own token sees the
+/// transaction's write. Those reads stay internal, so the same shape gives
+/// no cycle.
+#[test]
+fn reads_after_own_inserts_and_deletes_stay_internal() {
+    for (own, seen) in [
+        (vec![ins(2, 10, 0)], vec![10]),
+        (vec![ap(2, 10)], vec![20, 10]),
+        (vec![del(2, 10)], vec![]),
+    ] {
+        let mut b = B::new(Family::A);
+        b.ok(0, &[ins(1, 1, 0)]);
+        let mut t1 = own.clone();
+        t1.push(r(2, &seen));
+        t1.push(ap(1, 11));
+        let t2 = [ins(2, 20, 0), r(1, &[1])];
+        b.begin(1, &t1).begin(2, &t2);
+        b.end(1, OpType::Ok, &t1).end(2, OpType::Ok, &t2);
+        b.ok(3, &[r(1, &[1, 11])]);
+        let rep = run(&b.history());
+        assert!(!has(&rep, "G2"), "{:?}", names(&rep));
+    }
+}
