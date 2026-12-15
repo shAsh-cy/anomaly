@@ -6,7 +6,7 @@
 import { validate } from "../data/guard";
 import { reportCheck } from "../data/report";
 import { excerpt, reportOps } from "../history/ops";
-import type { CheckRequestOptions, FromWorker, ToWorker } from "./protocol";
+import type { CheckRequest, CheckRequestOptions, FromWorker } from "./protocol";
 import { wasmError } from "./protocol";
 import { readChunked, type SliceableBlob } from "./read";
 
@@ -23,10 +23,24 @@ function isBlob(source: SliceableBlob | string): source is SliceableBlob {
   return typeof source !== "string";
 }
 
+/** Counts the checks of one module instance and times each. */
+export class CheckTimer {
+  private count = 0;
+  constructor(private readonly now: () => number = () => performance.now()) {}
+
+  run(check: CheckFn, input: string, options: string): { raw: string; checkMs: number; checkNumber: number } {
+    const t0 = this.now();
+    const raw = check(input, options);
+    this.count += 1;
+    return { raw, checkMs: this.now() - t0, checkNumber: this.count };
+  }
+}
+
 export async function handleCheck(
-  req: ToWorker,
+  req: CheckRequest,
   check: CheckFn,
   post: (msg: FromWorker) => void,
+  timer: CheckTimer = new CheckTimer(),
 ): Promise<void> {
   const { id, options } = req;
   const size = isBlob(req.source) ? req.source.size : new TextEncoder().encode(req.source).length;
@@ -54,8 +68,11 @@ export async function handleCheck(
   post({ type: "progress", id, stage: "checking", loaded: size, total: size });
 
   let raw: string;
+  let timing: { checkMs: number; checkNumber: number };
   try {
-    raw = check(text, optionsJson(options));
+    const run = timer.run(check, text, optionsJson(options));
+    raw = run.raw;
+    timing = { checkMs: run.checkMs, checkNumber: run.checkNumber };
   } catch (e) {
     const message = e instanceof Error ? e.message : "the checker stopped unexpectedly";
     post({ type: "error", id, error: { kind: "internal", line: 0, message } });
@@ -82,6 +99,6 @@ export async function handleCheck(
   post({
     type: "result",
     id,
-    result: { report: report.value, tables: ex.header?.tables ?? [], ops: [...ex.ops.values()] },
+    result: { report: report.value, timing, tables: ex.header?.tables ?? [], ops: [...ex.ops.values()] },
   });
 }

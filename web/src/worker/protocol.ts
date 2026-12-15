@@ -1,6 +1,9 @@
 /** Typed messages between the page and the checker worker. */
 import type { Op, Report } from "../gen/types";
 import { type Check, int, literal, obj, str, validate } from "../data/guard";
+import type { StartupTiming } from "./wasm";
+
+export type { StartupTiming } from "./wasm";
 
 /** Default size cap for uploaded histories: 50 MB, as in the CLI's limits. */
 export const DEFAULT_MAX_BYTES = 50 * 1024 * 1024;
@@ -14,13 +17,21 @@ export interface CheckRequestOptions {
 
 export type Stage = "reading" | "checking";
 
-export type ToWorker = {
+export type CheckRequest = {
   type: "check";
   id: number;
   /** A file to read in chunks, or text already in memory. */
   source: Blob | string;
   options: CheckRequestOptions;
 };
+
+/**
+ * The first message to a new worker: start the checker, compiling the
+ * module unless one compiled by an earlier worker is given.
+ */
+export type StartRequest = { type: "start"; module: WebAssembly.Module | null };
+
+export type ToWorker = StartRequest | CheckRequest;
 
 export type CheckErrorKind = "malformed" | "too-large" | "limit" | "unsupported" | "unavailable" | "internal";
 
@@ -31,8 +42,16 @@ export interface CheckError {
   message: string;
 }
 
+/** Time of one `check` call in the worker, in milliseconds. */
+export interface CheckTiming {
+  checkMs: number;
+  /** 1 for the first check of this module instance, then 2, 3 and so on. */
+  checkNumber: number;
+}
+
 export interface CheckResult {
   report: Report;
+  timing: CheckTiming;
   /** Table names from the history header. */
   tables: string[];
   /** The operations the report refers to. */
@@ -40,7 +59,7 @@ export interface CheckResult {
 }
 
 export type FromWorker =
-  | { type: "ready" }
+  | { type: "ready"; startup: StartupTiming; module: WebAssembly.Module }
   | { type: "wasm-unavailable"; message: string }
   | { type: "progress"; id: number; stage: Stage; loaded: number; total: number }
   | { type: "result"; id: number; result: CheckResult }

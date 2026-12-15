@@ -5,6 +5,7 @@ import { SCENARIOS } from "../test/fixtures";
 
 const result = (over: Partial<CheckResult["report"]> = {}): CheckResult => ({
   report: { ...SCENARIOS.miss.report, ...over },
+  timing: { checkMs: 1, checkNumber: 1 },
   tables: ["t0"],
   ops: [],
 });

@@ -12,9 +12,10 @@ import { toast } from "../components/Toast";
 import { Tooltip } from "../components/Tooltip";
 import { Verdicts } from "../components/Verdicts";
 import { className, CycleViewer } from "../explorer/CycleViewer";
-import { CheckClient, type ClientEvent, type WorkerFactory } from "../worker/client";
+import { CheckClient, type ClientEvent, sharedChecker, type WorkerFactory } from "../worker/client";
 import { type CheckResult, DEFAULT_MAX_BYTES } from "../worker/protocol";
 import { BUSY, type CheckEvent, type CheckState, reduce } from "./checkState";
+import { CheckerStatus, TimingLine } from "./CheckTiming";
 
 export const BUDGETS: readonly { label: string; value: number | null }[] = [
   { label: "100,000 steps", value: 100_000 },
@@ -117,6 +118,7 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
   const [budget, setBudget] = createSignal<number | null>(1_000_000);
   const [dragging, setDragging] = createSignal(false);
   const [workerReady, setWorkerReady] = createSignal(false);
+  const [startup, setStartup] = createSignal<Extract<ClientEvent, { type: "ready" }> | null>(null);
   const send = (e: CheckEvent): void => {
     setState((s) => reduce(s, e));
   };
@@ -127,6 +129,7 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
     switch (e.type) {
       case "ready":
         setWorkerReady(true);
+        setStartup(e);
         return;
       case "wasm-unavailable":
         send({ type: "wasm-unavailable", message: e.message });
@@ -147,11 +150,17 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
     }
   };
 
+  // Tests pass their own worker factory; the app shares one checker, started at idle time.
+  const own = props.workerFactory !== undefined;
+  let unsubscribe: (() => void) | undefined;
   onMount(() => {
-    client = new CheckClient(onEvent, props.workerFactory);
+    client = own ? new CheckClient(props.workerFactory) : sharedChecker();
+    unsubscribe = client.subscribe(onEvent);
   });
   onCleanup(() => {
-    client?.dispose();
+    unsubscribe?.();
+    if (own) client?.dispose();
+    else if (client?.busy === true) client.cancel();
   });
 
   const start = (file: File): void => {
@@ -160,8 +169,9 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
     client?.check(file, { maxBytes: cap(), stepBudget: budget() });
   };
   const cancel = (): void => {
-    client?.cancel();
     setWorkerReady(false);
+    setStartup(null);
+    client?.cancel();
     send({ type: "cancel" });
     toast("Check cancelled");
   };
@@ -230,6 +240,7 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
                   <For each={BUDGETS}>{(b) => <option value={String(b.value)}>{b.label}</option>}</For>
                 </select>
               </label>
+              <CheckerStatus ready={startup()} />
               <Show when={busy()}>
                 <Button variant="secondary" onClick={cancel}>
                   Cancel
@@ -299,6 +310,7 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
                       checker could not decide.
                     </p>
                   </EmptyState>
+                  <TimingLine timing={s().result.timing} report={s().result.report} />
                   <Verdicts report={s().result.report} />
                 </div>
               )}
@@ -327,6 +339,7 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
                       </Show>
                     </p>
                   </Show>
+                  <TimingLine timing={s().result.timing} report={s().result.report} />
                   <Verdicts report={s().result.report} />
                   <Show when={s().result.report.anomalies.length > 0}>
                     <Anomalies result={s().result} />

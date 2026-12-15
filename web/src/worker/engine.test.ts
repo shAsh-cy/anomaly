@@ -1,14 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { handleCheck, optionsJson } from "./engine";
-import { type CheckRequestOptions, type FromWorker, type ToWorker, wasmError } from "./protocol";
+import { CheckTimer, handleCheck, optionsJson } from "./engine";
+import { type CheckRequest, type CheckRequestOptions, type FromWorker, wasmError } from "./protocol";
 import { readChunked } from "./read";
 import { SCENARIOS } from "../test/fixtures";
 
 const opts: CheckRequestOptions = { maxBytes: 100_000, stepBudget: null };
-const req = (source: Blob | string, options = opts): ToWorker => ({ type: "check", id: 7, source, options });
+const req = (source: Blob | string, options = opts): CheckRequest => ({ type: "check", id: 7, source, options });
 
-async function run(r: ToWorker, check: (i: string, o: string) => string): Promise<FromWorker[]> {
+async function run(r: CheckRequest, check: (i: string, o: string) => string): Promise<FromWorker[]> {
   const out: FromWorker[] = [];
   await handleCheck(r, check, (m) => out.push(m));
   return out;
@@ -32,6 +32,19 @@ describe("worker engine", () => {
     if (last?.type !== "result") throw new Error("no result");
     expect(last.result.tables).toEqual(["t0"]);
     expect(last.result.ops.map((o) => o.index).sort()).toEqual([4, 5, 6, 7]);
+    expect(last.result.timing.checkNumber).toBe(1);
+  });
+
+  it("times each check and counts checks per module instance", async () => {
+    let t = 0;
+    const timer = new CheckTimer(() => (t += 7));
+    const posts: FromWorker[] = [];
+    for (let i = 0; i < 2; i++) await handleCheck(req(history), () => reportJson, (m) => posts.push(m), timer);
+    const results = posts.flatMap((m) => (m.type === "result" ? [m.result.timing] : []));
+    expect(results).toEqual([
+      { checkMs: 7, checkNumber: 1 },
+      { checkMs: 7, checkNumber: 2 },
+    ]);
   });
 
   it("refuses inputs over the cap before checking", async () => {
