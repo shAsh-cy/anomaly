@@ -34,7 +34,7 @@ export function ddlFor(name: string): Stmt[] {
   const create: Stmt = {
     sql:
       `CREATE TABLE IF NOT EXISTS ${name} (id INTEGER PRIMARY KEY, trace TEXT NOT NULL, ` +
-      "attr INTEGER NOT NULL, w TEXT NOT NULL, grp INTEGER NOT NULL)",
+      "attr INTEGER NOT NULL, w BIGINT NOT NULL, grp INTEGER NOT NULL)",
     params: [],
   };
   if (!isIndexed(name)) return [create];

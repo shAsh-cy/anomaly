@@ -1,16 +1,15 @@
 //! Helpers shared by every adapter: table-name validation, trace encoding,
-//! exact power-of-two weights, decimal sums and credential redaction.
+//! power-of-two weights, exact sums of weights and credential redaction.
 
 use anomaly_history::{Token, Trace};
 use anomaly_target::TargetError;
-use std::fmt::Write as _;
 
 /// Longest allowed table-name suffix after `anomaly_`.
 const MAX_SUFFIX: usize = 40;
 
-/// Largest accepted weight exponent. `2^400000` has about 120,000 decimal
-/// digits, below PostgreSQL's NUMERIC limit of 131,072 integer digits.
-pub const MAX_WBIT: u32 = 400_000;
+/// Largest accepted weight exponent (ADR 0013): `w = 2^wbit` is a
+/// `BIGINT`, and the weights of one group sum to less than `2^63`.
+pub const MAX_WBIT: u32 = anomaly_history::MAX_WBIT;
 
 /// Whether `name` matches `^anomaly_[a-z0-9_]{1,40}$`.
 pub fn valid_table_name(name: &str) -> bool {
@@ -108,65 +107,42 @@ pub fn parse_trace(s: &str) -> Result<Trace, String> {
         .collect()
 }
 
-/// `2^wbit` as an exact decimal string.
-pub fn pow2_decimal(wbit: u32) -> String {
-    // Little-endian base 10^9 limbs.
-    let mut limbs: Vec<u64> = vec![1];
-    let mut left = wbit;
-    while left > 0 {
-        let step = left.min(29);
-        left -= step;
-        let mut carry = 0u64;
-        for l in &mut limbs {
-            let v = (*l << step) + carry;
-            *l = v % 1_000_000_000;
-            carry = v / 1_000_000_000;
-        }
-        while carry > 0 {
-            limbs.push(carry % 1_000_000_000);
-            carry /= 1_000_000_000;
-        }
-    }
-    limbs_to_string(&limbs)
+/// `2^wbit` as a `BIGINT`, or `None` above [`MAX_WBIT`].
+pub fn weight(wbit: u32) -> Option<i64> {
+    (wbit <= MAX_WBIT).then(|| 1i64 << wbit)
 }
 
-fn limbs_to_string(limbs: &[u64]) -> String {
-    let mut out = String::new();
-    for (i, l) in limbs.iter().rev().enumerate() {
-        if i == 0 {
-            out.push_str(&l.to_string());
-        } else {
-            let _ = write!(out, "{l:09}");
-        }
-    }
-    out
-}
-
-/// Sum non-negative decimal integer strings exactly.
-pub fn sum_decimals<'a>(parts: impl IntoIterator<Item = &'a str>) -> Result<String, String> {
-    let mut acc: Vec<u8> = vec![0]; // little-endian digits
+/// Sum non-negative decimal integers exactly, as a decimal string. Each
+/// part is one weight or one database-computed sum; the total is kept in
+/// 128 bits so that a sum at or above `2^63` (which the checker reports)
+/// is recorded as returned instead of failing the transaction.
+pub fn sum_weights<'a>(parts: impl IntoIterator<Item = &'a str>) -> Result<String, String> {
+    let mut acc: u128 = 0;
     for p in parts {
         if p.is_empty() || !p.bytes().all(|b| b.is_ascii_digit()) {
             return Err(format!("not a decimal integer: {p:?}"));
         }
-        let digits: Vec<u8> = p.bytes().rev().map(|b| b - b'0').collect();
-        if digits.len() > acc.len() {
-            acc.resize(digits.len(), 0);
-        }
-        let mut carry = 0u8;
-        for (i, a) in acc.iter_mut().enumerate() {
-            let v = *a + digits.get(i).copied().unwrap_or(0) + carry;
-            *a = v % 10;
-            carry = v / 10;
-        }
-        if carry > 0 {
-            acc.push(carry);
-        }
+        let v: u128 = p
+            .parse()
+            .map_err(|_| format!("weight out of range: {p:?}"))?;
+        acc = acc
+            .checked_add(v)
+            .ok_or_else(|| format!("sum out of range at {p:?}"))?;
     }
-    while acc.len() > 1 && acc.last() == Some(&0) {
-        acc.pop();
-    }
-    Ok(acc.iter().rev().map(|d| char::from(b'0' + d)).collect())
+    Ok(acc.to_string())
+}
+
+/// `2^wbit` as a decimal string for `wbit` at most 127, empty above. Kept
+/// for the serial checker in the CLI; adapters bind [`weight`].
+pub fn pow2_decimal(wbit: u32) -> String {
+    1u128
+        .checked_shl(wbit)
+        .map_or_else(String::new, |v| v.to_string())
+}
+
+/// Former name of [`sum_weights`], kept for callers outside this crate.
+pub fn sum_decimals<'a>(parts: impl IntoIterator<Item = &'a str>) -> Result<String, String> {
+    sum_weights(parts)
 }
 
 /// Remove credentials from driver error text before it is recorded:
@@ -267,19 +243,24 @@ mod tests {
 
     #[test]
     fn weights_and_sums() {
-        assert_eq!(pow2_decimal(0), "1");
-        assert_eq!(pow2_decimal(10), "1024");
-        assert_eq!(pow2_decimal(64), "18446744073709551616");
-        assert_eq!(pow2_decimal(100), "1267650600228229401496703205376");
-        assert_eq!(sum_decimals(["1", "2", "1024"]).unwrap(), "1027");
-        assert_eq!(sum_decimals([]).unwrap(), "0");
+        assert_eq!(weight(0), Some(1));
+        assert_eq!(weight(10), Some(1024));
+        assert_eq!(weight(62), Some(4_611_686_018_427_387_904));
+        assert_eq!(weight(63), None);
+        assert_eq!(sum_weights(["1", "2", "1024"]).unwrap(), "1027");
+        assert_eq!(sum_weights([]).unwrap(), "0");
         assert_eq!(
-            sum_decimals(["18446744073709551616", "18446744073709551616"]).unwrap(),
-            pow2_decimal(65)
+            sum_weights(["4611686018427387904", "4611686018427387904"]).unwrap(),
+            "9223372036854775808"
         );
-        assert!(sum_decimals(["-1"]).is_err());
-        assert!(sum_decimals([""]).is_err());
-        assert_eq!(sum_decimals(["0", "00"]).unwrap(), "0");
+        assert!(sum_weights(["-1"]).is_err());
+        assert!(sum_weights([""]).is_err());
+        assert!(sum_weights(["1".repeat(40).as_str()]).is_err());
+        assert!(sum_weights(["340282366920938463463374607431768211455", "1"]).is_err());
+        assert_eq!(sum_weights(["0", "00"]).unwrap(), "0");
+        assert_eq!(pow2_decimal(62), "4611686018427387904");
+        assert_eq!(pow2_decimal(128), "");
+        assert_eq!(sum_decimals(["1", "2"]).unwrap(), "3");
     }
 
     #[test]

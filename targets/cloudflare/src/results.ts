@@ -22,7 +22,7 @@ function safeInt(v: unknown): number {
   return v;
 }
 
-/** Exact sum of stored decimal weights. */
+/** Exact sum of the weights of the matching rows, read back as decimal text. */
 export function sumWeights(rows: readonly Row[]): string {
   let total = 0n;
   for (const r of rows) {

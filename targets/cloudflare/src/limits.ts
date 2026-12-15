@@ -22,8 +22,11 @@ export const DAILY_ROWS_WRITTEN = 10_000;
 /** Admitted transactions per backend per UTC day before requests are refused. */
 export const DAILY_REQUESTS = 10_000;
 
-/** Largest accepted weight exponent; `w = 2^wbit` is stored as decimal text. */
-export const MAX_WBIT = 4096;
+/**
+ * Largest accepted weight exponent (ADR 0013): `w = 2^wbit` is a `BIGINT`
+ * and the weights of one group sum to less than 2^63.
+ */
+export const MAX_WBIT = 62;
 
 /** Maximum length of a D1 bookmark or level string. */
 export const MAX_SHORT_STRING = 1024;

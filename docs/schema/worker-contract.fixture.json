@@ -14,10 +14,10 @@
     "name": "predicate read and sum",
     "request": {"backend": "d1", "tables": ["anomaly_t0"], "bookmark": null, "level": "serializable",
       "txn": [{"f": "pr", "tbl": 0, "pred": {"lo": 0}, "out": null},
-              {"f": "agg", "tbl": 0, "pred": {"lo": 0}, "func": "sum", "out": null}]},
+              {"f": "agg", "tbl": 0, "pred": {"lo": 0, "grp": 0}, "func": "sum", "out": null}]},
     "response": {"status": "ok", "error": null, "bookmark": null,
       "txn": [{"f": "pr", "tbl": 0, "pred": {"lo": 0}, "out": [{"id": 1, "trace": [1, 2], "attr": 0}]},
-              {"f": "agg", "tbl": 0, "pred": {"lo": 0}, "func": "sum", "out": "1"}]}
+              {"f": "agg", "tbl": 0, "pred": {"lo": 0, "grp": 0}, "func": "sum", "out": "1"}]}
   },
   {
     "name": "duplicate insert",

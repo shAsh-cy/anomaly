@@ -2,17 +2,19 @@
 //! adapters. Table names come only from a validated [`Schema`]; values are
 //! always bound as parameters.
 
-use crate::common::{MAX_WBIT, Schema, format_trace, pow2_decimal};
+use crate::common::{Schema, format_trace, weight as weight_of};
 use anomaly_history::{AggFn, Mop, Pred};
 
 /// SQL dialect.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Dialect {
-    /// PostgreSQL: `$n` parameters, NUMERIC weights, `FOR UPDATE`.
+    /// PostgreSQL: `$n` parameters, `BIGINT` weights summed by the
+    /// database, `FOR UPDATE`.
     Postgres,
-    /// SQLite family (SQLite, Turso, libSQL): `?n` parameters, weights
-    /// stored as decimal text and summed exactly by the client from one
-    /// statement's rows, no `FOR UPDATE`.
+    /// SQLite family (SQLite, Turso, libSQL): `?n` parameters, `BIGINT`
+    /// weights summed exactly by the client from one statement's rows (so
+    /// a sum past `2^63` is recorded, not an overflow error), no
+    /// `FOR UPDATE`.
     Sqlite,
 }
 
@@ -95,10 +97,9 @@ fn int(v: u64, what: &'static str) -> Result<Val, PlanError> {
 }
 
 fn weight(wbit: u32) -> Result<Val, PlanError> {
-    if wbit > MAX_WBIT {
-        return Err(PlanError::Value("wbit too large"));
-    }
-    Ok(Val::Text(pow2_decimal(wbit)))
+    weight_of(wbit)
+        .map(Val::Int)
+        .ok_or(PlanError::Value("wbit above MAX_WBIT"))
 }
 
 impl Dialect {
@@ -111,13 +112,9 @@ impl Dialect {
 
     /// `CREATE TABLE` statements for one workload table.
     pub fn create_table(self, name: &str, indexed: bool) -> Vec<String> {
-        let w = match self {
-            Dialect::Postgres => "NUMERIC",
-            Dialect::Sqlite => "TEXT",
-        };
         let mut v = vec![format!(
             "CREATE TABLE IF NOT EXISTS {name} (id BIGINT PRIMARY KEY, trace TEXT NOT NULL, \
-             attr BIGINT NOT NULL, w {w} NOT NULL, grp SMALLINT NOT NULL)"
+             attr BIGINT NOT NULL, w BIGINT NOT NULL, grp SMALLINT NOT NULL)"
         )];
         if indexed {
             v.push(format!(
@@ -179,7 +176,7 @@ impl Dialect {
             self.p(1),
             self.p(2),
             self.p(3),
-            cast(4, "numeric"),
+            cast(4, "bigint"),
             cast(5, "smallint")
         )
     }
@@ -234,7 +231,7 @@ impl Dialect {
                     Expect::PredRows,
                 )
             }
-            Mop::Agg { pred, func, .. } => self.plan_agg(t, pred, *func),
+            Mop::Agg { pred, func, .. } => self.plan_agg(t, pred, *func)?,
             Mop::Ups {
                 id,
                 tok,
@@ -265,10 +262,20 @@ impl Dialect {
         ])
     }
 
-    fn plan_agg(self, t: &str, pred: &Pred, func: AggFn) -> (String, Vec<Val>, Expect) {
+    /// An aggregate always carries `grp = g` (ADR 0013); one without is
+    /// refused rather than summed over the whole table.
+    fn plan_agg(
+        self,
+        t: &str,
+        pred: &Pred,
+        func: AggFn,
+    ) -> Result<(String, Vec<Val>, Expect), PlanError> {
+        if pred.grp.is_none() {
+            return Err(PlanError::Value("aggregate without grp"));
+        }
         let mut args = Vec::new();
         let w = self.where_clause(pred, &mut args);
-        match (self, func) {
+        Ok(match (self, func) {
             (Dialect::Postgres, AggFn::Count) => (
                 format!("SELECT COUNT(*)::text FROM {t} WHERE {w}"),
                 args,
@@ -289,13 +296,14 @@ impl Dialect {
                 args,
                 Expect::WeightRows,
             ),
-        }
+        })
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::common::MAX_WBIT;
 
     fn schema() -> Schema {
         Schema::new(&["anomaly_t".into()], &[]).unwrap()
@@ -350,15 +358,33 @@ mod tests {
                     pred: Pred {
                         lo: None,
                         hi: None,
-                        grp: None,
+                        grp: Some(4),
                     },
                     func: AggFn::Sum,
                     out: None,
                 },
             )
             .unwrap();
-        assert!(st.sql.contains("SUM(w)") && st.sql.contains("WHERE TRUE"));
+        assert_eq!(
+            st.sql,
+            "SELECT COALESCE(SUM(w), 0)::text FROM anomaly_t WHERE grp = $1"
+        );
         assert_eq!(e, Expect::Scalar);
+        let no_grp = Mop::Agg {
+            tbl: 0,
+            pred: Pred {
+                lo: Some(0),
+                hi: None,
+                grp: None,
+            },
+            func: AggFn::Sum,
+            out: None,
+        };
+        assert_eq!(
+            d.plan(&s, &no_grp),
+            Err(PlanError::Value("aggregate without grp"))
+        );
+        assert!(Dialect::Sqlite.plan(&s, &no_grp).is_err());
         let (st, _) = d
             .plan(
                 &s,
@@ -367,13 +393,13 @@ mod tests {
                     id: 1,
                     tok: 9,
                     attr: 0,
-                    wbit: 70,
+                    wbit: 62,
                     grp: 1,
                 },
             )
             .unwrap();
-        assert_eq!(st.args[3], Val::Text(pow2_decimal(70)));
-        assert!(st.sql.contains("$4::numeric"));
+        assert_eq!(st.args[3], Val::Int(1 << 62));
+        assert!(st.sql.contains("$4::bigint"));
     }
 
     #[test]
@@ -438,14 +464,17 @@ mod tests {
                     pred: Pred {
                         lo: Some(0),
                         hi: None,
-                        grp: None,
+                        grp: Some(0),
                     },
                     func: AggFn::Sum,
                     out: None,
                 },
             )
             .unwrap();
-        assert_eq!(st.sql, "SELECT w FROM anomaly_t WHERE attr >= ?1");
+        assert_eq!(
+            st.sql,
+            "SELECT w FROM anomaly_t WHERE attr >= ?1 AND grp = ?2"
+        );
         assert_eq!(e, Expect::WeightRows);
         let (st, _) = d
             .plan(
@@ -463,7 +492,8 @@ mod tests {
             .unwrap();
         assert!(st.sql.contains("ON CONFLICT (id) DO UPDATE"));
         assert_eq!(d.create_table("anomaly_t", true).len(), 2);
-        assert!(Dialect::Postgres.create_table("anomaly_t", false)[0].contains("NUMERIC"));
+        assert!(Dialect::Postgres.create_table("anomaly_t", false)[0].contains("w BIGINT"));
+        assert!(d.create_table("anomaly_t", false)[0].contains("w BIGINT"));
         assert!(d.create_sentinel().contains("anomaly_sentinel"));
         assert_eq!(d.drop_table("anomaly_t"), "DROP TABLE IF EXISTS anomaly_t");
         assert_eq!(Stmt::plain("COMMIT").args, vec![]);
@@ -484,7 +514,7 @@ mod tests {
                 pred: Pred {
                     lo: None,
                     hi: None,
-                    grp: None,
+                    grp: Some(0),
                 },
                 func: AggFn::Count,
                 out: None,
@@ -502,7 +532,7 @@ mod tests {
                         pred: Pred {
                             lo: None,
                             hi: Some(1),
-                            grp: None
+                            grp: Some(0)
                         },
                         func: AggFn::Count,
                         out: None

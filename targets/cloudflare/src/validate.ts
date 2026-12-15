@@ -77,6 +77,8 @@ export function validateMop(v: unknown, tables: number): Mop {
   if (!isKind(f)) fail();
   const obj = shape(v, MOP_FIELDS[f]);
   for (const [k, val] of Object.entries(obj)) if (k !== "f") checkField(k, val, tables);
+  // Every aggregate is restricted to one group (ADR 0013).
+  if (f === "agg" && !Object.hasOwn(obj.pred as Obj, "grp")) fail();
   return { ...obj } as Mop;
 }
 

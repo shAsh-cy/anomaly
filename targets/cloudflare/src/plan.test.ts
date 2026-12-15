@@ -42,7 +42,7 @@ describe("quota cost", () => {
       { f: "del", tbl: 1, id: 2, tok: 3 },
       { f: "ups", tbl: 0, id: 3, tok: 4, attr: 0, wbit: 0, grp: 0, out: null },
       { f: "pr", tbl: 1, pred: {}, out: null },
-      { f: "agg", tbl: 0, pred: {}, func: "count", out: null },
+      { f: "agg", tbl: 0, pred: { grp: 0 }, func: "count", out: null },
     ];
     expect(writtenRows(req(t, txn))).toBe(6);
     const p = buildPlan(req(t, txn));

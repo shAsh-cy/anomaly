@@ -15,7 +15,7 @@ describe("parseTrace", () => {
 describe("sumWeights", () => {
   it("sums powers of two exactly beyond 2^53", () => {
     expect(sumWeights([])).toBe("0");
-    expect(sumWeights([{ w: "1" }, { w: "18446744073709551616" }, { w: "9007199254740992" }])).toBe("18455751272964292609");
+    expect(sumWeights([{ w: "1" }, { w: "4611686018427387904" }, { w: "9007199254740992" }])).toBe("4620693217682128897");
   });
   it.each<Row>([{ w: 1 }, { w: "0" }, { w: "x" }, {}])("rejects %j", (r) => {
     expect(() => sumWeights([r])).toThrow(CorruptRow);
@@ -37,9 +37,9 @@ describe("fillOut", () => {
       f: "pr", tbl: 0, pred: {}, out: [{ id: 1, trace: [4], attr: -3 }],
     });
     expect(() => fillOut({ f: "pr", tbl: 0, pred: {}, out: null }, [{ id: "1", trace: "4", attr: 0 }])).toThrow(CorruptRow);
-    expect(fillOut({ f: "agg", tbl: 0, pred: {}, func: "count", out: null }, [{ n: 3 }])).toMatchObject({ out: "3" });
-    expect(() => fillOut({ f: "agg", tbl: 0, pred: {}, func: "count", out: null }, [])).toThrow(CorruptRow);
-    expect(fillOut({ f: "agg", tbl: 0, pred: {}, func: "sum", out: null }, [{ w: "2" }, { w: "4" }])).toMatchObject({ out: "6" });
+    expect(fillOut({ f: "agg", tbl: 0, pred: { grp: 0 }, func: "count", out: null }, [{ n: 3 }])).toMatchObject({ out: "3" });
+    expect(() => fillOut({ f: "agg", tbl: 0, pred: { grp: 0 }, func: "count", out: null }, [])).toThrow(CorruptRow);
+    expect(fillOut({ f: "agg", tbl: 0, pred: { grp: 0 }, func: "sum", out: null }, [{ w: "2" }, { w: "4" }])).toMatchObject({ out: "6" });
   });
   it("echoes writes unchanged", () => {
     const m = { f: "ap", tbl: 0, id: 1, tok: 2 } as const;

@@ -34,7 +34,10 @@ export function predWhere(p: Pred): Stmt {
   return { sql: parts.length === 0 ? "1 = 1" : parts.join(" AND "), params };
 }
 
-/** `2^wbit` as a decimal string. */
+/**
+ * `2^wbit` as a decimal string. Bound as text so that no float rendering is
+ * involved; the column's integer affinity stores it as a 64-bit integer.
+ */
 export function weight(wbit: number): string {
   return (1n << BigInt(wbit)).toString();
 }
@@ -76,7 +79,9 @@ export function planMop(m: Mop, t: string): Stmt {
 
 function planPredicate(m: Extract<Mop, { f: "pr" | "agg" }>, t: string): Stmt {
   const w = predWhere(m.pred);
-  let cols = "w";
+  // Weights are read back as text: a JavaScript number is not exact above
+  // 2^53, and the exact sum is computed with BigInt (results.ts).
+  let cols = "CAST(w AS TEXT) AS w";
   if (m.f === "pr") {
     // One row past the cap is fetched so that an oversized result is
     // detected and refused, never returned truncated.

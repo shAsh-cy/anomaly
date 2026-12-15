@@ -15,7 +15,7 @@ describe("predWhere", () => {
 describe("weight", () => {
   it("is exact above 2^53", () => {
     expect(weight(0)).toBe("1");
-    expect(weight(64)).toBe("18446744073709551616");
+    expect(weight(62)).toBe("4611686018427387904");
   });
 });
 
@@ -39,8 +39,11 @@ describe("planMop", () => {
   });
   it("plans predicate reads and aggregates", () => {
     expect(planMop({ f: "pr", tbl: 0, pred: { hi: 2 }, out: null }, T).sql).toBe(`SELECT id, trace, attr FROM ${T} WHERE attr <= ? ORDER BY id LIMIT 1001`);
-    expect(planMop({ f: "agg", tbl: 0, pred: {}, func: "count", out: null }, T).sql).toBe(`SELECT COUNT(*) AS n FROM ${T} WHERE 1 = 1`);
-    expect(planMop({ f: "agg", tbl: 0, pred: { grp: 1 }, func: "sum", out: null }, T)).toEqual({ sql: `SELECT w FROM ${T} WHERE grp = ?`, params: [1] });
+    expect(planMop({ f: "agg", tbl: 0, pred: { grp: 0 }, func: "count", out: null }, T).sql).toBe(`SELECT COUNT(*) AS n FROM ${T} WHERE grp = ?`);
+    expect(planMop({ f: "agg", tbl: 0, pred: { grp: 1 }, func: "sum", out: null }, T)).toEqual({
+      sql: `SELECT CAST(w AS TEXT) AS w FROM ${T} WHERE grp = ?`,
+      params: [1],
+    });
   });
 });
 

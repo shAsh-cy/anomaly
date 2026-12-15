@@ -25,7 +25,7 @@ const valid: unknown[] = [
   { f: "del", tbl: 0, id: 1, tok: 2 },
   { f: "pr", tbl: 0, pred: {}, out: null },
   { f: "pr", tbl: 0, pred: { lo: -1, hi: 2, grp: 32767 }, lock: false, out: null },
-  { f: "agg", tbl: 0, pred: { hi: 3 }, func: "sum", out: null },
+  { f: "agg", tbl: 0, pred: { hi: 3, grp: 0 }, func: "sum", out: null },
   { f: "agg", tbl: 0, pred: { grp: 1 }, func: "count", out: null },
   { f: "ups", tbl: 0, id: Number.MAX_SAFE_INTEGER, tok: 0, attr: 1, wbit: 0, grp: 0, out: null },
 ];
@@ -53,7 +53,8 @@ const invalid: unknown[] = [
   { f: "pr", tbl: 0, pred: { lo: 0, x: 1 }, out: null },
   { f: "pr", tbl: 0, pred: [], out: null },
   { f: "pr", tbl: 0, pred: { lo: 0.5 }, out: null },
-  { f: "agg", tbl: 0, pred: {}, func: "max", out: null },
+  { f: "agg", tbl: 0, pred: { grp: 0 }, func: "max", out: null },
+  { f: "agg", tbl: 0, pred: { lo: 0 }, func: "sum", out: null },
   { f: "agg", tbl: 0, pred: { grp: 40000 }, func: "count", out: null },
 ];
 
@@ -120,7 +121,7 @@ describe("validateRequest", () => {
     const sent = (txn: unknown[]): Record<string, unknown> => req({ tables: ["anomaly_t0", "anomaly_sentinel"], txn });
     it("accepts the init insert and reads", () => {
       expect(validateRequest(sent([{ f: "ins", tbl: 1, id: 0, tok: 0, attr: 0, wbit: 0, grp: 0 }]), allow)).not.toBeNull();
-      expect(validateRequest(sent([{ f: "r", tbl: 1, id: 0, out: null }, { f: "pr", tbl: 1, pred: {}, out: null }, { f: "agg", tbl: 1, pred: {}, func: "count", out: null }]), allow)).not.toBeNull();
+      expect(validateRequest(sent([{ f: "r", tbl: 1, id: 0, out: null }, { f: "pr", tbl: 1, pred: {}, out: null }, { f: "agg", tbl: 1, pred: { grp: 0 }, func: "count", out: null }]), allow)).not.toBeNull();
       expect(validateRequest(sent([{ f: "del", tbl: 0, id: 0, tok: 1 }]), allow)).not.toBeNull();
     });
     it.each([

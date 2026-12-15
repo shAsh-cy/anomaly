@@ -2,7 +2,7 @@
 //! statements, `BEGIN`, run each micro-operation, `COMMIT`, and classify
 //! the outcome as `ok`, `fail` (definitely not committed) or `info`.
 
-use crate::common::{Schema, parse_trace, redact, sum_decimals};
+use crate::common::{Schema, parse_trace, redact, sum_weights};
 use crate::sql::{Dialect, Expect, Stmt, StmtOut, Val};
 use anomaly_history::{Mop, PredRow};
 use anomaly_target::TxnOutcome;
@@ -121,7 +121,7 @@ pub fn apply(m: &Mop, expect: Expect, out: &StmtOut) -> Result<Mop, ExecError> {
         }
         (Mop::Agg { out: o, .. }, Expect::Scalar) => {
             let v = first_text(out)?;
-            *o = Some(sum_decimals([v.as_str()]).map_err(|e| bad(&e))?);
+            *o = Some(sum_weights([v.as_str()]).map_err(|e| bad(&e))?);
         }
         (Mop::Agg { out: o, .. }, Expect::WeightRows) => {
             let parts: Vec<String> = out
@@ -132,7 +132,7 @@ pub fn apply(m: &Mop, expect: Expect, out: &StmtOut) -> Result<Mop, ExecError> {
             if parts.len() != out.rows.len() {
                 return Err(bad("null weight"));
             }
-            *o = Some(sum_decimals(parts.iter().map(String::as_str)).map_err(|e| bad(&e))?);
+            *o = Some(sum_weights(parts.iter().map(String::as_str)).map_err(|e| bad(&e))?);
         }
         (Mop::Ups { out: o, .. }, Expect::Returning) => {
             *o = Some(parse_trace(&first_text(out)?).map_err(|e| bad(&e))?);
@@ -254,7 +254,7 @@ mod tests {
         let p = Pred {
             lo: Some(0),
             hi: None,
-            grp: None,
+            grp: Some(0),
         };
         let txn = [
             Mop::R {

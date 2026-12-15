@@ -54,7 +54,8 @@ hosted services are not observed by these tests.
   `"status":"fail"`. Failure bodies carry `"txn":[]`.
 - Validation: unknown fields are rejected at every level; `id`, `tok` are
   safe integers `>= 0`; `attr`, `lo`, `hi` are safe integers; `grp` is in
-  the `i16` range; `wbit` is in `0..=4096`; `tbl` indexes `tables`; `out`
+  the `i16` range; `wbit` is in `0..=62` (ADR 0013); an `agg` predicate
+  must carry `grp`; `tbl` indexes `tables`; `out`
   must be `null`; `lock` is optional boolean. At most 64 micro-operations,
   and at most as many tables as the allowlist holds (sentinel included,
   never more than 16). Table names must match `^anomaly_[a-z0-9_]{1,40}$`
@@ -94,9 +95,11 @@ transaction starts with `CREATE TABLE IF NOT EXISTS` (and
 `CREATE INDEX IF NOT EXISTS ... (attr)` for names ending in `_ix`) for each
 table it names, inside the same batch or `transactionSync`. The sentinel
 has the same schema as the workload tables. Schema:
-`id INTEGER PRIMARY KEY, trace TEXT NOT NULL, attr INTEGER NOT NULL, w TEXT NOT NULL, grp INTEGER NOT NULL`.
-`w` is the decimal text of `2^wbit`; `SUM` fetches matching `w` values and
-adds them as BigInt in the Worker, `COUNT` is SQL. Traces are stored
+`id INTEGER PRIMARY KEY, trace TEXT NOT NULL, attr INTEGER NOT NULL, w BIGINT NOT NULL, grp INTEGER NOT NULL`.
+`w` is `2^wbit`, bound as decimal text and stored as a 64-bit integer;
+`SUM` fetches the matching `w` values as text (`CAST(w AS TEXT)`, since a
+JavaScript number is not exact above 2^53) and adds them as BigInt in the
+Worker, `COUNT` is SQL. Traces are stored
 comma-separated. `del` deletes the row.
 
 ### Backends

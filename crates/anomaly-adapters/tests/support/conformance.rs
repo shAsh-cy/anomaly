@@ -141,16 +141,23 @@ async fn table_suite(s: &mut Box<dyn Session>, tbl: u16, level: Isolation, locks
     let done = ok(s
         .execute(
             &[
-                agg(pred(Some(0), None, None), AggFn::Sum),
-                agg(pred(Some(6), None, None), AggFn::Count),
-                agg(pred(Some(99), None, None), AggFn::Sum),
+                agg(pred(Some(0), None, Some(0)), AggFn::Sum),
+                agg(pred(Some(6), None, Some(1)), AggFn::Count),
+                agg(pred(Some(99), None, Some(0)), AggFn::Sum),
+                agg(pred(Some(0), None, Some(1)), AggFn::Sum),
             ],
             level,
         )
         .await);
-    assert_eq!(out_agg(&done[0]), "3");
+    assert_eq!(out_agg(&done[0]), "1");
     assert_eq!(out_agg(&done[1]), "1");
     assert_eq!(out_agg(&done[2]), "0");
+    assert_eq!(out_agg(&done[3]), "2");
+    // An aggregate is always restricted to one group (ADR 0013).
+    let whole = s
+        .execute(&[agg(pred(Some(0), None, None), AggFn::Sum)], level)
+        .await;
+    assert!(matches!(whole, TxnOutcome::Fail { .. }), "{whole:?}");
     let ups = |id, tok, wbit| Mop::Ups {
         tbl,
         id,
@@ -215,21 +222,32 @@ async fn table_suite(s: &mut Box<dyn Session>, tbl: u16, level: Isolation, locks
         }
     );
     ok(s.execute(
-        &[Mop::Ins {
-            tbl,
-            id: 4,
-            tok: t + 10,
-            attr: 0,
-            wbit: 70,
-            grp: 2,
-        }],
+        &[
+            Mop::Ins {
+                tbl,
+                id: 4,
+                tok: t + 10,
+                attr: 0,
+                wbit: 62,
+                grp: 2,
+            },
+            Mop::Ins {
+                tbl,
+                id: 5,
+                tok: t + 11,
+                attr: 0,
+                wbit: 0,
+                grp: 2,
+            },
+        ],
         level,
     )
     .await);
     let done = ok(s
         .execute(&[agg(pred(None, None, Some(2)), AggFn::Sum)], level)
         .await);
-    assert_eq!(out_agg(&done[0]), "1180591620717411303424");
+    // 2^62 + 1 is not a double: the sum is exact end to end.
+    assert_eq!(out_agg(&done[0]), "4611686018427387905");
     if locks {
         let done = ok(s
             .execute(
@@ -251,7 +269,8 @@ async fn table_suite(s: &mut Box<dyn Session>, tbl: u16, level: Isolation, locks
             )
             .await);
         assert_eq!(out_r(&done[0]).len(), 3);
-        assert_eq!(out_pr(&done[1]).len(), 3);
+        // Rows 1, 2, 4 and 5 (row 3 was deleted).
+        assert_eq!(out_pr(&done[1]).len(), 4);
     }
 }
 

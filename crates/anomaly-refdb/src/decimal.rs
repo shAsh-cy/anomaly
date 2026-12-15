@@ -1,56 +1,17 @@
-//! `SUM(w)` over weights `2^wbit` as an exact decimal string.
+//! `SUM(w)` over weights `2^wbit` (ADR 0013).
 
 /// Decimal string of the sum of `2^b` for every `b` in `bits` (repeats
 /// add up, as two physical rows with the same weight would).
+///
+/// Weights are `BIGINT` (`b` at most 62), so each term fits in 63 bits
+/// and the sum of fewer than `2^64` terms fits in 128 bits. A term with
+/// `b` of 128 or more cannot be stored by a database and is not produced
+/// by any generator; it saturates instead of panicking.
 pub(crate) fn sum_pow2(bits: impl IntoIterator<Item = u32>) -> String {
-    let mut limbs: Vec<u64> = Vec::new();
-    for b in bits {
-        let i = (b / 64) as usize;
-        if limbs.len() <= i {
-            limbs.resize(i + 1, 0);
-        }
-        let mut carry = 1u64 << (b % 64);
-        let mut j = i;
-        while carry != 0 {
-            if j == limbs.len() {
-                limbs.push(0);
-            }
-            let (v, o) = limbs[j].overflowing_add(carry);
-            limbs[j] = v;
-            carry = u64::from(o);
-            j += 1;
-        }
-    }
-    to_decimal(limbs)
-}
-
-/// Decimal digits of a little-endian base-2^64 number.
-fn to_decimal(mut limbs: Vec<u64>) -> String {
-    const CHUNK: u64 = 10_000_000_000_000_000_000;
-    let mut parts: Vec<u64> = Vec::new();
-    while limbs.iter().any(|l| *l != 0) {
-        let mut rem: u128 = 0;
-        for l in limbs.iter_mut().rev() {
-            let cur = (rem << 64) | u128::from(*l);
-            // The quotient fits in 64 bits because rem < CHUNK.
-            *l = u64::try_from(cur / u128::from(CHUNK)).unwrap_or(u64::MAX);
-            rem = cur % u128::from(CHUNK);
-        }
-        parts.push(u64::try_from(rem).unwrap_or(0));
-        while limbs.last() == Some(&0) {
-            limbs.pop();
-        }
-    }
-    let Some(top) = parts.pop() else {
-        return "0".into();
-    };
-    let mut s = top.to_string();
-    for p in parts.iter().rev() {
-        let digits = p.to_string();
-        s.extend(std::iter::repeat_n('0', 19 - digits.len()));
-        s.push_str(&digits);
-    }
-    s
+    bits.into_iter()
+        .map(|b| 1u128.checked_shl(b).unwrap_or(u128::MAX))
+        .fold(0u128, u128::saturating_add)
+        .to_string()
 }
 
 #[cfg(test)]
@@ -61,12 +22,9 @@ mod tests {
     fn sums() {
         assert_eq!(sum_pow2([]), "0");
         assert_eq!(sum_pow2([0, 1, 3]), "11");
+        assert_eq!(sum_pow2([62]), "4611686018427387904");
         assert_eq!(sum_pow2([63, 63]), "18446744073709551616");
-        assert_eq!(sum_pow2([64]), "18446744073709551616");
-        assert_eq!(sum_pow2([128]), "340282366920938463463374607431768211456");
-        assert_eq!(
-            sum_pow2([200, 0]),
-            "1606938044258990275541962092341162602522202993782792835301377"
-        );
+        assert_eq!(sum_pow2([62, 61, 0]), "6917529027641081857");
+        assert_eq!(sum_pow2([200]), u128::MAX.to_string());
     }
 }

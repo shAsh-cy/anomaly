@@ -127,19 +127,19 @@ describe("semantics", () => {
     const d = await initialised("do");
     const big = { backend: "do", tables: ["anomaly_t0_ix"], bookmark: null, level: "serializable" };
     const txn = [
-      { f: "ins", tbl: 0, id: 1, tok: 1, attr: 5, wbit: 60, grp: 1 },
+      { f: "ins", tbl: 0, id: 1, tok: 1, attr: 5, wbit: 62, grp: 1 },
       { f: "ins", tbl: 0, id: 2, tok: 2, attr: 6, wbit: 0, grp: 1 },
       { f: "mv", tbl: 0, id: 2, tok: 3, attr: 9 },
       { f: "agg", tbl: 0, pred: { lo: 5, hi: 9, grp: 1 }, func: "sum", out: null },
       { f: "del", tbl: 0, id: 1, tok: 4 },
       { f: "r", tbl: 0, id: 1, lock: true, out: null },
-      { f: "agg", tbl: 0, pred: {}, func: "count", out: null },
+      { f: "agg", tbl: 0, pred: { grp: 1 }, func: "count", out: null },
       { f: "pr", tbl: 0, pred: { lo: 9 }, out: null },
     ];
     const body = await (await handle(post({ ...big, txn }), d)).json<TxnResponse>();
     expect(body.status).toBe("ok");
     expect(body.txn.map((m) => ("out" in m ? m.out : undefined))).toEqual([
-      undefined, undefined, undefined, "1152921504606846977", undefined, [], "1", [{ id: 2, trace: [2, 3], attr: 9 }],
+      undefined, undefined, undefined, "4611686018427387905", undefined, [], "1", [{ id: 2, trace: [2, 3], attr: 9 }],
     ]);
   });
 });

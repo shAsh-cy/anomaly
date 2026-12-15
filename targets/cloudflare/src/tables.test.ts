@@ -23,6 +23,7 @@ describe("ddl", () => {
     const ix = ddlFor("anomaly_t0_ix");
     expect(ix).toHaveLength(2);
     expect(ix[0]?.sql).toContain("id INTEGER PRIMARY KEY, trace TEXT NOT NULL");
+    expect(ix[0]?.sql).toContain("w BIGINT NOT NULL");
     expect(ix[1]?.sql).toBe("CREATE INDEX IF NOT EXISTS anomaly_t0_ix_attr ON anomaly_t0_ix (attr)");
   });
   it("deduplicates tables and never creates the sentinel lazily", () => {

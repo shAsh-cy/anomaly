@@ -16,8 +16,8 @@ use std::sync::Arc;
 /// will succeed before the next UTC day.
 pub const QUOTA_EXHAUSTED: &str = "quota-exhausted";
 
-/// Largest weight exponent the Worker accepts.
-pub const MAX_WORKER_WBIT: u32 = 4096;
+/// Largest weight exponent the Worker accepts (ADR 0013).
+pub const MAX_WORKER_WBIT: u32 = anomaly_history::MAX_WBIT;
 
 /// Storage backend behind the Worker.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
