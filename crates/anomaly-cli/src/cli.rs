@@ -140,6 +140,20 @@ pub enum Cmd {
         #[arg(long)]
         json: bool,
     },
+    /// Completeness breakdown: what the checker misses that the oracle
+    /// rules out, by witness class and cause, per gate set (JSON).
+    Completeness {
+        /// Sets, comma-separated (default: tiny, deletes, small, wide,
+        /// random, syn2x2s, syn3x1s, refdb).
+        #[arg(long, value_delimiter = ',')]
+        sets: Vec<String>,
+        /// Random histories (seeds 0..N) in the `random` set.
+        #[arg(long, default_value_t = 20_000)]
+        random: u64,
+        /// Threads.
+        #[arg(long, default_value_t = 2)]
+        threads: usize,
+    },
     /// Planted-bug table: reference-engine runs with each mutation, checked
     /// by Anomaly, adya and Elle, with unmutated controls.
     Plant {

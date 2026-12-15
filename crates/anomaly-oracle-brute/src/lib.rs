@@ -26,6 +26,7 @@
 mod bits;
 pub mod build;
 mod chain;
+pub mod completeness;
 mod dsg;
 pub mod enumerate;
 pub mod model;
@@ -100,4 +101,13 @@ pub fn decide(h: &History, model: &str, limits: &OracleLimits) -> OracleVerdict 
 pub fn decide_model(h: &History, model: Model, limits: &OracleLimits) -> OracleVerdict {
     let facts = view::Facts::new(h);
     search::search(&facts, model, limits)
+}
+
+/// Whether some completion explains every recorded result under the read
+/// rules of read-uncommitted (the loosest), ignoring every graph
+/// condition. `Inconsistent` means no execution of any model could have
+/// produced `h`.
+pub fn explainable(h: &History, limits: &OracleLimits) -> OracleVerdict {
+    let facts = view::Facts::new(h);
+    search::search_goal(&facts, search::Goal::Explain, limits)
 }

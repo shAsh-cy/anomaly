@@ -5,6 +5,7 @@
 mod bench;
 mod check_cmd;
 mod cli;
+mod completeness_cmd;
 mod convert_cmd;
 mod differential;
 mod dotenv;
@@ -74,6 +75,11 @@ fn dispatch(cli: Cli) -> anyhow::Result<i32> {
             random,
             json,
         } => enumerate_cmd::run(&preset, random, json),
+        Cmd::Completeness {
+            sets,
+            random,
+            threads,
+        } => completeness_cmd::run(&sets, random, threads),
         Cmd::ServeTurso {
             path,
             mode,

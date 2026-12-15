@@ -50,8 +50,39 @@ pub(crate) fn odometer<T>(idx: &mut [usize], lists: &[Vec<T>]) -> bool {
     false
 }
 
+/// What a completion must satisfy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Goal {
+    /// The model's read rules and graph conditions.
+    Model(Model),
+    /// Only the read rules of read-uncommitted, the loosest: some
+    /// completion explains every recorded result, whatever its graph.
+    Explain,
+}
+
+impl Goal {
+    fn model(self) -> Model {
+        match self {
+            Goal::Model(m) => m,
+            Goal::Explain => Model::ReadUncommitted,
+        }
+    }
+
+    fn graph_ok(self, n: usize, edges: &[crate::dsg::Edge]) -> bool {
+        match self {
+            Goal::Model(m) => m.graph_ok(n, edges),
+            Goal::Explain => true,
+        }
+    }
+}
+
 /// Decide `facts` against `model`.
 pub(crate) fn search(facts: &Facts, model: Model, limits: &OracleLimits) -> OracleVerdict {
+    search_goal(facts, Goal::Model(model), limits)
+}
+
+/// Decide `facts` against `goal`.
+pub(crate) fn search_goal(facts: &Facts, goal: Goal, limits: &OracleLimits) -> OracleVerdict {
     if facts.duplicate_token {
         return OracleVerdict::Inconsistent;
     }
@@ -70,7 +101,7 @@ pub(crate) fn search(facts: &Facts, model: Model, limits: &OracleLimits) -> Orac
         if budget.tick().is_err() {
             return OracleVerdict::TooLarge;
         }
-        match assignment(facts, &committed, model, &mut budget) {
+        match assignment(facts, &committed, goal, &mut budget) {
             Ok(true) => return OracleVerdict::Consistent,
             Ok(false) => {}
             Err(TooLarge) => return OracleVerdict::TooLarge,
@@ -83,9 +114,10 @@ pub(crate) fn search(facts: &Facts, model: Model, limits: &OracleLimits) -> Orac
 fn assignment(
     facts: &Facts,
     committed: &[bool],
-    model: Model,
+    goal: Goal,
     budget: &mut Budget,
 ) -> Result<bool, TooLarge> {
+    let model = goal.model();
     let mut per_row = Vec::with_capacity(facts.rows.len());
     for row in 0..facts.rows.len() {
         let c = row_chains(facts, committed, model.dirty_ok(), row, budget)?;
@@ -108,7 +140,7 @@ fn assignment(
             dirty_ok: model.dirty_ok(),
             views: &views,
         };
-        if reads(&ctx, model, budget)? {
+        if reads(&ctx, goal, budget)? {
             return Ok(true);
         }
         if !odometer(&mut idx, &per_row) {
@@ -118,7 +150,8 @@ fn assignment(
 }
 
 /// Whether some choice of versions for the read sites passes.
-fn reads(ctx: &Ctx<'_>, model: Model, budget: &mut Budget) -> Result<bool, TooLarge> {
+fn reads(ctx: &Ctx<'_>, goal: Goal, budget: &mut Budget) -> Result<bool, TooLarge> {
+    let model = goal.model();
     let all = sites(ctx);
     let mut options = Vec::with_capacity(all.len());
     for s in &all {
@@ -134,7 +167,7 @@ fn reads(ctx: &Ctx<'_>, model: Model, budget: &mut Budget) -> Result<bool, TooLa
         let picks: Vec<&Vec<Option<usize>>> =
             options.iter().zip(&idx).map(|(o, &i)| &o[i]).collect();
         let snapshot_ok = !model.snapshot_reads() || repeated_reads_agree(ctx, &all, &picks);
-        if snapshot_ok && model.graph_ok(ctx.facts.txns.len(), &edges(ctx, &all, &picks)) {
+        if snapshot_ok && goal.graph_ok(ctx.facts.txns.len(), &edges(ctx, &all, &picks)) {
             return Ok(true);
         }
         if !odometer(&mut idx, &options) {
