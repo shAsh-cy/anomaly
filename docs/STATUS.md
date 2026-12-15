@@ -137,15 +137,21 @@ Installed after preflight: wasm-bindgen-cli 0.2.130 (matching the
   60 fps for 20,000 operations, because the timeline draws only the
   witness cycle's transactions (measured on a 20,400-operation history:
   59.9 fps median, 0.4% of frames over 25 ms).
-- Soak (`scripts/soak.sh 120`, local PostgreSQL, family A at
-  SERIALIZABLE, faults terminate, reset, delay and timeout): ran the full
-  2 hours, 450,535 transactions (146,627 ok, 265,828 fail, 38,080 info),
-  no runner or adapter error. The history is 18.7 GB, because family A's
-  predicate reads return every live row of a growing table, and could
-  not be checked whole on this 11 GiB host (out of memory). Its first
-  60,000 operations (30,002 transactions) are consistent under all eight
-  models (47 s, 0.9 GB). Missed: a full-history check of a 2-hour
-  family A run.
+- Soak (`scripts/soak.sh 40`, 2026-12-15, family D, three 40-minute
+  segments, each history checked whole by `anomaly run`): PostgreSQL
+  REPEATABLE READ with faults (terminate, reset, delay, timeout): 616,081
+  transactions (175,597 ok, 405,550 fail, 34,934 info), consistent with
+  snapshot isolation, 1,547 G2 and G2-item cycles (allowed by snapshot
+  isolation), peak RSS 1.00 GB, history 336 MB. PostgreSQL SERIALIZABLE
+  with the same faults: 763,349 transactions (193,582 ok), consistent
+  under all eight models, peak RSS 1.24 GB, history 418 MB. Turso MVCC
+  (snapshot isolation, no faults): 301,192 transactions (202,846 ok),
+  consistent with snapshot isolation, 40 G2 and G2-item cycles, peak RSS
+  0.89 GB, history 167 MB. `runs/` peaked at 961 MB, within the 2 GB
+  retention cap; a run now stops when its history reaches the cap. An
+  earlier 2-hour family A soak at SERIALIZABLE ran without error but wrote
+  18.7 GB (predicate reads return every live row) and could not be checked
+  whole; its first 60,000 operations were consistent.
 
 ## Open P0 (fuzzing, 2026-12-15, second)
 
