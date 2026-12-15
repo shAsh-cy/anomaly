@@ -1,0 +1,64 @@
+[package]
+name = "anomaly-fuzz"
+description = "cargo-fuzz targets for the Anomaly parsers, checker and WASM entry points"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# Not a member of the main workspace (the root lists `fuzz` in `exclude`),
+# so the fuzz build never changes the root Cargo.lock.
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+arbitrary = "1"
+anomaly-history = { path = "../crates/anomaly-history" }
+anomaly-core = { path = "../crates/anomaly-core" }
+anomaly-oracle-brute = { path = "../crates/anomaly-oracle-brute" }
+anomaly-wasm = { path = "../crates/anomaly-wasm" }
+
+[lib]
+path = "src/lib.rs"
+test = true
+
+[[bin]]
+name = "history_jsonl"
+path = "fuzz_targets/history_jsonl.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "elle_edn"
+path = "fuzz_targets/elle_edn.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "elle_json"
+path = "fuzz_targets/elle_json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "check_structured"
+path = "fuzz_targets/check_structured.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "wasm_api"
+path = "fuzz_targets/wasm_api.rs"
+test = false
+doc = false
+bench = false
+
+[profile.release]
+debug = 1
