@@ -8,7 +8,7 @@ use anomaly_adapters::common::{pow2_decimal, sum_decimals};
 use anomaly_history::io::History;
 use anomaly_history::{AggFn, Family, Mop, Op, OpType, PredRow, Trace};
 use anomaly_workload::{GenParams, Generator};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 
 /// Client processes the transactions rotate over.
 pub const PROCESSES: u32 = 4;
@@ -19,22 +19,25 @@ struct Row {
     attr: i64,
     grp: i16,
     wbit: u32,
-    live: bool,
 }
 
+/// The live rows only, so reads and scans cost the live set, not every
+/// row ever written.
 #[derive(Debug, Default)]
 struct Db {
     rows: BTreeMap<(u16, u64), Row>,
-    order: Vec<(u16, u64)>,
+    /// Ids per table in insertion order; entries whose row was deleted
+    /// since are skipped when popped.
+    order: BTreeMap<u16, VecDeque<u64>>,
 }
 
 impl Db {
     fn live(&mut self, tbl: u16, id: u64) -> Option<&mut Row> {
-        self.rows.get_mut(&(tbl, id)).filter(|r| r.live)
+        self.rows.get_mut(&(tbl, id))
     }
 
     fn insert(&mut self, tbl: u16, id: u64, tok: u64, attr: i64, wbit: u32, grp: i16) {
-        self.order.push((tbl, id));
+        self.order.entry(tbl).or_default().push_back(id);
         self.rows.insert(
             (tbl, id),
             Row {
@@ -42,7 +45,6 @@ impl Db {
                 attr,
                 grp,
                 wbit,
-                live: true,
             },
         );
     }
@@ -50,7 +52,7 @@ impl Db {
     fn scan(&self, tbl: u16, pred: &anomaly_history::Pred) -> Vec<(&u64, &Row)> {
         self.rows
             .range((tbl, 0)..=(tbl, u64::MAX))
-            .filter(|(_, r)| r.live && pred.sat(r.attr, r.grp))
+            .filter(|(_, r)| pred.sat(r.attr, r.grp))
             .map(|((_, id), r)| (id, r))
             .collect()
     }
@@ -77,9 +79,7 @@ impl Db {
                 }
             }
             Mop::Del { tbl, id, .. } => {
-                if let Some(r) = self.live(*tbl, *id) {
-                    r.live = false;
-                }
+                self.rows.remove(&(*tbl, *id));
             }
             Mop::Ins {
                 tbl,
@@ -163,29 +163,23 @@ const DELETE_TOKENS: u64 = 1 << 40;
 impl Db {
     /// Delete micro-operations for the oldest live rows of tables holding
     /// more than `LIVE_LIMIT`, at most eight.
-    fn cleanup(&self, next_tok: &mut u64) -> Vec<Mop> {
-        let mut per: BTreeMap<u16, Vec<u64>> = BTreeMap::new();
-        for (tbl, id) in &self.order {
-            if self.rows.get(&(*tbl, *id)).is_some_and(|r| r.live) {
-                per.entry(*tbl).or_default().push(*id);
-            }
-        }
+    fn cleanup(&mut self, next_tok: &mut u64) -> Vec<Mop> {
         let mut out = Vec::new();
-        for (tbl, ids) in per {
-            for id in ids
-                .iter()
-                .take(ids.len().saturating_sub(LIVE_LIMIT))
-                .take(8)
-            {
-                out.push(Mop::Del {
-                    tbl,
-                    id: *id,
-                    tok: *next_tok,
-                });
-                *next_tok += 1;
+        for (tbl, ids) in &mut self.order {
+            let mut live = self.rows.range((*tbl, 0)..=(*tbl, u64::MAX)).count();
+            while live > LIVE_LIMIT && out.len() < 8 {
+                let Some(id) = ids.pop_front() else { break };
+                if self.rows.contains_key(&(*tbl, id)) {
+                    out.push(Mop::Del {
+                        tbl: *tbl,
+                        id,
+                        tok: *next_tok,
+                    });
+                    *next_tok += 1;
+                    live -= 1;
+                }
             }
         }
-        out.truncate(8);
         out
     }
 }
