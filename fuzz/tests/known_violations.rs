@@ -90,3 +90,100 @@ fn foreign_write_between_own_writes_is_not_internal() {
         }
     }
 }
+
+/// Per model: (oracle, checker) verdicts of `text`.
+fn both(text: &str) -> (Vec<(OracleVerdict, Verdict)>, Vec<String>) {
+    let h = read_history(text, &Limits::default()).expect("parse");
+    let limits = OracleLimits::default();
+    let report = check(&h, &CheckOptions::default());
+    let v = Model::ALL
+        .into_iter()
+        .map(|m| {
+            let checker = report
+                .models
+                .iter()
+                .find(|v| v.model == m.name())
+                .map_or(Verdict::Unknown, |v| v.verdict);
+            (decide_model(&h, m, &limits), checker)
+        })
+        .collect();
+    let names = report.anomalies.iter().map(|a| a.name.clone()).collect();
+    (v, names)
+}
+
+/// Soundness review of 2026-12-15 (`docs/theory/SOUNDNESS_REVIEW.md`,
+/// rows 11, 13 and 14), fixed by ADR 0015 (sums decode over clean groups
+/// only). Row 11: a bit of a group-1 sum used to be pinned to the group-0
+/// row of that weight. Row 13: two rows of one group sharing weight 2^0
+/// give the sum 2, which used to be read as "no row has weight 2^1".
+/// Row 14: three rows sharing weight 2^0 give the sum 3, whose popcount
+/// used to be taken as the row count (`internal-predicate`). All three
+/// are consistent with every model.
+#[test]
+fn sums_with_ambiguous_weights_are_not_mismatches() {
+    for text in [
+        include_str!("../regressions/review-sum-bit-of-another-group.jsonl"),
+        include_str!("../regressions/review-sum-shared-weight-carry.jsonl"),
+        include_str!("../regressions/review-sum-popcount-with-shared-weights.jsonl"),
+    ] {
+        let (v, names) = both(text);
+        for (m, (oracle, checker)) in Model::ALL.iter().zip(v) {
+            assert_eq!(oracle, OracleVerdict::Consistent, "{}", m.name());
+            assert_eq!(checker, Verdict::Consistent, "{}: {names:?}", m.name());
+        }
+    }
+}
+
+/// Review row 12, weights as the workload generator assigns them: row 1
+/// (group 0, weight 2^0) committed, row 2 (group 1, weight 2^0) inserted
+/// only by a transaction that fails, and a group-1 SUM of 1. Legal at
+/// read-uncommitted (a dirty read of the failed insert); `G1a-predicate`
+/// above. The checker used to report `aggregate-mismatch` everywhere.
+#[test]
+fn sum_bit_of_a_failed_insert_in_its_own_group_is_g1a() {
+    let (v, names) = both(include_str!(
+        "../regressions/review-sum-dirty-insert-of-another-group.jsonl"
+    ));
+    assert!(
+        !names.iter().any(|n| n == "aggregate-mismatch"),
+        "{names:?}"
+    );
+    assert!(names.iter().any(|n| n == "G1a-predicate"), "{names:?}");
+    for (m, (oracle, checker)) in Model::ALL.iter().zip(v) {
+        let want = if *m == Model::ReadUncommitted {
+            (OracleVerdict::Consistent, Verdict::Consistent)
+        } else {
+            (OracleVerdict::Inconsistent, Verdict::Inconsistent)
+        };
+        assert_eq!((oracle, checker), want, "{}", m.name());
+    }
+}
+
+/// Review row 4, fixed by ADR 0016: a failed insert creates row 1 in
+/// group 1, a `pr(grp = 1)` returns that version, and a later committed
+/// insert creates row 1 in group 0. The group of the version read is that
+/// of its own creator, so the row matches; the read is a dirty read,
+/// legal at read-uncommitted and `G1a-predicate` above. The checker used
+/// to add `predicate-mismatch` under every model. The oracle cannot
+/// decide read-uncommitted here: it has one chain per row and no rolled
+/// back versions (`SOUNDNESS.md`, shape c1b), so it reports inconsistent
+/// everywhere and only the checker's verdicts are pinned.
+#[test]
+fn dirty_insert_is_matched_by_its_own_group() {
+    let (v, names) = both(include_str!(
+        "../regressions/review-dirty-insert-of-another-group.jsonl"
+    ));
+    assert!(
+        !names.iter().any(|n| n == "predicate-mismatch"),
+        "{names:?}"
+    );
+    assert!(names.iter().any(|n| n == "G1a-predicate"), "{names:?}");
+    for (m, (_, checker)) in Model::ALL.iter().zip(v) {
+        let want = if *m == Model::ReadUncommitted {
+            Verdict::Consistent
+        } else {
+            Verdict::Inconsistent
+        };
+        assert_eq!(checker, want, "{}", m.name());
+    }
+}

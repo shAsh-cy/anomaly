@@ -1,0 +1,9 @@
+{"v":2,"workload":"c","tables":["t0","t1"],"indexed":[],"target":"review","seed":0}
+{"index":0,"process":0,"session":0,"type":"invoke","time":0,"txn":[{"f":"ins","tbl":0,"id":1,"tok":1,"attr":5,"wbit":0,"grp":1}]}
+{"index":1,"process":1,"session":1,"type":"invoke","time":10,"txn":[{"f":"pr","tbl":0,"pred":{"lo":5,"grp":1},"out":null}]}
+{"index":2,"process":1,"session":1,"type":"ok","time":20,"txn":[{"f":"pr","tbl":0,"pred":{"lo":5,"grp":1},"out":[{"id":1,"trace":[1],"attr":5}]}]}
+{"index":3,"process":0,"session":0,"type":"fail","time":30,"txn":[{"f":"ins","tbl":0,"id":1,"tok":1,"attr":5,"wbit":0,"grp":1}]}
+{"index":4,"process":2,"session":2,"type":"invoke","time":40,"txn":[{"f":"ins","tbl":0,"id":1,"tok":2,"attr":0,"wbit":0,"grp":0}]}
+{"index":5,"process":2,"session":2,"type":"ok","time":50,"txn":[{"f":"ins","tbl":0,"id":1,"tok":2,"attr":0,"wbit":0,"grp":0}]}
+{"index":6,"process":3,"session":3,"type":"invoke","time":60,"txn":[{"f":"r","tbl":0,"id":1,"out":null}]}
+{"index":7,"process":3,"session":3,"type":"ok","time":70,"txn":[{"f":"r","tbl":0,"id":1,"out":[2]}]}

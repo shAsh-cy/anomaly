@@ -121,3 +121,9 @@ commits. Started by the first build.
   `docs/theory/ENUMERATION.md`. The syntactic set now lists every
   well-formed history at small bounds; with both fixes reverted its
   `syn2x2` preset gives 2,988 violations.
+- **Aggregate sums were decoded per table, not per group.** The soundness
+  review of 2026-12-15 found four false positives from weights shared
+  within a group or reused across groups (ADR 0015) and one from a dirty
+  insert in another group than the committed one (ADR 0016). Every gate
+  set gave each row one weight and one group, so none had these shapes.
+  `docs/theory/SOUNDNESS_REVIEW.md`.

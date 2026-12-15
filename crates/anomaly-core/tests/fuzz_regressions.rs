@@ -145,3 +145,20 @@ fn own_attr_check_allows_a_foreign_move() {
         }
     }
 }
+
+/// Soundness review row 4 (`fuzz/regressions/review-dirty-insert-of-another-group.jsonl`,
+/// ADR 0016): a `pr(grp = 1)` returns the version of a failed insert in
+/// group 1 while the committed insert of the same id is in group 0. The
+/// version's own creator decides its group: a dirty read, no
+/// `predicate-mismatch`.
+#[test]
+fn dirty_insert_is_matched_by_its_own_group() {
+    let rep = check_text(include_str!(
+        "../../../fuzz/regressions/review-dirty-insert-of-another-group.jsonl"
+    ));
+    let n = names(&rep);
+    assert!(!n.iter().any(|x| x == "predicate-mismatch"), "{n:?}");
+    assert!(n.iter().any(|x| x == "G1a-predicate"), "{n:?}");
+    assert_eq!(verdict(&rep, "read-uncommitted"), Verdict::Consistent);
+    assert_eq!(verdict(&rep, "read-committed"), Verdict::Inconsistent);
+}

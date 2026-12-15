@@ -52,12 +52,21 @@ fn check_returned(c: &mut Ctx<'_>, txn: u32, tbl: u16, pred: &Pred, pr: &PredRow
     let Some(row) = c.s.row_of(tbl, pr.id) else {
         return;
     };
+    // The group of the version read is that of the write that created it
+    // (its first token), which may be a dirty insert of a transaction that
+    // failed rather than the row's committed creator.
+    let grp = pr
+        .trace
+        .first()
+        .and_then(|&t| c.s.writer(row, t))
+        .filter(|w| matches!(w.kind, WKind::Ins | WKind::Ups))
+        .map(|w| w.grp);
     let info = &mut c.s.rows[row as usize];
     let range = Pred { grp: None, ..*pred };
     let len = pr.trace.len();
     let problem = if len == 0 {
         Some("with an empty trace".to_string())
-    } else if !range.sat(pr.attr, 0) || pred.grp.zip(info.grp).is_some_and(|(a, b)| a != b) {
+    } else if !range.sat(pr.attr, 0) || pred.grp.zip(grp).is_some_and(|(a, b)| a != b) {
         Some(format!("with attr {} that does not match", pr.attr))
     } else if info.broken || !info.chain.starts_with(&pr.trace) {
         // A version outside the chain is a dirty read (G1a).
