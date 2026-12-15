@@ -1,6 +1,7 @@
 {
   "name": "anomaly-workspace",
   "private": true,
+  "type": "module",
   "license": "MIT OR Apache-2.0",
   "workspaces": [
     "web",
