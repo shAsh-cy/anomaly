@@ -82,6 +82,8 @@ least 80% per language, enforced by `make check`. Duplication under 3%
 - `make check`: check-fast plus integration, WASM build, bounded
   enumeration with the soundness gate, Elle and adya differential,
   coverage, jscpd, `cargo deny`, `npm audit --omit=dev`, generated files.
+- Node dependencies are installed by `npm ci` on the first gate run that
+  needs them (Makefile target `node-deps`).
 - `make full`: check plus Playwright, wide enumeration, one million random
   histories, fuzz smoke, planted table, bench smoke, Worker tests.
 

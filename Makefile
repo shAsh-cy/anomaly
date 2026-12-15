@@ -4,11 +4,20 @@ SHELL := /bin/bash
 export PATH := $(HOME)/.cargo/bin:$(HOME)/.local/bin:$(PATH)
 CARGO ?= cargo
 
-.PHONY: check-fast check full gen fmt rust-lint rust-unit ts-check integration wasm \
+NODE_TARGETS := ts-check wasm coverage dup audit generated e2e worker-tests fuzz-smoke
+
+.PHONY: node-deps check-fast check full gen fmt rust-lint rust-unit ts-check integration wasm \
         enumerate-bounded enumerate-wide differential coverage dup deny audit generated \
         e2e random-1m fuzz-smoke planted-small planted-table bench bench-smoke worker-tests
 
 check-fast: rust-lint rust-unit ts-check
+
+# Node dependencies for the workspace (web, Worker, scripts), installed
+# from package-lock.json when it is newer than the last install.
+node_modules/.package-lock.json: package-lock.json
+	npm ci --prefer-offline --no-audit --no-fund
+
+node-deps: node_modules/.package-lock.json
 
 check: check-fast integration wasm enumerate-bounded differential coverage dup deny audit generated
 
@@ -86,3 +95,5 @@ bench-smoke:
 
 worker-tests:
 	scripts/gate/worker.sh
+
+$(NODE_TARGETS): node-deps
