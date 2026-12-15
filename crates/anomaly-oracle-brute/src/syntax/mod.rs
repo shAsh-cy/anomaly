@@ -21,10 +21,12 @@ mod canon;
 mod domain;
 mod gate;
 mod layout;
+mod sample;
 mod skeleton;
 
 pub use canon::signature;
 pub use gate::{SyntaxStats, syntax_gate};
+pub use sample::from_bytes;
 pub use skeleton::Skeletons;
 
 use crate::enumerate::OpKind;

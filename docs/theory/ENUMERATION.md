@@ -297,6 +297,7 @@ counts in `evidence/enumeration/*.json`, with `too_large` 0 everywhere
 
 `scripts/gate/enumerate.sh`: `make check` runs `bounded` (`tiny`,
 `deletes`, syntactic `syn2x2s` and `syn3x1s`, the P0 membership test,
-and the excluded-results test); `make full` adds `wide`
+the excluded-results test, and 100,000 cases of the seeded
+`oracle_diff` property, `docs/FUZZING.md`); `make full` adds `wide`
 (`small`, `wide`, syntactic `syn2x3t4s` and `syn3x2t4`) and `random`
 (1,000,000 random histories).
