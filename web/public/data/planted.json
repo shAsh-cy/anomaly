@@ -1,0 +1,138 @@
+{
+  "v": 1,
+  "generated_by": "anomaly plant --seeds 20 --budget 200 --out evidence/planted; node scripts/gen/all.ts",
+  "generated_at": "2026-12-15T00:28:36Z",
+  "checkers": [
+    "anomaly",
+    "adya",
+    "elle"
+  ],
+  "bugs": [
+    {
+      "id": "B1",
+      "description": "Lost update: snapshot isolation without first-committer-wins. Level si; detections: Anomaly 80/80 (100.0%), adya 80/80 (100.0%).",
+      "results": {
+        "anomaly": "detected",
+        "adya": "detected",
+        "elle": "not-run"
+      }
+    },
+    {
+      "id": "B2",
+      "description": "Dirty read: reads see uncommitted versions. Level rc; detections: Anomaly 100/100 (100.0%), adya 100/100 (100.0%).",
+      "results": {
+        "anomaly": "detected",
+        "adya": "detected",
+        "elle": "not-run"
+      }
+    },
+    {
+      "id": "B3",
+      "description": "Fractured commit: commits become visible row by row. Level si; detections: Anomaly 90/100 (90.0%), adya 89/100 (89.0%).",
+      "results": {
+        "anomaly": "detected",
+        "adya": "detected",
+        "elle": "not-run"
+      }
+    },
+    {
+      "id": "B4",
+      "description": "Stale snapshot: snapshots from a lagging clock. Level si; detections: Anomaly 0/100 (0.0%), adya 0/100 (0.0%).",
+      "results": {
+        "anomaly": "missed",
+        "adya": "missed",
+        "elle": "not-run"
+      }
+    },
+    {
+      "id": "B5",
+      "description": "SSI blind spot: no rw-antidependency from item reads. Level ssi; detections: Anomaly 65/80 (81.3%), adya 61/80 (76.3%).",
+      "results": {
+        "anomaly": "detected",
+        "adya": "detected",
+        "elle": "not-run"
+      }
+    },
+    {
+      "id": "B6",
+      "description": "Abort leak: an aborted transaction's writes stay visible. Level rc; detections: Anomaly 100/100 (100.0%), adya 100/100 (100.0%).",
+      "results": {
+        "anomaly": "detected",
+        "adya": "detected",
+        "elle": "not-run"
+      }
+    },
+    {
+      "id": "B7",
+      "description": "Replica long fork: replicas apply commits in different orders. Level si; detections: Anomaly 1/40 (2.5%), adya 1/40 (2.5%).",
+      "results": {
+        "anomaly": "detected",
+        "adya": "detected",
+        "elle": "not-run"
+      }
+    },
+    {
+      "id": "P1",
+      "description": "Missing range lock: SSI takes no predicate locks. Level ssi; detections: Anomaly 79/80 (98.8%), adya 77/80 (96.3%).",
+      "results": {
+        "anomaly": "detected",
+        "adya": "detected",
+        "elle": "not-run"
+      }
+    },
+    {
+      "id": "P2",
+      "description": "Snapshot leak on scan: scans see rows inserted later. Level si; detections: Anomaly 39/60 (65.0%), adya 37/60 (61.7%).",
+      "results": {
+        "anomaly": "detected",
+        "adya": "detected",
+        "elle": "not-run"
+      }
+    },
+    {
+      "id": "P3",
+      "description": "Dead index entries: index scans return deleted rows. Level si; detections: Anomaly 10/20 (50.0%), adya 0/20 (0.0%).",
+      "results": {
+        "anomaly": "detected",
+        "adya": "missed",
+        "elle": "not-run"
+      }
+    },
+    {
+      "id": "P4",
+      "description": "Stale secondary index: index updated after the heap. Level si; detections: Anomaly 22/80 (27.5%), adya 0/80 (0.0%).",
+      "results": {
+        "anomaly": "detected",
+        "adya": "missed",
+        "elle": "not-run"
+      }
+    },
+    {
+      "id": "P5",
+      "description": "Upsert race: the uniqueness check reads the snapshot. Level rc; detections: Anomaly 58/60 (96.7%), adya 58/60 (96.7%).",
+      "results": {
+        "anomaly": "detected",
+        "adya": "detected",
+        "elle": "not-run"
+      }
+    },
+    {
+      "id": "P6",
+      "description": "Weak locking read: FOR UPDATE reads the snapshot, no lock. Level rc; detections: Anomaly 0/40 (0.0%), adya 0/40 (0.0%).",
+      "results": {
+        "anomaly": "missed",
+        "adya": "missed",
+        "elle": "not-run"
+      }
+    },
+    {
+      "id": "P7",
+      "description": "Aggregate drift: SUM computed from a stale index. Level si; detections: Anomaly 7/40 (17.5%), adya 0/40 (0.0%).",
+      "results": {
+        "anomaly": "detected",
+        "adya": "missed",
+        "elle": "not-run"
+      }
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "v": 1,
+  "generated_by": "anomaly enumerate --preset tiny --json > evidence/enumeration/tiny.json; anomaly enumerate --preset deletes --json > evidence/enumeration/deletes.json; anomaly enumerate --preset small --json > evidence/enumeration/small.json; anomaly enumerate --preset wide --json > evidence/enumeration/wide.json; anomaly enumerate --random 1000000 --json > evidence/enumeration/random.json; node scripts/gen/all.ts",
+  "generated_at": "2026-12-15T00:28:36Z",
+  "bounds": [
+    {
+      "name": "tiny: histories",
+      "value": 17685
+    },
+    {
+      "name": "tiny: transactions after setup",
+      "value": 2
+    },
+    {
+      "name": "tiny: rows",
+      "value": 1
+    },
+    {
+      "name": "tiny: max micro-operations per transaction",
+      "value": 2
+    },
+    {
+      "name": "tiny: attr values",
+      "value": 2
+    },
+    {
+      "name": "tiny: predicates",
+      "value": 1
+    },
+    {
+      "name": "tiny: operation kinds",
+      "value": 5
+    },
+    {
+      "name": "tiny: outcomes",
+      "value": 1
+    },
+    {
+      "name": "tiny: setup transaction",
+      "value": 1
+    },
+    {
+      "name": "tiny: serial layouts",
+      "value": 0
+    },
+    {
+      "name": "tiny: max trace length",
+      "value": 3
+    },
+    {
+      "name": "deletes: histories",
+      "value": 2362
+    },
+    {
+      "name": "deletes: transactions after setup",
+      "value": 2
+    },
+    {
+      "name": "deletes: rows",
+      "value": 2
+    },
+    {
+      "name": "deletes: max micro-operations per transaction",
+      "value": 1
+    },
+    {
+      "name": "deletes: attr values",
+      "value": 2
+    },
+    {
+      "name": "deletes: predicates",
+      "value": 1
+    },
+    {
+      "name": "deletes: operation kinds",
+      "value": 4
+    },
+    {
+      "name": "deletes: outcomes",
+      "value": 3
+    },
+    {
+      "name": "deletes: setup transaction",
+      "value": 1
+    },
+    {
+      "name": "deletes: serial layouts",
+      "value": 1
+    },
+    {
+      "name": "deletes: max trace length",
+      "value": 2
+    },
+    {
+      "name": "small: histories",
+      "value": 395222
+    },
+    {
+      "name": "small: transactions after setup",
+      "value": 2
+    },
+    {
+      "name": "small: rows",
+      "value": 2
+    },
+    {
+      "name": "small: max micro-operations per transaction",
+      "value": 2
+    },
+    {
+      "name": "small: attr values",
+      "value": 2
+    },
+    {
+      "name": "small: predicates",
+      "value": 1
+    },
+    {
+      "name": "small: operation kinds",
+      "value": 5
+    },
+    {
+      "name": "small: outcomes",
+      "value": 2
+    },
+    {
+      "name": "small: setup transaction",
+      "value": 0
+    },
+    {
+      "name": "small: serial layouts",
+      "value": 1
+    },
+    {
+      "name": "small: max trace length",
+      "value": 2
+    },
+    {
+      "name": "wide: histories",
+      "value": 985085
+    },
+    {
+      "name": "wide: transactions after setup",
+      "value": 3
+    },
+    {
+      "name": "wide: rows",
+      "value": 1
+    },
+    {
+      "name": "wide: max micro-operations per transaction",
+      "value": 2
+    },
+    {
+      "name": "wide: attr values",
+      "value": 2
+    },
+    {
+      "name": "wide: predicates",
+      "value": 1
+    },
+    {
+      "name": "wide: operation kinds",
+      "value": 4
+    },
+    {
+      "name": "wide: outcomes",
+      "value": 1
+    },
+    {
+      "name": "wide: setup transaction",
+      "value": 1
+    },
+    {
+      "name": "wide: serial layouts",
+      "value": 0
+    },
+    {
+      "name": "wide: max trace length",
+      "value": 2
+    },
+    {
+      "name": "random: histories",
+      "value": 1000000
+    },
+    {
+      "name": "random: max transactions",
+      "value": 4
+    },
+    {
+      "name": "random: max micro-operations per transaction",
+      "value": 3
+    },
+    {
+      "name": "random: tables",
+      "value": 1
+    },
+    {
+      "name": "random: rows per table",
+      "value": 2
+    },
+    {
+      "name": "random: max attr",
+      "value": 2
+    },
+    {
+      "name": "random: corrupt per mille",
+      "value": 150
+    },
+    {
+      "name": "random: fail per mille",
+      "value": 100
+    },
+    {
+      "name": "random: info per mille",
+      "value": 100
+    },
+    {
+      "name": "random: missing per mille",
+      "value": 30
+    }
+  ],
+  "families": [
+    {
+      "family": "a",
+      "histories": 200481,
+      "oracle_inconsistent": 21255,
+      "reported": 10649,
+      "false_positives": 0,
+      "completeness": 0.501
+    },
+    {
+      "family": "b",
+      "histories": 199720,
+      "oracle_inconsistent": 21256,
+      "reported": 10750,
+      "false_positives": 0,
+      "completeness": 0.5057
+    },
+    {
+      "family": "c",
+      "histories": 1600585,
+      "oracle_inconsistent": 1269602,
+      "reported": 1200054,
+      "false_positives": 0,
+      "completeness": 0.9452
+    },
+    {
+      "family": "d",
+      "histories": 200038,
+      "oracle_inconsistent": 21439,
+      "reported": 10833,
+      "false_positives": 0,
+      "completeness": 0.5053
+    },
+    {
+      "family": "e",
+      "histories": 199530,
+      "oracle_inconsistent": 21244,
+      "reported": 10485,
+      "false_positives": 0,
+      "completeness": 0.4936
+    }
+  ]
+}

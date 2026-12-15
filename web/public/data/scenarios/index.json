@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-14T23:57:01Z",
+  "generated_by": "anomaly scenarios --out web/public/data/scenarios --pg evidence/c2/histories/pg-rr-a-unindexed-seed9.jsonl",
+  "scenarios": [
+    {
+      "file": "pg-rr-phantom-write-skew.json",
+      "id": "pg-rr-phantom-write-skew",
+      "summary": "Predicate G2 on local PostgreSQL, found from the designed workload alone.",
+      "title": "Phantom write skew on PostgreSQL REPEATABLE READ"
+    },
+    {
+      "file": "pg-rr-item-projection.json",
+      "id": "pg-rr-item-projection",
+      "summary": "The item projection of the phantom run: no predicate edges, no G2 cycle.",
+      "title": "The same run seen by an item-only checker"
+    },
+    {
+      "file": "lost-update.json",
+      "id": "lost-update",
+      "summary": "Snapshot isolation without first-committer-wins loses a write.",
+      "title": "Lost update"
+    },
+    {
+      "file": "aborted-read.json",
+      "id": "aborted-read",
+      "summary": "A committed transaction reads a write of an aborted one.",
+      "title": "Aborted read"
+    },
+    {
+      "file": "long-fork.json",
+      "id": "long-fork",
+      "summary": "Two replica readers see two independent commits in opposite orders.",
+      "title": "Long fork from replicas"
+    },
+    {
+      "file": "stale-session-read.json",
+      "id": "stale-session-read",
+      "summary": "A session reads from a replica that has not applied its own earlier commit.",
+      "title": "Stale read in a session"
+    },
+    {
+      "file": "g2-item-write-skew.json",
+      "id": "g2-item-write-skew",
+      "summary": "G2-item: every anti-dependency of the cycle is an item anti-dependency.",
+      "title": "Write skew through item reads"
+    },
+    {
+      "file": "predicate-write-skew-engine.json",
+      "id": "predicate-write-skew-engine",
+      "summary": "G2: the cycle needs a predicate anti-dependency.",
+      "title": "Write skew through a predicate"
+    }
+  ],
+  "v": 1
+}

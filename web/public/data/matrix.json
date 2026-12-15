@@ -1,0 +1,2000 @@
+{
+  "v": 1,
+  "generated_by": "anomaly plant --seeds 20 --budget 200 --out evidence/planted; anomaly differential --seeds 20 --budget 100 --out evidence/differential evidence/differential/pg/pg-rc-d-seed0.jsonl evidence/differential/pg/pg-rc-d-seed1.jsonl evidence/differential/pg/pg-rc-d-seed2.jsonl evidence/differential/pg/pg-rr-d-seed0.jsonl evidence/differential/pg/pg-rr-d-seed1.jsonl evidence/differential/pg/pg-rr-d-seed2.jsonl evidence/differential/pg/pg-ser-d-seed0.jsonl evidence/differential/pg/pg-ser-d-seed1.jsonl evidence/differential/pg/pg-ser-d-seed2.jsonl; anomaly experiment c2 --seeds 10 --duration 30s --max-txns 100 --processes 4 --out evidence/c2; anomaly experiment local --targets sqlite,turso,turso-mvcc --workloads b,c,d,e-d --seeds 3 --duration 20s --max-txns 300 --out evidence/local; node scripts/gen/all.ts",
+  "generated_at": "2026-12-15T00:28:36Z",
+  "targets": [
+    {
+      "id": "refdb-ru",
+      "label": "Reference engine, read uncommitted",
+      "hosted": false
+    },
+    {
+      "id": "refdb-rc",
+      "label": "Reference engine, read committed",
+      "hosted": false
+    },
+    {
+      "id": "refdb-si",
+      "label": "Reference engine, snapshot isolation",
+      "hosted": false
+    },
+    {
+      "id": "refdb-ssi",
+      "label": "Reference engine, serializable snapshot isolation",
+      "hosted": false
+    },
+    {
+      "id": "refdb-s2pl",
+      "label": "Reference engine, strict two-phase locking",
+      "hosted": false
+    },
+    {
+      "id": "pg-rc",
+      "label": "PostgreSQL (local) READ COMMITTED",
+      "hosted": false
+    },
+    {
+      "id": "pg-rr",
+      "label": "PostgreSQL (local) REPEATABLE READ",
+      "hosted": false
+    },
+    {
+      "id": "pg-ser",
+      "label": "PostgreSQL (local) SERIALIZABLE",
+      "hosted": false
+    },
+    {
+      "id": "sqlite",
+      "label": "SQLite (local)",
+      "hosted": false
+    },
+    {
+      "id": "turso",
+      "label": "Turso engine (local)",
+      "hosted": false
+    },
+    {
+      "id": "turso-mvcc",
+      "label": "Turso engine, MVCC (local)",
+      "hosted": false
+    },
+    {
+      "id": "neon",
+      "label": "Neon (hosted)",
+      "hosted": true
+    },
+    {
+      "id": "turso-cloud",
+      "label": "Turso Cloud (hosted)",
+      "hosted": true
+    },
+    {
+      "id": "d1",
+      "label": "Cloudflare D1 (hosted)",
+      "hosted": true
+    },
+    {
+      "id": "do",
+      "label": "Cloudflare Durable Objects (hosted)",
+      "hosted": true
+    }
+  ],
+  "classes": [
+    "G0",
+    "G1a",
+    "G1a-predicate",
+    "G1b",
+    "G1c",
+    "G-single",
+    "G-single-predicate",
+    "G-nonadjacent",
+    "G-nonadjacent-predicate",
+    "G2-item",
+    "G2",
+    "internal",
+    "internal-predicate",
+    "predicate-mismatch",
+    "aggregate-mismatch",
+    "incompatible-order",
+    "lifecycle-violation",
+    "duplicate-element"
+  ],
+  "faults": [
+    {
+      "id": "none",
+      "label": "no faults"
+    }
+  ],
+  "cells": [
+    {
+      "target": "refdb-ru",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "G1a",
+      "fault": "none",
+      "status": "detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "G1b",
+      "fault": "none",
+      "status": "detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "G1c",
+      "fault": "none",
+      "status": "detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "G-single",
+      "fault": "none",
+      "status": "detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "G2",
+      "fault": "none",
+      "status": "detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-ru",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-rc",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "G1a",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "G1b",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "G1c",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "G-single",
+      "fault": "none",
+      "status": "detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "G2",
+      "fault": "none",
+      "status": "detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-rc",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-si",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "G1a",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "G1b",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "G1c",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "G-single",
+      "fault": "none",
+      "status": "detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "G2",
+      "fault": "none",
+      "status": "detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-si",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 140
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "G1a",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "G1b",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "G1c",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "G-single",
+      "fault": "none",
+      "status": "detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "G2",
+      "fault": "none",
+      "status": "detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-ssi",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 120
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "G1a",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "G1b",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "G1c",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "G-single",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "G2",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "refdb-s2pl",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 20
+    },
+    {
+      "target": "pg-rc",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "G1a",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "G1b",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "G1c",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "G-single",
+      "fault": "none",
+      "status": "detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "G2",
+      "fault": "none",
+      "status": "detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rc",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "G1a",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "G1b",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "G1c",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "G-single",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "G2",
+      "fault": "none",
+      "status": "detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-rr",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "G1a",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "G1b",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "G1c",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "G-single",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "G2",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "pg-ser",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 40
+    },
+    {
+      "target": "sqlite",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "G1a",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "G1b",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "G1c",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "G-single",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "G2",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "sqlite",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "G1a",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "G1b",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "G1c",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "G-single",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "G2",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "G1a",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "G1b",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "G1c",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "G-single",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "G2",
+      "fault": "none",
+      "status": "detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "turso-mvcc",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-detected",
+      "runs": 12
+    },
+    {
+      "target": "neon",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "G1a",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "G1b",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "G1c",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "G-single",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "G2",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "neon",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "G1a",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "G1b",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "G1c",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "G-single",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "G2",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "turso-cloud",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "G1a",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "G1b",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "G1c",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "G-single",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "G2",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "d1",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "G0",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "G1a",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "G1a-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "G1b",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "G1c",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "G-single",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "G-single-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "G-nonadjacent",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "G-nonadjacent-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "G2-item",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "G2",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "internal",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "internal-predicate",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "predicate-mismatch",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "aggregate-mismatch",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "incompatible-order",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "lifecycle-violation",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    },
+    {
+      "target": "do",
+      "class": "duplicate-element",
+      "fault": "none",
+      "status": "not-run",
+      "runs": null
+    }
+  ]
+}

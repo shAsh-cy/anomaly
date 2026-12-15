@@ -1,0 +1,204 @@
+{
+  "v": 1,
+  "generated_by": "anomaly bench --sizes 1000,10000,100000 --runs 5 --data bench/data --out evidence/bench/bench.json --adya-timeout 900; node scripts/gen/all.ts",
+  "generated_at": "2026-12-15T00:28:36Z",
+  "machine": "6 CPUs, 11 GiB RAM, shared host",
+  "rows": [
+    {
+      "checker": "floor (parse and intern)",
+      "workload": "a-1000",
+      "ops": 1036,
+      "seconds": 0.048389326999999996,
+      "ops_per_sec": 21410
+    },
+    {
+      "checker": "anomaly",
+      "workload": "a-1000",
+      "ops": 1036,
+      "seconds": 0.078682535,
+      "ops_per_sec": 13167
+    },
+    {
+      "checker": "floor (parse and intern)",
+      "workload": "c-1000",
+      "ops": 1030,
+      "seconds": 0.056495383999999996,
+      "ops_per_sec": 18232
+    },
+    {
+      "checker": "anomaly",
+      "workload": "c-1000",
+      "ops": 1030,
+      "seconds": 0.07965340900000001,
+      "ops_per_sec": 12931
+    },
+    {
+      "checker": "floor (parse and intern)",
+      "workload": "d-1000",
+      "ops": 1000,
+      "seconds": 0.029078683,
+      "ops_per_sec": 34389
+    },
+    {
+      "checker": "anomaly",
+      "workload": "d-1000",
+      "ops": 1000,
+      "seconds": 0.05034972,
+      "ops_per_sec": 19861
+    },
+    {
+      "checker": "adya",
+      "workload": "d-1000",
+      "ops": 1000,
+      "seconds": 0.082585031,
+      "ops_per_sec": 12109
+    },
+    {
+      "checker": "elle",
+      "workload": "d-1000",
+      "ops": 1000,
+      "seconds": null,
+      "ops_per_sec": null
+    },
+    {
+      "checker": "floor (parse and intern)",
+      "workload": "a-10000",
+      "ops": 11310,
+      "seconds": 0.340515224,
+      "ops_per_sec": 33214
+    },
+    {
+      "checker": "anomaly",
+      "workload": "a-10000",
+      "ops": 11310,
+      "seconds": 0.769380736,
+      "ops_per_sec": 14700
+    },
+    {
+      "checker": "floor (parse and intern)",
+      "workload": "c-10000",
+      "ops": 11322,
+      "seconds": 0.16371375500000002,
+      "ops_per_sec": 69157
+    },
+    {
+      "checker": "anomaly",
+      "workload": "c-10000",
+      "ops": 11322,
+      "seconds": 0.451639274,
+      "ops_per_sec": 25069
+    },
+    {
+      "checker": "floor (parse and intern)",
+      "workload": "d-10000",
+      "ops": 10000,
+      "seconds": 0.064007538,
+      "ops_per_sec": 156232
+    },
+    {
+      "checker": "anomaly",
+      "workload": "d-10000",
+      "ops": 10000,
+      "seconds": 0.108501084,
+      "ops_per_sec": 92165
+    },
+    {
+      "checker": "adya",
+      "workload": "d-10000",
+      "ops": 10000,
+      "seconds": 0.171946073,
+      "ops_per_sec": 58158
+    },
+    {
+      "checker": "elle",
+      "workload": "d-10000",
+      "ops": 10000,
+      "seconds": null,
+      "ops_per_sec": null
+    },
+    {
+      "checker": "floor (parse and intern)",
+      "workload": "a-100000",
+      "ops": 114324,
+      "seconds": 1.832073288,
+      "ops_per_sec": 62401
+    },
+    {
+      "checker": "anomaly",
+      "workload": "a-100000",
+      "ops": 114324,
+      "seconds": 12.816763438,
+      "ops_per_sec": 8920
+    },
+    {
+      "checker": "floor (parse and intern)",
+      "workload": "c-100000",
+      "ops": 114396,
+      "seconds": 1.7118764,
+      "ops_per_sec": 66825
+    },
+    {
+      "checker": "anomaly",
+      "workload": "c-100000",
+      "ops": 114396,
+      "seconds": 25.821907048,
+      "ops_per_sec": 4430
+    },
+    {
+      "checker": "floor (parse and intern)",
+      "workload": "d-100000",
+      "ops": 100000,
+      "seconds": 0.528136614,
+      "ops_per_sec": 189345
+    },
+    {
+      "checker": "anomaly",
+      "workload": "d-100000",
+      "ops": 100000,
+      "seconds": 0.962782275,
+      "ops_per_sec": 103866
+    },
+    {
+      "checker": "adya",
+      "workload": "d-100000",
+      "ops": 100000,
+      "seconds": 2.5498017539999998,
+      "ops_per_sec": 39219
+    },
+    {
+      "checker": "elle",
+      "workload": "d-100000",
+      "ops": 100000,
+      "seconds": null,
+      "ops_per_sec": null
+    },
+    {
+      "checker": "floor (parse and intern)",
+      "workload": "d-1000000",
+      "ops": 1000000,
+      "seconds": 10.282809686,
+      "ops_per_sec": 97250
+    },
+    {
+      "checker": "anomaly",
+      "workload": "d-1000000",
+      "ops": 1000000,
+      "seconds": 17.897925028,
+      "ops_per_sec": 55872
+    },
+    {
+      "checker": "adya",
+      "workload": "d-1000000",
+      "ops": 1000000,
+      "seconds": 40.98159484,
+      "ops_per_sec": 24401
+    },
+    {
+      "checker": "elle",
+      "workload": "d-1000000",
+      "ops": 1000000,
+      "seconds": null,
+      "ops_per_sec": null
+    }
+  ]
+}

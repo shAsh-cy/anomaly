@@ -1,0 +1,542 @@
+{
+  "anomaly": 0,
+  "description": "The reference engine at read committed with planted bug B6: an aborted transaction's versions stay visible. A committed reader observes one of them. Seed 12, 6 transactions.",
+  "generated_at": "2026-12-14T23:57:00Z",
+  "generated_by": "anomaly scenarios --out web/public/data/scenarios --pg evidence/c2/histories/pg-rr-a-unindexed-seed9.jsonl",
+  "history": "{\"v\":1,\"workload\":\"d\",\"tables\":[\"anomaly_d0\"],\"indexed\":[],\"target\":\"refdb-rc+B6\",\"seed\":12}\n{\"index\":0,\"process\":3,\"session\":3,\"type\":\"invoke\",\"time\":2,\"txn\":[{\"f\":\"ins\",\"tbl\":0,\"id\":3,\"tok\":6,\"attr\":0,\"wbit\":2,\"grp\":0},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":7},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":8},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null}]}\n{\"index\":1,\"process\":4,\"session\":4,\"type\":\"invoke\",\"time\":6,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":9},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":10},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":11}]}\n{\"index\":2,\"process\":5,\"session\":5,\"type\":\"invoke\",\"time\":10,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":12},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":13},{\"f\":\"ap\",\"tbl\":0,\"id\":3,\"tok\":14},{\"f\":\"ap\",\"tbl\":0,\"id\":3,\"tok\":15}]}\n{\"index\":3,\"process\":0,\"session\":0,\"type\":\"invoke\",\"time\":12,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"ins\",\"tbl\":0,\"id\":2,\"tok\":1,\"attr\":0,\"wbit\":1,\"grp\":0},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":null},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null}]}\n{\"index\":4,\"process\":1,\"session\":1,\"type\":\"invoke\",\"time\":14,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"ins\",\"tbl\":0,\"id\":4,\"tok\":2,\"attr\":0,\"wbit\":3,\"grp\":0},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":3},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null}]}\n{\"index\":5,\"process\":0,\"session\":0,\"type\":\"ok\",\"time\":23,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[]},{\"f\":\"ins\",\"tbl\":0,\"id\":2,\"tok\":1,\"attr\":0,\"wbit\":1,\"grp\":0},{\"f\":\"r\",\"tbl\":0,\"id\":1,\"out\":[]},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":[]}]}\n{\"index\":6,\"process\":5,\"session\":5,\"type\":\"fail\",\"time\":27,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":12},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":13},{\"f\":\"ap\",\"tbl\":0,\"id\":3,\"tok\":14},{\"f\":\"ap\",\"tbl\":0,\"id\":3,\"tok\":15}],\"error\":\"deadlock\"}\n{\"index\":7,\"process\":4,\"session\":4,\"type\":\"ok\",\"time\":37,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[]},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":9},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":10},{\"f\":\"ap\",\"tbl\":0,\"id\":4,\"tok\":11}]}\n{\"index\":8,\"process\":3,\"session\":3,\"type\":\"fail\",\"time\":43,\"txn\":[{\"f\":\"ins\",\"tbl\":0,\"id\":3,\"tok\":6,\"attr\":0,\"wbit\":2,\"grp\":0},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":7},{\"f\":\"r\",\"tbl\":0,\"id\":3,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":8},{\"f\":\"r\",\"tbl\":0,\"id\":4,\"out\":null}],\"error\":\"client-abort\"}\n{\"index\":9,\"process\":2,\"session\":2,\"type\":\"invoke\",\"time\":46,\"txn\":[{\"f\":\"ins\",\"tbl\":0,\"id\":1,\"tok\":4,\"attr\":0,\"wbit\":0,\"grp\":0},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":null},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":5}]}\n{\"index\":10,\"process\":1,\"session\":1,\"type\":\"ok\",\"time\":53,\"txn\":[{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[]},{\"f\":\"ins\",\"tbl\":0,\"id\":4,\"tok\":2,\"attr\":0,\"wbit\":3,\"grp\":0},{\"f\":\"ap\",\"tbl\":0,\"id\":2,\"tok\":3},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[1,13,8,3]}]}\n{\"index\":11,\"process\":2,\"session\":2,\"type\":\"ok\",\"time\":57,\"txn\":[{\"f\":\"ins\",\"tbl\":0,\"id\":1,\"tok\":4,\"attr\":0,\"wbit\":0,\"grp\":0},{\"f\":\"r\",\"tbl\":0,\"id\":2,\"out\":[1,13,8]},{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":5}]}\n",
+  "id": "aborted-read",
+  "report": {
+    "anomalies": [
+      {
+        "class": {
+          "kind": "single",
+          "which": "G1a"
+        },
+        "detail": "T4 read row 2 of table 0 as [8], which contains token 8 written by T0, which failed.",
+        "edges": [],
+        "id": 0,
+        "name": "G1a",
+        "txns": [
+          {
+            "complete": 8,
+            "invoke": 0,
+            "process": 3,
+            "session": 3,
+            "txn": 0
+          },
+          {
+            "complete": 10,
+            "invoke": 4,
+            "process": 1,
+            "session": 1,
+            "txn": 4
+          }
+        ]
+      },
+      {
+        "class": {
+          "kind": "single",
+          "which": "G1a"
+        },
+        "detail": "T4 read row 2 of table 0 as [1, 13, 8, 3], which contains token 13 written by T2, which failed.",
+        "edges": [],
+        "id": 1,
+        "name": "G1a",
+        "txns": [
+          {
+            "complete": 6,
+            "invoke": 2,
+            "process": 5,
+            "session": 5,
+            "txn": 2
+          },
+          {
+            "complete": 10,
+            "invoke": 4,
+            "process": 1,
+            "session": 1,
+            "txn": 4
+          }
+        ]
+      },
+      {
+        "class": {
+          "kind": "single",
+          "which": "G1a"
+        },
+        "detail": "T5 read row 2 of table 0 as [1, 13, 8], which contains token 13 written by T2, which failed.",
+        "edges": [],
+        "id": 2,
+        "name": "G1a",
+        "txns": [
+          {
+            "complete": 6,
+            "invoke": 2,
+            "process": 5,
+            "session": 5,
+            "txn": 2
+          },
+          {
+            "complete": 11,
+            "invoke": 9,
+            "process": 2,
+            "session": 2,
+            "txn": 5
+          }
+        ]
+      },
+      {
+        "class": {
+          "base": "G-single-predicate",
+          "kind": "cycle",
+          "order": "none"
+        },
+        "detail": "",
+        "edges": [
+          {
+            "from": 3,
+            "kind": "ww",
+            "proof": {
+              "candidates": null,
+              "observed": 1,
+              "ops": [
+                5,
+                10
+              ],
+              "pred": null,
+              "row": 2,
+              "rule": "item-ww",
+              "tbl": 0,
+              "versions": [
+                {
+                  "attr": null,
+                  "sat": null,
+                  "token": null,
+                  "tombstone": false,
+                  "writer": null
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 1,
+                  "tombstone": false,
+                  "writer": 3
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 13,
+                  "tombstone": false,
+                  "writer": 2
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 8,
+                  "tombstone": false,
+                  "writer": 0
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 3,
+                  "tombstone": false,
+                  "writer": 4
+                }
+              ]
+            },
+            "source": "item",
+            "to": 4
+          },
+          {
+            "from": 4,
+            "kind": "rw",
+            "proof": {
+              "candidates": null,
+              "observed": 0,
+              "ops": [
+                10,
+                5
+              ],
+              "pred": null,
+              "row": 2,
+              "rule": "item-rw",
+              "tbl": 0,
+              "versions": [
+                {
+                  "attr": null,
+                  "sat": null,
+                  "token": null,
+                  "tombstone": false,
+                  "writer": null
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 1,
+                  "tombstone": false,
+                  "writer": 3
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 13,
+                  "tombstone": false,
+                  "writer": 2
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 8,
+                  "tombstone": false,
+                  "writer": 0
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 3,
+                  "tombstone": false,
+                  "writer": 4
+                }
+              ]
+            },
+            "source": "predicate",
+            "to": 3
+          }
+        ],
+        "id": 3,
+        "name": "G-single-predicate",
+        "txns": [
+          {
+            "complete": 5,
+            "invoke": 3,
+            "process": 0,
+            "session": 0,
+            "txn": 3
+          },
+          {
+            "complete": 10,
+            "invoke": 4,
+            "process": 1,
+            "session": 1,
+            "txn": 4
+          }
+        ]
+      },
+      {
+        "class": {
+          "base": "G2",
+          "kind": "cycle",
+          "order": "none"
+        },
+        "detail": "",
+        "edges": [
+          {
+            "from": 3,
+            "kind": "rw",
+            "proof": {
+              "candidates": null,
+              "observed": 0,
+              "ops": [
+                5,
+                11
+              ],
+              "pred": null,
+              "row": 1,
+              "rule": "item-rw",
+              "tbl": 0,
+              "versions": [
+                {
+                  "attr": null,
+                  "sat": null,
+                  "token": null,
+                  "tombstone": false,
+                  "writer": null
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 4,
+                  "tombstone": false,
+                  "writer": 5
+                },
+                {
+                  "attr": null,
+                  "sat": null,
+                  "token": 5,
+                  "tombstone": false,
+                  "writer": 5
+                }
+              ]
+            },
+            "source": "predicate",
+            "to": 5
+          },
+          {
+            "from": 5,
+            "kind": "rw",
+            "proof": {
+              "candidates": null,
+              "observed": 3,
+              "ops": [
+                11,
+                10
+              ],
+              "pred": null,
+              "row": 2,
+              "rule": "item-rw",
+              "tbl": 0,
+              "versions": [
+                {
+                  "attr": null,
+                  "sat": null,
+                  "token": null,
+                  "tombstone": false,
+                  "writer": null
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 1,
+                  "tombstone": false,
+                  "writer": 3
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 13,
+                  "tombstone": false,
+                  "writer": 2
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 8,
+                  "tombstone": false,
+                  "writer": 0
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 3,
+                  "tombstone": false,
+                  "writer": 4
+                }
+              ]
+            },
+            "source": "item",
+            "to": 4
+          },
+          {
+            "from": 4,
+            "kind": "rw",
+            "proof": {
+              "candidates": null,
+              "observed": 0,
+              "ops": [
+                10,
+                5
+              ],
+              "pred": null,
+              "row": 2,
+              "rule": "item-rw",
+              "tbl": 0,
+              "versions": [
+                {
+                  "attr": null,
+                  "sat": null,
+                  "token": null,
+                  "tombstone": false,
+                  "writer": null
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 1,
+                  "tombstone": false,
+                  "writer": 3
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 13,
+                  "tombstone": false,
+                  "writer": 2
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 8,
+                  "tombstone": false,
+                  "writer": 0
+                },
+                {
+                  "attr": 0,
+                  "sat": null,
+                  "token": 3,
+                  "tombstone": false,
+                  "writer": 4
+                }
+              ]
+            },
+            "source": "predicate",
+            "to": 3
+          }
+        ],
+        "id": 4,
+        "name": "G2",
+        "txns": [
+          {
+            "complete": 5,
+            "invoke": 3,
+            "process": 0,
+            "session": 0,
+            "txn": 3
+          },
+          {
+            "complete": 11,
+            "invoke": 9,
+            "process": 2,
+            "session": 2,
+            "txn": 5
+          },
+          {
+            "complete": 10,
+            "invoke": 4,
+            "process": 1,
+            "session": 1,
+            "txn": 4
+          }
+        ]
+      }
+    ],
+    "budget_exhausted": false,
+    "counts": {
+      "edges": 7,
+      "ops": 12,
+      "predicate_edges": 3,
+      "sccs": 1,
+      "txns": 6
+    },
+    "models": [
+      {
+        "anomalies": [],
+        "model": "read-uncommitted",
+        "verdict": "consistent"
+      },
+      {
+        "anomalies": [
+          0,
+          1,
+          2
+        ],
+        "model": "read-committed",
+        "verdict": "inconsistent"
+      },
+      {
+        "anomalies": [
+          0,
+          1,
+          2
+        ],
+        "model": "repeatable-read",
+        "verdict": "inconsistent"
+      },
+      {
+        "anomalies": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "model": "snapshot-isolation",
+        "verdict": "inconsistent"
+      },
+      {
+        "anomalies": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "model": "serializable",
+        "verdict": "inconsistent"
+      },
+      {
+        "anomalies": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "model": "strong-session-snapshot-isolation",
+        "verdict": "inconsistent"
+      },
+      {
+        "anomalies": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "model": "strong-session-serializable",
+        "verdict": "inconsistent"
+      },
+      {
+        "anomalies": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "model": "strict-serializable",
+        "verdict": "inconsistent"
+      }
+    ],
+    "timings": [
+      {
+        "nanos": 0,
+        "stage": "parse"
+      },
+      {
+        "nanos": 0,
+        "stage": "version-order"
+      },
+      {
+        "nanos": 0,
+        "stage": "item-edges"
+      },
+      {
+        "nanos": 0,
+        "stage": "predicate-edges"
+      },
+      {
+        "nanos": 0,
+        "stage": "order-edges"
+      },
+      {
+        "nanos": 0,
+        "stage": "scc"
+      },
+      {
+        "nanos": 0,
+        "stage": "witness"
+      },
+      {
+        "nanos": 0,
+        "stage": "proof"
+      },
+      {
+        "nanos": 0,
+        "stage": "report"
+      }
+    ],
+    "v": 1,
+    "weakest_ruled_out": "read-committed"
+  },
+  "title": "Aborted read",
+  "v": 1
+}
