@@ -8,7 +8,9 @@
 # the check), the history size and the size of runs/. The retention cap
 # (2 GB per run, 2 GB and 20 runs in runs/) bounds disk use. A consistent
 # verdict at the level run is expected; any anomaly at that level is a
-# finding to investigate.
+# finding to investigate. Each run is registered with scripts/lib/procs.sh
+# and stopped, with the PostgreSQL cluster, when the script exits or is
+# interrupted.
 # Usage: scripts/soak.sh [MINUTES_PER_SEGMENT] [WORKLOAD]   (default 40, d)
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -20,8 +22,16 @@ base="$PWD/.local-data/soak"
 mkdir -p "$base"
 export ANOMALY_PG_DATA="$base/pg" ANOMALY_PG_SOCK="$base/sock"
 export XDG_STATE_HOME="$base/state"
-stop() { [ -d "$ANOMALY_PG_DATA" ] && "$ANOMALY_PG_BIN/pg_ctl" -D "$ANOMALY_PG_DATA" stop -m fast >/dev/null 2>&1 || true; }
+. scripts/lib/procs.sh
+procs_init soak
+# Stop the run in progress (procs.sh), then the soak's cluster.
+stop() {
+  procs_cleanup || true
+  [ -d "$ANOMALY_PG_DATA" ] && "$ANOMALY_PG_BIN/pg_ctl" -D "$ANOMALY_PG_DATA" stop -m fast >/dev/null 2>&1 || true
+}
 trap stop EXIT
+trap 'stop; exit 130' INT
+trap 'stop; exit 143' TERM
 
 segment() {
   local target=$1 level=$2 faults=$3 log out status
@@ -32,7 +42,8 @@ segment() {
     --duration "${minutes}m")
   [ -n "$faults" ] && args+=(--faults "$faults")
   status=0
-  /usr/bin/time -f "soak: peak rss %M KB, wall %e s" -o "$log" "$bin" "${args[@]}" > "$log.out" 2>&1 || status=$?
+  procs_spawn /usr/bin/time -f "soak: peak rss %M KB, wall %e s" -o "$log" "$bin" "${args[@]}" > "$log.out" 2>&1
+  wait "$PROCS_LAST" || status=$?
   out=$(grep -E '^run: ' "$log.out" | sed 's/^run: //')
   grep -vE '^(initialised|run:)' "$log.out" | sed 's/^/  /'
   cat "$log"
