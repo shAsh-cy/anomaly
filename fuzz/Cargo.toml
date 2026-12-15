@@ -57,6 +57,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "oracle_diff"
+path = "fuzz_targets/oracle_diff.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "wasm_api"
 path = "fuzz_targets/wasm_api.rs"
 test = false
