@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Gate stage: differential. Phase 0 placeholder; replaced when the stage is built.
-# Listed in docs/STATUS.md under "Gate stages not yet live".
+# Gate stage: Anomaly against adya on family D histories (reference engine
+# seeds and committed local PostgreSQL histories). Deterministic: fails if
+# the committed comparison changes.
 set -euo pipefail
-echo "gate stage 'differential' ($*): not built yet, see docs/STATUS.md"
+. "$(dirname "$0")/lib-bin.sh"
+"$BIN" differential --seeds 20 --budget 100 --out evidence/differential evidence/differential/pg/*.jsonl
+git diff --exit-code -- evidence/differential/results.json

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Gate stage: generated. Phase 0 placeholder; replaced when the stage is built.
-# Listed in docs/STATUS.md under "Gate stages not yet live".
+# Gate stage: generated docs and UI data match the committed evidence.
 set -euo pipefail
-echo "gate stage 'generated' ($*): not built yet, see docs/STATUS.md"
+cd "$(git rev-parse --show-toplevel)"
+node scripts/gen/all.ts --check
+node --test scripts/gen/validate.test.ts
