@@ -7,7 +7,11 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 . tools/oracles/env.sh
+. scripts/lib/pg.sh
 export PATH="$HOME/.cargo/bin:$PATH"
+# Stop the clusters this script starts (ADR 0014), also on failure.
+pg_track
+trap pg_stop_started EXIT
 cargo build --release --locked -q -p anomaly-cli
 B="${CARGO_TARGET_DIR:-target}/release/anomaly"
 export XDG_STATE_HOME="${XDG_STATE_HOME:-$PWD/.local-data/state}"

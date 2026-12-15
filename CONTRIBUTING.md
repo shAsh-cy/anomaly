@@ -82,9 +82,14 @@ least 80% per language, enforced by `make check`. Duplication under 3%
 - `make check`: check-fast plus integration, WASM build, bounded
   enumeration with the soundness gate, Elle and adya differential,
   coverage, jscpd, `cargo deny`, `npm audit --omit=dev`, generated files.
-- The PostgreSQL tests start clusters under `.local-data/pg` on ports
-  54329 and 54330 (`ANOMALY_PG_PORT`, `ANOMALY_PG_FAULT_PORT`); stop
-  another checkout's clusters before running the gates in a second one.
+- The PostgreSQL tests start clusters under this checkout's `.local-data/pg`
+  on ports derived from the checkout's path (55000 to 59999, recorded in
+  `.local-data/pg/<name>.port`), so several checkouts can run the gates at
+  once (ADR 0014). Gate stages stop the clusters they start.
+- Scripts that start long-running processes register them with
+  `scripts/lib/procs.sh`, which stops them on exit; `scripts/procs-check.sh`
+  lists anything left. Wrangler runs only through `scripts/lib/wrangler.sh`,
+  which disables telemetry and refuses `login`, `deploy` and `publish`.
 - Node dependencies are installed by `npm ci` on the first gate run that
   needs them (Makefile target `node-deps`).
 - `make full`: check plus Playwright, wide enumeration, one million random

@@ -6,7 +6,7 @@ CARGO ?= cargo
 
 NODE_TARGETS := ts-check wasm coverage dup audit generated e2e worker-tests fuzz-smoke bench-ui
 
-.PHONY: node-deps check-fast check full gen fmt rust-lint rust-unit ts-check integration wasm \
+.PHONY: node-deps check-fast check full gen fmt rust-lint rust-unit ts-check integration wasm script-tests \
         enumerate-bounded enumerate-wide differential coverage dup deny audit generated \
         e2e random-1m fuzz-smoke planted-small planted-table bench bench-smoke bench-ui worker-tests
 
@@ -19,7 +19,7 @@ node_modules/.package-lock.json: package-lock.json
 
 node-deps: node_modules/.package-lock.json
 
-check: check-fast integration wasm enumerate-bounded differential coverage dup deny audit generated
+check: check-fast script-tests integration wasm enumerate-bounded differential coverage dup deny audit generated
 
 full: check e2e enumerate-wide random-1m fuzz-smoke planted-small bench-smoke worker-tests
 
@@ -37,6 +37,9 @@ ts-check:
 	npm run --silent typecheck
 	npm run --silent lint
 	npm run --silent test
+
+script-tests:
+	scripts/gate/scripts.sh
 
 integration:
 	scripts/gate/integration.sh

@@ -8,17 +8,16 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 root="$(cd "$here/../.." && pwd)"
-wrangler="$root/node_modules/.bin/wrangler"
-[[ -x "$wrangler" ]] || { echo "test-dev: wrangler not installed; run npm install at the repo root" >&2; exit 1; }
+# shellcheck source=../../../scripts/lib/wrangler.sh
+. "$root/scripts/lib/wrangler.sh"
+# shellcheck source=../../../scripts/lib/procs.sh
+. "$root/scripts/lib/procs.sh"
+[[ -x "$WRANGLER_BIN" ]] || { echo "test-dev: wrangler not installed; run npm install at the repo root" >&2; exit 1; }
 
 work="$(mktemp -d "${TMPDIR:-/tmp}/anomaly-worker-dev.XXXXXX")"
-pid=""
+procs_init worker-dev
 cleanup() {
-  if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
-    kill "$pid" 2>/dev/null || true
-    for _ in $(seq 1 50); do kill -0 "$pid" 2>/dev/null || break; sleep 0.2; done
-    kill -9 "$pid" 2>/dev/null || true
-  fi
+  procs_cleanup
   rm -rf "$work"
 }
 trap cleanup EXIT
@@ -28,11 +27,10 @@ umask 077
 printf 'WORKER_SECRET=%s\n' "$secret" > "$work/dev.vars"
 port="$(node -e 'const s=require("node:net").createServer();s.listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close();});')"
 
-export WRANGLER_SEND_METRICS=false CLOUDFLARE_CF_FETCH_ENABLED=false WRANGLER_NO_SKILLS_UPDATE_PROMPTS=true
 cd "$here"
-"$wrangler" dev --local --ip 127.0.0.1 --port "$port" --persist-to "$work/state" \
-  --env-file "$work/dev.vars" --show-interactive-dev-session=false > "$work/wrangler.log" 2>&1 &
-pid=$!
+procs_spawn wrangler_safe dev --local --ip 127.0.0.1 --port "$port" --persist-to "$work/state" \
+  --env-file "$work/dev.vars" --show-interactive-dev-session=false > "$work/wrangler.log" 2>&1
+pid=$PROCS_LAST
 
 base="http://127.0.0.1:$port"
 ready=0
