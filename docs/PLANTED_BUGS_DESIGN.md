@@ -80,8 +80,11 @@ engine action): B3 stride 3, B4 lag 6, P4 window 6, P7 lag 6.
 - Hook: `snapshot_clock` (snapshot acquisition, `src/view.rs`).
 - Exposed by: RC, SI, SSI; families A to E.
 - Unobservable under RU (reads are dirty, no snapshot) and S2PL (current
-  reads under locks, no snapshot).
-- Expected class: `G-single-realtime`.
+  reads under locks, no snapshot). Unobservable against plain
+  `snapshot-isolation`; judged against strong session snapshot isolation
+  (see "Decisions" below).
+- Expected class: `G-single-realtime` in the ground truth; a client sees
+  `G-single-session`.
 - Demonstrated: SI, family D, 6 processes, seed 0: an anti-dependency
   `R -rw-> W` closed by a path that uses a real-time edge.
 
@@ -115,7 +118,8 @@ engine action): B3 stride 3, B4 lag 6, P4 window 6, P7 lag 6.
 - Exposed by: family E with at least two replicas, at any level (replica
   reads take no locks and no SIREAD markers).
 - Unobservable in families A to D and in `explore` (no replica endpoints).
-- Expected class: `G-nonadjacent` (long fork).
+- Expected class: `G-nonadjacent` (long fork). The planted runs use slow
+  replicas (see "Decisions" below).
 - Demonstrated: SI, family E over D, 2 replicas, 6 processes, budget 200,
   seed 156: readers `r1`, `r2` and writers `t1`, `t2` with
   `t1 -wr-> r1 -rw-> t2 -wr-> r2 -rw-> t1`. It is rare: replicas usually
@@ -207,7 +211,8 @@ engine action): B3 stride 3, B4 lag 6, P4 window 6, P7 lag 6.
 - Unobservable under S2PL and SSI: a weak locking read is still a plain
   read, which takes a shared lock (S2PL) or an SIREAD marker (SSI), so the
   level stays serializable.
-- Expected class: `G-single`.
+- Expected class: `G-single`, which read committed allows: not
+  observable against the claimed model (see "Decisions" below).
 - Demonstrated: RC, family A, 6 processes, budget 300, seed 0: a locking
   item read whose overwriter reaches the reader through `ww`/`wr` edges.
 
@@ -224,6 +229,103 @@ engine action): B3 stride 3, B4 lag 6, P4 window 6, P7 lag 6.
   `G-single-predicate` or `G-single-realtime` more likely.
 - Demonstrated: SI, family A, seed 0: an aggregate observed a version older
   than one visible at its snapshot.
+
+## Decisions for bugs not detected at the claimed model
+
+The first planted table (`docs/PLANTED_BUGS.md`, 20 seeds, 200
+transactions) detected B4 and P6 in no run at their claimed models and
+B7 in one run of 40. Each was investigated by reading the mutation,
+running the engine and reading the histories. No mutation was changed.
+
+### B4: judged against strong session snapshot isolation
+
+- Why it was missed: the claimed model of the SI level was
+  `snapshot-isolation`, which (as in Elle) has no order edges: a
+  transaction may read from any snapshot consistent with the
+  dependency graph, so a snapshot that lags real time is allowed. The
+  white-box anomaly is a `G-single` closed by a real-time edge, and no
+  snapshot-isolation model the checker implements forbids real-time
+  cycles. The "Anomaly against every model" table of the first run
+  already showed every B4 history violating
+  `strong-session-snapshot-isolation`.
+- Can a client observe it? Yes, through session order: with the lag, a
+  session's next transaction can take a snapshot older than the
+  session's own last commit and miss its own write. The unmutated SI
+  level takes its snapshot at the current clock, so it guarantees strong
+  session snapshot isolation; that is the guarantee B4 breaks.
+- Decision: B4 runs are judged against
+  `strong-session-snapshot-isolation` (`Plan::for_bug` in
+  `crates/anomaly-cli/src/plant/config.rs`), and so is B4's control (the
+  same level and families without the mutation), so a false positive of
+  the stronger model would show up there. Family E is the exception and
+  stays at `snapshot-isolation`: its reads go to replicas that lag the
+  session's own commits by design, so the unmutated engine does not
+  provide strong session snapshot isolation there (a scratch run judging
+  the E control against it reported session cycles in 3 of 5 seeds). Expected class: `G-single`
+  with a session edge (`G-single-session`); `G-single-realtime` remains
+  the white-box shape.
+
+### P6: not observable against read committed
+
+- Why it was missed: P6 makes `FOR UPDATE` a plain read without a lock.
+  At read committed the consequence a client can see is a lost update
+  (`T1` reads x for update, `T2` writes x and commits, `T1` writes x) or
+  write skew through rows read for update: a `G-single` or `G2-item`
+  cycle. Read committed (PL-2) allows both. The locking read promises
+  more than PL-2, roughly cursor stability (PL-CS, which forbids
+  `G-cursor`), and no checker here models cursor stability or gives
+  locking reads write-like semantics.
+- Could a workload or fault profile help? No. Any history P6 produces
+  at read committed is a read-committed history, so no workload makes
+  it a violation of the claimed model. At SI the weakened locking read
+  only removes a serialization failure that would have stopped write
+  skew, and snapshot isolation allows write skew; at SSI and S2PL the
+  level stays serializable (see P6 above). Judging P6 against a stronger
+  model would not single out the bug: read committed allows `G-single`
+  and `G2-item` in general, so the stronger model would also flag
+  histories of a correct read committed engine.
+- Decision: P6 stays at read committed with its claimed model and is
+  reported as not observable against it. Detecting it needs a cursor
+  stability model in `anomaly-core` (open work, not done).
+
+### B7: slow replicas
+
+- Why it was rare: the scheduler picks replica applies as often as any
+  client step, so replicas apply each commit soon after it happens and
+  two independent commits are seldom pending at once. A long fork needs
+  replica 1 to apply `t1` before `t2` while replica 2 applies `t2`
+  before `t1`, with a reader on each replica in between.
+- Decision: a fault profile of the replication link, not a change to
+  the mutation. `EngineConfig::replica_apply_permille` lets the seeded
+  scheduler offer replica applies at only some steps (1000 per mille,
+  the default, leaves runs byte-identical); B7 and its control run with
+  `SLOW_REPLICA_PERMILLE` (100). Replicas then lag, several independent
+  commits are pending, and the reordering B7 allows produces the fork.
+  The white-box test `slow_replicas_make_the_long_fork_frequent`
+  (`crates/anomaly-refdb/tests/mutations.rs`, family E over A, 6
+  processes, budget 200) checks that the ground truth shows the long
+  fork in more of 30 seeds with slow replicas than without (it prints 0
+  at full speed and 25 slow), and never in the control. Family E over D
+  gains little: its transactions are short and usually touch one key, so
+  few readers see two independent commits; it stays in the planted
+  configurations and its column shows what it reaches.
+
+### Scratch check of the three decisions
+
+`anomaly plant --seeds 5 --budget 200 --jobs 2` into a scratch directory
+(not the published table): B4 detected in 30 of 35 runs (every family
+but E, which stays at `snapshot-isolation` and shows 0 of 5), B7 in 5 of
+10 (E over A 4 of 5, E over D 1 of 5), P6 in 0 of 10, and no control
+false positive from either checker. An earlier scratch run that also
+judged B4's family E control against strong session snapshot isolation
+reported 3 control false positives, which is why family E is excluded.
+
+## Skew profiles in the planted configurations
+
+The `skew` profiles of families A and C (ADR 0020), `a-skew` and
+`c-skew`, run every bug their operations can expose: B1, B2, B3, B4, B6,
+P1, P2 and P4 on both, and P7 on `a-skew`. They have no item reads,
+appends, upserts or locking reads, so B5, P5 and P6 do not run on them.
 
 ## Engine behaviour the mutations rely on
 

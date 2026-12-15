@@ -13,7 +13,7 @@ use crate::oracles::{Adya, ELLE_ABSENT, Elle, ExtStatus};
 use anomaly_history::io::{History, write_history};
 use anomaly_refdb::Mutation;
 use anyhow::{Context, Result};
-use config::{Config, WorkloadKey, claimed_model, targets};
+use config::{Config, Plan, WorkloadKey, model_for, targets};
 use outcome::{Checkers, Outcome, check_all};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -43,7 +43,7 @@ pub struct PlantArgs {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Job {
     bug: Option<Mutation>,
-    cfg: Config,
+    cfg: Plan,
     seed: u64,
 }
 
@@ -56,10 +56,13 @@ fn jobs(a: &PlantArgs) -> Vec<Job> {
         }
         let (level, fams) = targets(m);
         for f in fams {
-            let cfg = Config {
-                level,
-                workload: WorkloadKey(f),
-            };
+            let cfg = Plan::for_bug(
+                m,
+                Config {
+                    level,
+                    workload: WorkloadKey(f),
+                },
+            );
             controls.insert(cfg);
             for seed in 0..a.seeds {
                 out.push(Job {
@@ -97,8 +100,8 @@ fn execute(all: &[Job], budget: u64, ck: &Checkers, threads: usize) -> Vec<Outco
                         i
                     };
                     let Some(j) = all.get(i) else { return };
-                    let h = config::run(j.cfg, j.bug, j.seed, budget);
-                    let o = check_all(&h, claimed_model(j.cfg.level), ck);
+                    let h = config::run_plan(j.cfg, j.bug, j.seed, budget);
+                    let o = check_all(&h, j.cfg.model, ck);
                     if let Ok(mut r) = results.lock() {
                         r[i] = Some(o);
                     }
@@ -146,7 +149,7 @@ pub fn load_average() -> String {
 
 struct Collected {
     bugs: BTreeMap<Mutation, (Triple, BTreeMap<&'static str, Triple>)>,
-    controls: BTreeMap<Config, (Triple, Vec<Value>)>,
+    controls: BTreeMap<Plan, (Triple, Vec<Value>)>,
     first: BTreeMap<Mutation, Job>,
     false_positive_jobs: Vec<Job>,
     /// Mutated runs where adya detects the bug and Anomaly does not, and
@@ -169,7 +172,9 @@ fn collect(all: &[Job], outs: &[Outcome]) -> Collected {
     };
     for (j, o) in all.iter().zip(outs) {
         let id = json!({"bug": j.bug.map_or("control", Mutation::code),
-                        "family": j.cfg.workload.0, "level": j.cfg.level.label(), "seed": j.seed});
+                        "family": j.cfg.cfg.workload.0, "level": j.cfg.cfg.level.label(),
+                        "model": j.cfg.model, "slow_replicas": j.cfg.slow_replicas,
+                        "seed": j.seed});
         let mut run = o.to_json();
         run["run"] = id.clone();
         c.runs.push(run);
@@ -178,7 +183,7 @@ fn collect(all: &[Job], outs: &[Outcome]) -> Collected {
         if let Some(m) = j.bug {
             let e = c.bugs.entry(m).or_default();
             e.0.add(o, m.predicted());
-            e.1.entry(j.cfg.workload.0)
+            e.1.entry(j.cfg.cfg.workload.0)
                 .or_default()
                 .add(o, m.predicted());
             if o.core.detected || o.adya.detected() || o.elle.detected() {
@@ -200,8 +205,8 @@ fn collect(all: &[Job], outs: &[Outcome]) -> Collected {
             if o.core.detected || o.adya.detected() || o.elle.detected() {
                 eprintln!(
                     "FALSE POSITIVE in control: level {} family {} seed {}: anomaly {:?} adya {:?} elle {:?}",
-                    j.cfg.level.label(),
-                    j.cfg.workload.0,
+                    j.cfg.cfg.level.label(),
+                    j.cfg.cfg.workload.0,
                     j.seed,
                     o.core.classes,
                     o.adya.verdict.anomalies,
@@ -225,7 +230,7 @@ fn bug_json(m: Mutation, t: &Triple, fams: &BTreeMap<&str, Triple>) -> Value {
         .map(|(f, t)| json!({"family": f, "checkers": t.to_json()}))
         .collect();
     json!({"bug": m.code(), "description": describe(m), "level": level.label(),
-           "claimed_model": claimed_model(level), "predicted": m.predicted(),
+           "claimed_model": model_for(m), "predicted": m.predicted(),
            "checkers": t.to_json(), "by_family": by_family})
 }
 
@@ -233,8 +238,8 @@ fn history_name(j: &Job) -> String {
     format!(
         "{}-{}-{}-seed{}.jsonl",
         j.bug.map_or("control", Mutation::code),
-        j.cfg.level.label(),
-        j.cfg.workload.0,
+        j.cfg.cfg.level.label(),
+        j.cfg.cfg.workload.0,
         j.seed
     )
 }
@@ -244,11 +249,11 @@ fn write_histories(dir: &Path, keep: &[(Job, &str)], budget: u64) -> Result<Vec<
     std::fs::create_dir_all(&hdir)?;
     let mut list = Vec::new();
     for (j, kind) in keep {
-        let h: History = config::run(j.cfg, j.bug, j.seed, budget);
+        let h: History = config::run_plan(j.cfg, j.bug, j.seed, budget);
         let name = history_name(j);
         std::fs::write(hdir.join(&name), write_history(&h))?;
         list.push(json!({"bug": j.bug.map_or("control", Mutation::code), "file": format!("histories/{name}"),
-                         "claimed_model": claimed_model(j.cfg.level), "kind": kind}));
+                         "claimed_model": j.cfg.model, "kind": kind}));
     }
     Ok(list)
 }
@@ -300,7 +305,8 @@ pub fn run(a: &PlantArgs) -> Result<i32> {
     let results = json!({
         "generated_by": command(a),
         "params": {"seeds": a.seeds, "budget_txns": a.budget, "processes": config::PROCESSES,
-                   "abort_permille": config::ABORT_PERMILLE, "replicas_family_e": config::REPLICAS},
+                   "abort_permille": config::ABORT_PERMILLE, "replicas_family_e": config::REPLICAS,
+                   "slow_replica_apply_permille": config::SLOW_REPLICA_PERMILLE},
         "checkers": {
             "anomaly": format!("anomaly-core {}", env!("CARGO_PKG_VERSION")),
             "adya": ck.adya.as_ref().map_or_else(|| "not installed".to_string(), Adya::version),
@@ -308,8 +314,8 @@ pub fn run(a: &PlantArgs) -> Result<i32> {
         },
         "bugs": c.bugs.iter().map(|(m, (t, f))| bug_json(*m, t, f)).collect::<Vec<_>>(),
         "controls": c.controls.iter().map(|(cfg, (t, fps))| json!({
-            "level": cfg.level.label(), "family": cfg.workload.0,
-            "claimed_model": claimed_model(cfg.level), "checkers": t.to_json(),
+            "level": cfg.cfg.level.label(), "family": cfg.cfg.workload.0,
+            "claimed_model": cfg.model, "slow_replicas": cfg.slow_replicas, "checkers": t.to_json(),
             "false_positives": fps})).collect::<Vec<_>>(),
         "false_positives": {"anomaly": core_fp, "adya": adya_fp},
         "histories": kept,
@@ -410,7 +416,7 @@ mod tests {
             json: false,
             only: vec!["B6".into(), "P3".into()],
         };
-        assert_eq!(jobs(&a).len(), 6 + 6);
+        assert_eq!(jobs(&a).len(), 8 + 8);
         let code = run(&a).unwrap();
         assert_eq!(code, 0);
         let r: Value =

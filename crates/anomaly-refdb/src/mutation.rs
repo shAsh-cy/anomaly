@@ -79,7 +79,7 @@ impl Mutation {
             Mutation::B1LostUpdate => &["G-single"],
             Mutation::B2DirtyRead => &["G1b", "G1a"],
             Mutation::B3FracturedCommit => &["G-single"],
-            Mutation::B4StaleSnapshot => &["G-single-realtime"],
+            Mutation::B4StaleSnapshot => &["G-single-session", "G-single-realtime"],
             Mutation::B5SsiBlindSpot => &["G2-item"],
             Mutation::B6AbortLeak => &["G1a"],
             Mutation::B7ReplicaLongFork => &["G-nonadjacent"],
