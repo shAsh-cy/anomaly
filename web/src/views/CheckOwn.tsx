@@ -10,6 +10,7 @@ import { Chip } from "../components/Chip";
 import { EmptyState } from "../components/EmptyState";
 import { toast } from "../components/Toast";
 import { Tooltip } from "../components/Tooltip";
+import { Verdicts } from "../components/Verdicts";
 import { className, CycleViewer } from "../explorer/CycleViewer";
 import { CheckClient, type ClientEvent, type WorkerFactory } from "../worker/client";
 import { type CheckResult, DEFAULT_MAX_BYTES } from "../worker/protocol";
@@ -29,38 +30,6 @@ export function mb(bytes: number): string {
 export interface CheckOwnProps {
   workerFactory?: WorkerFactory;
   maxBytes?: number;
-}
-
-function Verdicts(props: { result: CheckResult }): JSX.Element {
-  return (
-    <table class="data-table verdicts">
-      <caption class="sr-only">Verdict per consistency model</caption>
-      <thead>
-        <tr>
-          <th scope="col">Model</th>
-          <th scope="col">Verdict</th>
-          <th scope="col">Anomalies</th>
-        </tr>
-      </thead>
-      <tbody>
-        <For each={props.result.report.models}>
-          {(m) => (
-            <tr>
-              <th scope="row" class="mono">
-                {m.model}
-              </th>
-              <td>
-                <Chip tone={m.verdict === "consistent" ? "good" : m.verdict === "inconsistent" ? "bad" : "neutral"}>
-                  {m.verdict}
-                </Chip>
-              </td>
-              <td class="tabular">{m.anomalies.length}</td>
-            </tr>
-          )}
-        </For>
-      </tbody>
-    </table>
-  );
 }
 
 function Anomalies(props: { result: CheckResult }): JSX.Element {
@@ -330,7 +299,7 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
                       checker could not decide.
                     </p>
                   </EmptyState>
-                  <Verdicts result={s().result} />
+                  <Verdicts report={s().result.report} />
                 </div>
               )}
             </Match>
@@ -347,7 +316,8 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
                   </Show>
                   <Show when={s().result.report.anomalies.length > 0}>
                     <p class="own-summary">
-                      {s().result.report.anomalies.length} anomalies found in {s().name}
+                      {s().result.report.anomalies.length === 1 ? "1 anomaly" : `${s().result.report.anomalies.length} anomalies`}{" "}
+                      found in {s().name}
                       <Show when={s().result.report.weakest_ruled_out}>
                         {(w) => (
                           <>
@@ -356,9 +326,11 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
                         )}
                       </Show>
                     </p>
+                  </Show>
+                  <Verdicts report={s().result.report} />
+                  <Show when={s().result.report.anomalies.length > 0}>
                     <Anomalies result={s().result} />
                   </Show>
-                  <Verdicts result={s().result} />
                 </div>
               )}
             </Match>

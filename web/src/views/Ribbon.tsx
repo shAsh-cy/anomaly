@@ -90,9 +90,18 @@ export function RibbonGrid(props: { edge: WitnessEdge; tables: readonly string[]
             </tr>
             <tr>
               <th scope="row">Observed</th>
-              <For each={r().cells}>
-                {(c) => <td>{c.observed ? <Chip tone="accent">observed</Chip> : <span class="sr-only">no</span>}</td>}
-              </For>
+              <Show
+                when={p().observed !== null}
+                fallback={
+                  <td colSpan={r().cells.length} class="ribbon-note">
+                    no version: the read did not observe this row
+                  </td>
+                }
+              >
+                <For each={r().cells}>
+                  {(c) => <td>{c.observed ? <Chip tone="accent">observed</Chip> : <span class="sr-only">no</span>}</td>}
+                </For>
+              </Show>
             </tr>
             <tr>
               <th scope="row">Bound</th>

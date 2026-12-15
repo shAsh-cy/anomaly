@@ -77,7 +77,7 @@ describe("Check your own view", () => {
     expect(screen.getByText("Parsing and checking h.jsonl")).toBeTruthy();
     v.worker().emit({ type: "result", id: req.id, result: result() });
     expect(v.state()).toBe("anomalies");
-    expect(screen.getByText(/1 anomalies found in h\.jsonl/)).toBeTruthy();
+    expect(screen.getByText(/1 anomaly found in h\.jsonl/)).toBeTruthy();
     expect(v.container.querySelectorAll(".ring-edge")).toHaveLength(2);
     fireEvent.click(screen.getByText("1. G-single-predicate"));
     expect(screen.getAllByText("snapshot-isolation", { selector: ".mono" }).length).toBeGreaterThan(0);

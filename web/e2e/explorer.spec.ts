@@ -1,6 +1,6 @@
 import { expect, isNarrow, noData, openExplorer, test } from "./fixtures";
 
-test("hero is visible without scrolling, or stacks ring first when narrow", async ({ page }) => {
+test("hero is visible without scrolling, or stacks a compact picker then the ring when narrow", async ({ page }) => {
   await openExplorer(page);
   const vp = page.viewportSize();
   if (vp === null) throw new Error("no viewport");
@@ -12,7 +12,10 @@ test("hero is visible without scrolling, or stacks ring first when narrow", asyn
   if (isNarrow(page)) {
     expect(ring.y).toBeLessThan(timeline.y);
     expect(timeline.y).toBeLessThan(narration.y);
-    expect(ring.y).toBeLessThan(picker.y);
+    // A one-row scenario picker sits above the ring and leaves it in the top half of the screen.
+    expect(picker.y).toBeLessThan(ring.y);
+    expect(picker.height).toBeLessThan(160);
+    expect(ring.y).toBeLessThan(vp.height / 2);
     expect(ring.width).toBeLessThanOrEqual(vp.width);
     const svg = await page.locator(".ring-svg").boundingBox();
     expect(svg?.height ?? 0).toBeGreaterThan(150);

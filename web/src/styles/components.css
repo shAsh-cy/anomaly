@@ -82,6 +82,8 @@
   position: relative;
 }
 .tab:hover { color: var(--ink-1); background: var(--surface-2); }
+/* The tab strip scrolls, which clips outside outlines: draw focus inside. */
+.tab:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
 .tab[aria-selected="true"] { color: var(--ink-1); background: var(--surface-2); }
 .tab[aria-selected="true"]::after {
   content: "";
@@ -201,8 +203,10 @@
 .data-table thead th { white-space: normal; }
 .data-table thead th { color: var(--ink-2); font-weight: 550; font-size: var(--text-xs); }
 .data-table tbody th { font-weight: 550; }
-.table-scroll { overflow-x: auto; margin-bottom: var(--space-2); }
-.provenance { margin-top: var(--space-3); font-size: var(--text-xs); color: var(--ink-3); overflow-wrap: anywhere; }
+.table-scroll { overflow-x: auto; position: relative; margin-bottom: var(--space-2); }
+.provenance { margin-top: var(--space-3); font-size: var(--text-xs); color: var(--ink-2); }
+.provenance-commands { list-style: none; margin: var(--space-1) 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.provenance-commands code { overflow-wrap: anywhere; word-break: normal; }
 
 .hint {
   display: inline-grid;

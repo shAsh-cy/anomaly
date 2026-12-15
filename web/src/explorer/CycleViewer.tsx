@@ -1,8 +1,9 @@
 /** Ring, timeline and narration for one anomaly, sharing one edge selection. */
-import { type JSX, Show } from "solid-js";
-import type { Anomaly, Op } from "../gen/types";
-import { EmptyState } from "../components/EmptyState";
+import { For, type JSX, Show } from "solid-js";
+import type { Anomaly, Op, TxnRef } from "../gen/types";
 import { EdgeLegend, Ring } from "./Ring";
+import { mopText, txnMops } from "./mops";
+import { txnName } from "./narrate";
 import { Narration } from "./Narration";
 import { Timeline } from "./Timeline";
 
@@ -21,24 +22,55 @@ export function className(a: Anomaly): string {
   return a.class.kind === "cycle" ? a.name || a.class.base : a.name || a.class.which;
 }
 
+/** The transactions of an anomaly that is not a cycle, with their operations. */
+function TxnCards(props: { anomaly: Anomaly; ops: ReadonlyMap<number, Op> }): JSX.Element {
+  const lines = (t: TxnRef): string[] => {
+    const done = t.complete === null ? undefined : props.ops.get(t.complete);
+    return txnMops(props.ops.get(t.invoke), done).map(mopText);
+  };
+  return (
+    <div class="txn-cards">
+      <p class="muted small">
+        {className(props.anomaly)} is not a cycle: there are no dependency edges to draw. The transactions it involves:
+      </p>
+      <ul class="txn-card-list">
+        <For each={props.anomaly.txns}>
+          {(t) => (
+            <li class="txn-card">
+              <p class="txn-card-title">
+                {txnName(t.txn)}{" "}
+                <span class="txn-card-meta">
+                  p{t.process} s{t.session}
+                  {t.complete === null ? ", no completion" : `, ${props.ops.get(t.complete)?.type ?? "completion not loaded"}`}
+                </span>
+              </p>
+              <ul class="txn-card-ops mono">
+                <For each={lines(t)}>{(l) => <li>{l}</li>}</For>
+              </ul>
+            </li>
+          )}
+        </For>
+      </ul>
+    </div>
+  );
+}
+
 export function CycleViewer(props: CycleViewerProps): JSX.Element {
   return (
     <div class="viewer">
       <section class="viewer-ring" aria-labelledby="ring-title">
         <header class="viewer-head">
           {props.head}
-          <EdgeLegend />
+          <Show when={props.anomaly.edges.length > 0}>
+            <EdgeLegend />
+          </Show>
         </header>
         <h2 id="ring-title" class="sr-only">
           Witness cycle
         </h2>
         <Show
           when={props.anomaly.edges.length > 0}
-          fallback={
-            <EmptyState title={`${className(props.anomaly)} is not a cycle`}>
-              <p>{props.anomaly.detail || "The checker gave no further detail."}</p>
-            </EmptyState>
-          }
+          fallback={<TxnCards anomaly={props.anomaly} ops={props.ops} />}
         >
           <Ring
             txns={props.anomaly.txns}
@@ -56,9 +88,14 @@ export function CycleViewer(props: CycleViewerProps): JSX.Element {
         <Show
           when={props.anomaly.edges.length > 0}
           fallback={
-            <EmptyState title="No edges to narrate">
-              <p>{props.anomaly.detail}</p>
-            </EmptyState>
+            <section class="narration" aria-labelledby="narration-title">
+              <header class="panel-head">
+                <h2 id="narration-title" class="panel-title">
+                  Why this is an anomaly
+                </h2>
+              </header>
+              <p class="step-text">{props.anomaly.detail || "The checker gave no further detail."}</p>
+            </section>
           }
         >
           <Narration

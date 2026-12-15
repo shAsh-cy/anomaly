@@ -1,7 +1,8 @@
 /** The explorer: scenario picker, witness ring, timeline and narration. */
-import { For, type JSX, Match, Show, Switch } from "solid-js";
+import { createEffect, createSignal, For, type JSX, Match, Show, Switch } from "solid-js";
 import { EmptyState } from "../components/EmptyState";
 import { Chip } from "../components/Chip";
+import { Verdicts } from "../components/Verdicts";
 import type { ExplorerState } from "../app/scenarios";
 import type { Scenario } from "../data/schemas";
 import { className, CycleViewer } from "./CycleViewer";
@@ -25,9 +26,15 @@ function Picker(props: { state: ExplorerState }): JSX.Element {
         <For each={list()}>
           {(s) => {
             const current = (): boolean => props.state.scenarioMeta()?.id === s.id;
+            let el: HTMLButtonElement | undefined;
+            createEffect(() => {
+              // Keep the current scenario visible in the horizontal picker on phones.
+              if (current() && typeof el?.scrollIntoView === "function") el.scrollIntoView({ block: "nearest", inline: "nearest" });
+            });
             return (
               <li>
                 <button
+                  ref={el}
                   type="button"
                   class="picker-item"
                   aria-current={current() ? "true" : undefined}
@@ -47,9 +54,14 @@ function Picker(props: { state: ExplorerState }): JSX.Element {
   );
 }
 
+/** Descriptions longer than this start clamped to two lines, with a toggle. */
+export const DESC_CLAMP = 160;
+
 function ScenarioHead(props: { scenario: Scenario; state: ExplorerState }): JSX.Element {
   const anomalies = () => props.scenario.report.anomalies;
   const current = () => props.state.cycle()?.anomaly;
+  const [open, setOpen] = createSignal(false);
+  const long = (): boolean => props.scenario.description.length > DESC_CLAMP;
   return (
     <div class="scenario-head">
       <div class="scenario-title-row">
@@ -76,7 +88,20 @@ function ScenarioHead(props: { scenario: Scenario; state: ExplorerState }): JSX.
           </label>
         </Show>
       </div>
-      <p class="scenario-desc">{props.scenario.description}</p>
+      <p class="scenario-desc" classList={{ "is-clamped": long() && !open() }} id={`desc-${props.scenario.id}`}>
+        {props.scenario.description}
+      </p>
+      <Show when={long()}>
+        <button
+          type="button"
+          class="link-button small"
+          aria-expanded={open()}
+          aria-controls={`desc-${props.scenario.id}`}
+          onClick={() => setOpen(!open())}
+        >
+          {open() ? "Show less" : "Show the full description"}
+        </button>
+      </Show>
     </div>
   );
 }
@@ -102,7 +127,8 @@ function Stage(props: ExplorerProps): JSX.Element {
           <div class="stage-empty">
             <ScenarioHead scenario={sc()} state={s} />
             <EmptyState title="The checker found no anomalies in this history">
-              <p>There is no witness cycle to show.</p>
+              <p>There is no witness cycle to show. The checker's verdict per model:</p>
+              <Verdicts report={sc().report} />
             </EmptyState>
           </div>
         )}

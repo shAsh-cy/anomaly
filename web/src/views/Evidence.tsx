@@ -23,16 +23,20 @@ import { Provenance } from "./Provenance";
 const fmt = new Intl.NumberFormat("en-US");
 export const n = (x: number): string => fmt.format(x);
 export const pct = (x: number): string => `${(x * 100).toFixed(1)}%`;
+/** Seconds with three significant digits, as text. */
+export const secs = (x: number): string => (x >= 100 ? `${Math.round(x)} s` : `${x.toPrecision(3)} s`);
 
 function DataCard<T extends Meta>(props: {
   heading: string;
   file: string;
   check: Check<T>;
+  /** Span the whole strip (wide tables). */
+  wide?: boolean;
   children: (value: T) => JSX.Element;
 }): JSX.Element {
   const [data] = createResource<Loaded<T>>(() => loadData(props.file, props.check));
   return (
-    <Card heading={props.heading} level={2} class="evidence-card">
+    <Card heading={props.heading} level={2} class={props.wide === true ? "evidence-card is-wide" : "evidence-card"}>
       <Switch fallback={<EmptyState title="Loading" />}>
         <Match when={data()?.status === "missing"}>
           <EmptyState title="Not run">
@@ -61,6 +65,22 @@ function DataCard<T extends Meta>(props: {
   );
 }
 
+/** Bounds grouped by the "preset: " prefix of their names, in file order. */
+export function boundGroups(
+  bounds: readonly { name: string; value: number }[],
+): { group: string; items: { name: string; value: number }[] }[] {
+  const groups: { group: string; items: { name: string; value: number }[] }[] = [];
+  for (const b of bounds) {
+    const at = b.name.indexOf(": ");
+    const group = at < 0 ? "" : b.name.slice(0, at);
+    const name = at < 0 ? b.name : b.name.slice(at + 2);
+    const last = groups[groups.length - 1];
+    if (last !== undefined && last.group === group) last.items.push({ name, value: b.value });
+    else groups.push({ group, items: [{ name, value: b.value }] });
+  }
+  return groups;
+}
+
 export function SoundnessBody(props: { e: Enumeration }): JSX.Element {
   return (
     <>
@@ -87,17 +107,28 @@ export function SoundnessBody(props: { e: Enumeration }): JSX.Element {
         </tbody>
       </table>
       <Show when={props.e.bounds.length > 0}>
-        <p class="small muted">
-          Bounds:{" "}
-          <For each={props.e.bounds}>
-            {(b, i) => (
-              <>
-                {i() > 0 ? ", " : ""}
-                {b.name} {n(b.value)}
-              </>
-            )}
-          </For>
-        </p>
+        <details class="bounds">
+          <summary class="small">Enumeration bounds ({props.e.bounds.length})</summary>
+          <dl class="bounds-list small">
+            <For each={boundGroups(props.e.bounds)}>
+              {(g) => (
+                <div>
+                  <dt>{g.group === "" ? "bounds" : g.group}</dt>
+                  <dd>
+                    <For each={g.items}>
+                      {(b, i) => (
+                        <>
+                          {i() > 0 ? ", " : ""}
+                          {b.name} <span class="tabular">{n(b.value)}</span>
+                        </>
+                      )}
+                    </For>
+                  </dd>
+                </div>
+              )}
+            </For>
+          </dl>
+        </details>
       </Show>
     </>
   );
@@ -143,11 +174,12 @@ const PLANTED_TEXT = { detected: "detected", missed: "missed", "not-run": "not r
 export function PlantedBody(props: { p: Planted }): JSX.Element {
   return (
     <div class="table-scroll">
-      <table class="data-table">
+      <table class="data-table planted">
         <caption class="sr-only">Planted bug detection per checker</caption>
         <thead>
           <tr>
-            <th scope="col">Planted bug</th>
+            <th scope="col">Bug</th>
+            <th scope="col">Description</th>
             <For each={props.p.checkers}>{(c) => <th scope="col">{c}</th>}</For>
           </tr>
         </thead>
@@ -155,9 +187,8 @@ export function PlantedBody(props: { p: Planted }): JSX.Element {
           <For each={props.p.bugs}>
             {(b) => (
               <tr>
-                <th scope="row" title={b.description}>
-                  {b.id}
-                </th>
+                <th scope="row">{b.id}</th>
+                <td class="planted-desc">{b.description}</td>
                 <For each={props.p.checkers}>
                   {(c) => {
                     const r = b.results[c] ?? "not-run";
@@ -173,8 +204,27 @@ export function PlantedBody(props: { p: Planted }): JSX.Element {
   );
 }
 
+/** The note a generator leaves in parentheses, such as "(Elle not run: ...)". */
+export function notRunReason(generatedBy: string): string | null {
+  const m = /\(([^()]*not run[^()]*)\)/i.exec(generatedBy);
+  if (m === null) return null;
+  const text = m[1]?.trim() ?? "";
+  return text === "" ? null : `${text.charAt(0).toUpperCase()}${text.slice(1)}${/[.!?]$/.test(text) ? "" : "."}`;
+}
+
 export function ElleBody(props: { e: Elle }): JSX.Element {
   return (
+    <Show
+      when={props.e.rows.length > 0}
+      fallback={
+        <EmptyState title="Not run">
+          <p>
+            <code>elle.json</code> has no rows.{" "}
+            {notRunReason(props.e.generated_by) ?? "The file gives no reason; its command is below."}
+          </p>
+        </EmptyState>
+      }
+    >
     <table class="data-table">
       <caption class="sr-only">Agreement with Elle by family</caption>
       <thead>
@@ -200,38 +250,73 @@ export function ElleBody(props: { e: Elle }): JSX.Element {
         </For>
       </tbody>
     </table>
+    </Show>
   );
 }
 
 export function BenchBody(props: { b: Bench }): JSX.Element {
   const workloads = createMemo(() => [...new Set(props.b.rows.map((r) => r.workload))]);
-  const max = createMemo(() => Math.max(1, ...props.b.rows.map((r) => r.ops_per_sec ?? 0)));
+  const checkers = createMemo(() => [...new Set(props.b.rows.map((r) => r.checker))]);
+  const row = (w: string, c: string): Bench["rows"][number] | undefined =>
+    props.b.rows.find((r) => r.workload === w && r.checker === c);
   return (
     <>
-      <For each={workloads()}>
-        {(w) => (
-          <figure class="bars">
-            <figcaption class="small">
-              {w}: operations per second (longer is faster)
-            </figcaption>
-            <ul class="bar-list">
-              <For each={props.b.rows.filter((r) => r.workload === w)}>
-                {(r) => (
-                  <li class="bar-row">
-                    <span class="bar-name">{r.checker}</span>
-                    <span class="bar-track" aria-hidden="true">
-                      <span class="bar-fill" style={{ width: `${((r.ops_per_sec ?? 0) / max()) * 100}%` }} />
-                    </span>
-                    <span class="bar-value tabular">
-                      {r.ops_per_sec === null ? "no time recorded (not run or did not finish)" : `${n(Math.round(r.ops_per_sec))} ops/s`}
-                    </span>
-                  </li>
+      <p class="small muted">
+        Operations per second (higher is faster) and wall time per workload. No time recorded means the checker was
+        not run or did not finish.
+      </p>
+      <div class="table-scroll">
+        <table class="data-table bench">
+          <caption class="sr-only">Throughput per workload and checker</caption>
+          <thead>
+            <tr>
+              <th scope="col">Workload</th>
+              <th scope="col" class="num">
+                Operations
+              </th>
+              <For each={checkers()}>
+                {(c) => (
+                  <th scope="col" class="num">
+                    {c}
+                  </th>
                 )}
               </For>
-            </ul>
-          </figure>
-        )}
-      </For>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={workloads()}>
+              {(w) => (
+                <tr>
+                  <th scope="row" class="mono">
+                    {w}
+                  </th>
+                  <td class="tabular num">{n(props.b.rows.find((r) => r.workload === w)?.ops ?? 0)}</td>
+                  <For each={checkers()}>
+                    {(c) => {
+                      const r = row(w, c);
+                      return (
+                        <td class="tabular num">
+                          <Show
+                            when={r !== undefined && r.ops_per_sec !== null && r.seconds !== null ? r : null}
+                            fallback={<span class="muted">{r === undefined ? "" : "no time recorded"}</span>}
+                          >
+                            {(x) => (
+                              <>
+                                <span class="bench-rate">{n(Math.round(x().ops_per_sec ?? 0))}/s</span>
+                                <span class="bench-time">{secs(x().seconds ?? 0)}</span>
+                              </>
+                            )}
+                          </Show>
+                        </td>
+                      );
+                    }}
+                  </For>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </div>
       <p class="small muted">Machine: {props.b.machine}</p>
     </>
   );
@@ -251,13 +336,13 @@ export default function EvidenceView(): JSX.Element {
         <DataCard heading="Completeness" file="enumeration.json" check={enumerationCheck}>
           {(e) => <CompletenessBody e={e} />}
         </DataCard>
-        <DataCard heading="Planted bugs" file="planted.json" check={plantedCheck}>
-          {(p) => <PlantedBody p={p} />}
-        </DataCard>
         <DataCard heading="Agreement with Elle" file="elle.json" check={elleCheck}>
           {(e) => <ElleBody e={e} />}
         </DataCard>
-        <DataCard heading="Throughput per checker" file="bench.json" check={benchCheck}>
+        <DataCard heading="Planted bugs" file="planted.json" check={plantedCheck} wide>
+          {(p) => <PlantedBody p={p} />}
+        </DataCard>
+        <DataCard heading="Throughput per checker" file="bench.json" check={benchCheck} wide>
           {(b) => <BenchBody b={b} />}
         </DataCard>
       </div>

@@ -27,9 +27,9 @@ const LINE: Record<EdgeFamily, { dash: string; lineName: string }> = {
 };
 
 export const FAMILY_TEXT: Record<EdgeFamily, string> = {
-  ww: "write-write: the first transaction's write was overwritten by the second",
-  wr: "write-read: the second transaction read the first one's write",
-  rw: "read-write (anti-dependency): the second transaction overwrote what the first read",
+  ww: "write-write: the target transaction overwrote the source transaction's write",
+  wr: "write-read: the target transaction read the source transaction's write",
+  rw: "read-write (anti-dependency): the target transaction overwrote what the source transaction read",
   order: "order: real-time, process or session order",
 };
 

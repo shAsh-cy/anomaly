@@ -124,9 +124,9 @@ function narrateData(edge: WitnessEdge, ctx: NarrationContext): string[] {
     case "Realtime":
       return [`${f} completed before ${t} was invoked (real-time order).`];
     case "Process":
-      return [`${f} and ${t} ran on the same process, ${f} first (process order).`];
+      return [`${f} and ${t} ran on the same process, ${f} before ${t} (process order).`];
     case "Session":
-      return [`${f} and ${t} ran in the same session, ${f} first (session order).`];
+      return [`${f} and ${t} ran in the same session, ${f} before ${t} (session order).`];
   }
 }
 

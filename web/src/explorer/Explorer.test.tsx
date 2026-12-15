@@ -5,6 +5,9 @@ import { Explorer } from "./Explorer";
 import RibbonView from "../views/Ribbon";
 import { fixtureFetch } from "../test/fixtures";
 import { canvasCalls } from "../test/setup";
+import { anomalyOf, SCENARIOS } from "../test/fixtures";
+import { CycleViewer } from "./CycleViewer";
+import type { Op } from "../gen/types";
 
 function mount(overrides: Record<string, unknown> = {}) {
   vi.stubGlobal("fetch", fixtureFetch(overrides));
@@ -82,6 +85,7 @@ describe("Explorer", () => {
     expect(screen.getByText("This anomaly has no predicate edges")).toBeTruthy();
     fireEvent.click(screen.getByText("Fixture: a history with no anomalies"));
     await screen.findByText("The checker found no anomalies in this history");
+    expect(container.querySelector("table.verdicts")).not.toBeNull();
   });
 
   it("shows the ribbon for the selected predicate edge", async () => {
@@ -112,6 +116,17 @@ describe("Explorer", () => {
     await screen.findByText("G2-copy", { selector: ".chip" });
   });
 
+  it("clamps a long description behind a toggle", async () => {
+    const raw = (await (await fixtureFetch()("/data/scenarios/fx-predicate-miss.json")).json()) as Record<string, unknown>;
+    const { container } = mount({ "scenarios/fx-predicate-miss.json": { ...raw, description: "word ".repeat(60).trim() } });
+    const toggle = await screen.findByText("Show the full description");
+    expect(container.querySelector(".scenario-desc.is-clamped")).not.toBeNull();
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(container.querySelector(".scenario-desc.is-clamped")).toBeNull();
+    expect(screen.getByText("Show less")).toBeTruthy();
+  });
+
   it("shows designed states for missing and invalid data", async () => {
     mount({ "scenarios/index.json": undefined });
     vi.stubGlobal("fetch", () => Promise.resolve(new Response("", { status: 404 })));
@@ -135,5 +150,20 @@ describe("Explorer", () => {
     );
     const e = render(() => <Explorer state={createExplorerState()} onOpenRibbon={() => undefined} />);
     await e.findByText("Scenario file not found");
+  });
+});
+
+describe("CycleViewer for an anomaly that is not a cycle", () => {
+  it("shows the transactions and the checker's detail once", () => {
+    const base = anomalyOf(SCENARIOS.miss);
+    const anomaly = { ...base, class: { kind: "single" as const, which: "G1a" as const }, name: "G1a", edges: [], detail: "T3 read a failed write." };
+    const ops = new Map<number, Op>();
+    const { container } = render(() => (
+      <CycleViewer anomaly={anomaly} tables={[]} ops={ops} selected={0} onSelect={() => undefined} head={<h1>x</h1>} />
+    ));
+    expect(container.querySelectorAll(".txn-card")).toHaveLength(base.txns.length);
+    expect(screen.getAllByText("T3 read a failed write.")).toHaveLength(1);
+    expect(screen.getByText("Why this is an anomaly")).toBeTruthy();
+    expect(container.querySelector(".legend")).toBeNull();
   });
 });

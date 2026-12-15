@@ -78,7 +78,7 @@ export function MatrixTable(props: { matrix: Matrix }): JSX.Element {
 export default function MatrixView(): JSX.Element {
   const [data] = createResource(() => loadData("matrix.json", matrixCheck));
   return (
-    <div class="view-page">
+    <div class="view-page is-wide">
       <Card heading="Matrix: targets, anomaly classes and fault profiles">
         <Switch fallback={<EmptyState title="Loading matrix" />}>
           <Match when={data()?.status === "missing"}>
@@ -97,7 +97,11 @@ export default function MatrixView(): JSX.Element {
             {(m) => (
               <>
                 <MatrixTable matrix={m()} />
-                <p class="muted small">Hosted targets are shown as not run.</p>
+                <p class="muted small">
+                  A cell reads detected when the checker reported that class (or its process, session or real-time
+                  variant) in at least one run of the target, and not detected when it reported it in none. Detected is
+                  not a fault in itself: weak isolation levels allow some classes. Hosted targets are shown as not run.
+                </p>
                 <Provenance meta={m()} />
               </>
             )}
