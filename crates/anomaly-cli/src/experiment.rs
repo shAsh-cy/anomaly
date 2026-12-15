@@ -166,6 +166,14 @@ pub async fn c2(a: &C2Args, root: &Path) -> Result<i32> {
     let hist_dir = a.out.join("histories");
     std::fs::create_dir_all(&hist_dir)
         .with_context(|| format!("creating {}", hist_dir.display()))?;
+    // Histories kept by an earlier run would otherwise outlive the runs
+    // that kept them: only this run's headline histories stay.
+    for e in std::fs::read_dir(&hist_dir)? {
+        let p = e?.path();
+        if p.extension().is_some_and(|x| x == "jsonl") {
+            std::fs::remove_file(&p).with_context(|| format!("removing {}", p.display()))?;
+        }
+    }
     let mut runs = Vec::new();
     let mut aggs: BTreeMap<(String, String, String), Agg> = BTreeMap::new();
     let levels = [
