@@ -147,6 +147,18 @@ Installed after preflight: wasm-bindgen-cli 0.2.130 (matching the
   models (47 s, 0.9 GB). Missed: a full-history check of a 2-hour
   family A run.
 
+## Open P0 (fuzzing, 2026-12-15, second)
+
+The fuzz smoke stage of the fresh-clone `make full` found a second
+false positive at read-uncommitted
+(`fuzz/regressions/p0-upsert-chain-read-uncommitted.jsonl`): a
+transaction upserts a row twice and its second upsert returns a trace
+with another committed transaction's token between its own two tokens.
+The checker reports `internal`, which rules out read-uncommitted; the
+oracle finds a legal read-uncommitted schedule (the other write lands
+between the two, and only the final writes are installed, so there is no
+G0). Being fixed in the checker. C1 is not met until it is.
+
 ## Fuzzing P0 (2026-12-15, fixed)
 
 The `check_structured` fuzz target found a false positive at
