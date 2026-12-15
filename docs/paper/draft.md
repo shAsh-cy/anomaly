@@ -14,8 +14,9 @@ reads and writes of individual keys and scale to large histories. SQL
 transactions also read by predicate: a `WHERE` clause or an aggregate
 depends on rows it did not return, and Adya's definitions of the
 predicate classes (G2 as opposed to G2-item, for example) depend on those
-dependencies. Checkers that handle predicates do so by search (SAT or SMT)
-or by white-box access to the database.
+dependencies. The checkers that handle predicates found in a limited
+search (`docs/RELATED_WORK.md`) do so by search (SAT or SMT), by
+instrumenting statements, or by white-box access to the database.
 
 This draft describes Anomaly, which infers predicate dependencies without
 search by designing the workload so that the version a predicate read

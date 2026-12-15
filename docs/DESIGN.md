@@ -109,12 +109,12 @@ checker, not the definitions.
   arbitrary predicates, and Troubadour proves completeness. It is also
   exponential in the worst case and its cost depends on the solver. Anomaly
   restricts the workload instead, so that the unknowns are intervals and
-  inference is a linear pass; it gives up completeness for general
-  predicates (bounded ranges are sound but incomplete) and gains a
-  predictable cost and a proof per edge.
-- **Whole-table version-set reads (as TxCheck does).** Reading the whole
-  table, or instrumenting statements to recover the full version set a
-  predicate saw, removes the unknowns but costs a scan per predicate,
+  inference is polynomial, with no search; it gives up completeness for
+  general predicates (bounded ranges are sound but incomplete) and gains
+  a predictable cost and a proof per edge.
+- **Whole-table version-set reads or statement instrumentation (TxCheck
+  instruments statements).** Reading the whole table, or instrumenting
+  statements to recover the full version set a predicate saw, removes the unknowns but costs a scan per predicate,
   changes the workload's contention, and does not work through proxies or
   hosted services that only return query results. Anomaly infers the set
   from the result itself.
@@ -130,8 +130,8 @@ checker, not the definitions.
 - **PyO3 bindings.** Exposing the checker to Python adds a second build and
   a second API surface to keep in step with no consumer in this project;
   histories are files, so any language can produce them.
-- **A force-directed graph library.** Witness cycles have 2 to 8
-  transactions. A force layout is non-deterministic, moves while the
+- **A force-directed graph library.** Witness cycles are minimised and
+  have a few transactions. A force layout is non-deterministic, moves while the
   reader looks at it and adds a large dependency; a ring layout keeps cycle
   order readable. ADR 0003.
 - **Supabase as a target.** Excluded because its terms prohibit
