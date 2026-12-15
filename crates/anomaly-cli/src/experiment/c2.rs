@@ -339,6 +339,52 @@ mod tests {
         assert_eq!(j["serializable_classes"]["G2"], 2);
     }
 
+    /// The skew profile end to end on a local PostgreSQL cluster started
+    /// in a short scratch root (ADR 0014) and stopped at the end. No run
+    /// may violate the level's claimed model (R2).
+    #[test]
+    fn skew_profile_on_local_postgres() {
+        let Some(bin) = std::env::var_os("ANOMALY_PG_BIN") else {
+            eprintln!("skipping: ANOMALY_PG_BIN is not set");
+            return;
+        };
+        let root = std::env::temp_dir().join(format!("anomaly-c2pg-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join(".git")).unwrap();
+        let a = C2Args {
+            seeds: 1,
+            duration: Duration::from_secs(5),
+            max_txns: 30,
+            processes: 4,
+            skew_processes: 8,
+            profiles: vec![Profile::Skew],
+            out: root.join("out"),
+            command: "test".into(),
+        };
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let res = rt.block_on(c2(&a, &root));
+        let _ = std::process::Command::new(std::path::Path::new(&bin).join("pg_ctl"))
+            .args(["stop", "-m", "fast", "-D"])
+            .arg(root.join(".local-data/pg/main"))
+            .output();
+        assert_eq!(res.unwrap(), 0);
+        let r: Value =
+            serde_json::from_str(&std::fs::read_to_string(a.out.join("results.json")).unwrap())
+                .unwrap();
+        let runs = r["runs"].as_array().unwrap();
+        assert_eq!(runs.len(), 12);
+        for v in runs {
+            assert_eq!(v["run"]["profile"], "skew", "{v}");
+            assert_eq!(v["anomaly"]["claimed_violated"], false, "{v}");
+            assert!(v["classes"]["anomaly"].is_array(), "{v}");
+        }
+        assert_eq!(r["cells"].as_array().unwrap().len(), 6);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
     #[test]
     fn old_histories_are_removed() {
         let d = std::env::temp_dir().join(format!("anomaly-c2-{}", std::process::id()));
