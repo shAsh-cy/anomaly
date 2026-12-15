@@ -1,0 +1,131 @@
+{
+  "families": [
+    {
+      "completeness": 0.973,
+      "false_positives": 0,
+      "family": "c",
+      "histories": 985085,
+      "oracle_inconsistent": 977573,
+      "reported": 951180
+    }
+  ],
+  "generated_by": "anomaly enumerate --preset wide --json",
+  "histories": 985085,
+  "kept_violations": [],
+  "models": [
+    {
+      "both_inconsistent": 907443,
+      "checker_inconsistent": 907443,
+      "model": "read-uncommitted",
+      "oracle_inconsistent": 926073,
+      "oracle_too_large": 0,
+      "violations": 0
+    },
+    {
+      "both_inconsistent": 915783,
+      "checker_inconsistent": 915783,
+      "model": "read-committed",
+      "oracle_inconsistent": 936123,
+      "oracle_too_large": 0,
+      "violations": 0
+    },
+    {
+      "both_inconsistent": 923321,
+      "checker_inconsistent": 923321,
+      "model": "repeatable-read",
+      "oracle_inconsistent": 960369,
+      "oracle_too_large": 0,
+      "violations": 0
+    },
+    {
+      "both_inconsistent": 939660,
+      "checker_inconsistent": 939660,
+      "model": "snapshot-isolation",
+      "oracle_inconsistent": 967954,
+      "oracle_too_large": 0,
+      "violations": 0
+    },
+    {
+      "both_inconsistent": 939660,
+      "checker_inconsistent": 939660,
+      "model": "serializable",
+      "oracle_inconsistent": 967954,
+      "oracle_too_large": 0,
+      "violations": 0
+    },
+    {
+      "both_inconsistent": 939660,
+      "checker_inconsistent": 939660,
+      "model": "strong-session-snapshot-isolation",
+      "oracle_inconsistent": 967954,
+      "oracle_too_large": 0,
+      "violations": 0
+    },
+    {
+      "both_inconsistent": 939660,
+      "checker_inconsistent": 939660,
+      "model": "strong-session-serializable",
+      "oracle_inconsistent": 967954,
+      "oracle_too_large": 0,
+      "violations": 0
+    },
+    {
+      "both_inconsistent": 951180,
+      "checker_inconsistent": 951180,
+      "model": "strict-serializable",
+      "oracle_inconsistent": 977573,
+      "oracle_too_large": 0,
+      "violations": 0
+    }
+  ],
+  "source": {
+    "bounds": [
+      {
+        "name": "transactions after setup",
+        "value": 3
+      },
+      {
+        "name": "rows",
+        "value": 1
+      },
+      {
+        "name": "max micro-operations per transaction",
+        "value": 2
+      },
+      {
+        "name": "attr values",
+        "value": 2
+      },
+      {
+        "name": "predicates",
+        "value": 1
+      },
+      {
+        "name": "operation kinds",
+        "value": 4
+      },
+      {
+        "name": "outcomes",
+        "value": 1
+      },
+      {
+        "name": "setup transaction",
+        "value": 1
+      },
+      {
+        "name": "serial layouts",
+        "value": 0
+      },
+      {
+        "name": "max trace length",
+        "value": 2
+      }
+    ],
+    "kind": "preset",
+    "preset": "wide"
+  },
+  "timing": {
+    "wall_seconds": 139.577
+  },
+  "violations": 0
+}

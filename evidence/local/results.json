@@ -1,0 +1,1571 @@
+{
+  "generated_by": "anomaly experiment local --targets sqlite,turso,turso-mvcc --workloads b,c,d,e-d --seeds 3 --duration 20s --max-txns 300 --out evidence/local",
+  "runs": [
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 391,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "sqlite-ser",
+        "seed": 0,
+        "target": "sqlite",
+        "workload": "b"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 291,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "sqlite-ser",
+        "seed": 1,
+        "target": "sqlite",
+        "workload": "b"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 392,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "sqlite-ser",
+        "seed": 2,
+        "target": "sqlite",
+        "workload": "b"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 2035,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "sqlite-ser",
+        "seed": 0,
+        "target": "sqlite",
+        "workload": "c"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 1716,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "sqlite-ser",
+        "seed": 1,
+        "target": "sqlite",
+        "workload": "c"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 2008,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "sqlite-ser",
+        "seed": 2,
+        "target": "sqlite",
+        "workload": "c"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 24,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "sqlite-ser",
+        "seed": 0,
+        "target": "sqlite",
+        "workload": "d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 21,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "sqlite-ser",
+        "seed": 1,
+        "target": "sqlite",
+        "workload": "d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 21,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "sqlite-ser",
+        "seed": 2,
+        "target": "sqlite",
+        "workload": "d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 28,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "sqlite-ser",
+        "seed": 0,
+        "target": "sqlite",
+        "workload": "e-d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 43,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "sqlite-ser",
+        "seed": 1,
+        "target": "sqlite",
+        "workload": "e-d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 16,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "sqlite-ser",
+        "seed": 2,
+        "target": "sqlite",
+        "workload": "e-d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 401,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-ser",
+        "seed": 0,
+        "target": "turso",
+        "workload": "b"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 292,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-ser",
+        "seed": 1,
+        "target": "turso",
+        "workload": "b"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 386,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-ser",
+        "seed": 2,
+        "target": "turso",
+        "workload": "b"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 2037,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-ser",
+        "seed": 0,
+        "target": "turso",
+        "workload": "c"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 1779,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-ser",
+        "seed": 1,
+        "target": "turso",
+        "workload": "c"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 1879,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-ser",
+        "seed": 2,
+        "target": "turso",
+        "workload": "c"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 37,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-ser",
+        "seed": 0,
+        "target": "turso",
+        "workload": "d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 32,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-ser",
+        "seed": 1,
+        "target": "turso",
+        "workload": "d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 24,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-ser",
+        "seed": 2,
+        "target": "turso",
+        "workload": "d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 24,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-ser",
+        "seed": 0,
+        "target": "turso",
+        "workload": "e-d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 37,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-ser",
+        "seed": 1,
+        "target": "turso",
+        "workload": "e-d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 16,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-ser",
+        "seed": 2,
+        "target": "turso",
+        "workload": "e-d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 662,
+        "serializable_classes": [
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-mvcc-si",
+        "seed": 0,
+        "target": "turso-mvcc",
+        "workload": "b"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 754,
+        "serializable_classes": [
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-mvcc-si",
+        "seed": 1,
+        "target": "turso-mvcc",
+        "workload": "b"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 700,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-mvcc-si",
+        "seed": 2,
+        "target": "turso-mvcc",
+        "workload": "b"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 495,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-mvcc-si",
+        "seed": 0,
+        "target": "turso-mvcc",
+        "workload": "c"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 771,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-mvcc-si",
+        "seed": 1,
+        "target": "turso-mvcc",
+        "workload": "c"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 878,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-mvcc-si",
+        "seed": 2,
+        "target": "turso-mvcc",
+        "workload": "c"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 11,
+        "serializable_classes": [
+          "G2"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-mvcc-si",
+        "seed": 0,
+        "target": "turso-mvcc",
+        "workload": "d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 16,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-mvcc-si",
+        "seed": 1,
+        "target": "turso-mvcc",
+        "workload": "d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 15,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-mvcc-si",
+        "seed": 2,
+        "target": "turso-mvcc",
+        "workload": "d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 6,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-mvcc-si",
+        "seed": 0,
+        "target": "turso-mvcc",
+        "workload": "e-d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 1,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-mvcc-si",
+        "seed": 1,
+        "target": "turso-mvcc",
+        "workload": "e-d"
+      },
+      "txns": 300
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 3,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 600,
+      "run": {
+        "label": "turso-mvcc-si",
+        "seed": 2,
+        "target": "turso-mvcc",
+        "workload": "e-d"
+      },
+      "txns": 300
+    }
+  ]
+}

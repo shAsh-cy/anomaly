@@ -1,0 +1,1847 @@
+{
+  "adya": "adya 0.1.0",
+  "disagreements": [
+    {
+      "adya": "invalid",
+      "adya_anomalies": [
+        "G2-item"
+      ],
+      "anomaly": false,
+      "anomaly_classes": [],
+      "elle": "not-run",
+      "file": null,
+      "model": "repeatable-read",
+      "seed": 1,
+      "source": "refdb-si"
+    },
+    {
+      "adya": "invalid",
+      "adya_anomalies": [
+        "G2-item"
+      ],
+      "anomaly": false,
+      "anomaly_classes": [],
+      "elle": "not-run",
+      "file": null,
+      "model": "repeatable-read",
+      "seed": 2,
+      "source": "refdb-si"
+    },
+    {
+      "adya": "invalid",
+      "adya_anomalies": [
+        "G2-item"
+      ],
+      "anomaly": false,
+      "anomaly_classes": [],
+      "elle": "not-run",
+      "file": null,
+      "model": "repeatable-read",
+      "seed": 3,
+      "source": "refdb-si"
+    },
+    {
+      "adya": "invalid",
+      "adya_anomalies": [
+        "G2-item"
+      ],
+      "anomaly": false,
+      "anomaly_classes": [],
+      "elle": "not-run",
+      "file": null,
+      "model": "serializable",
+      "seed": 3,
+      "source": "refdb-si"
+    },
+    {
+      "adya": "invalid",
+      "adya_anomalies": [
+        "G2-item"
+      ],
+      "anomaly": false,
+      "anomaly_classes": [],
+      "elle": "not-run",
+      "file": null,
+      "model": "repeatable-read",
+      "seed": 4,
+      "source": "refdb-si"
+    },
+    {
+      "adya": "invalid",
+      "adya_anomalies": [
+        "G2-item"
+      ],
+      "anomaly": false,
+      "anomaly_classes": [],
+      "elle": "not-run",
+      "file": null,
+      "model": "repeatable-read",
+      "seed": 5,
+      "source": "refdb-si"
+    },
+    {
+      "adya": "invalid",
+      "adya_anomalies": [
+        "G2-item"
+      ],
+      "anomaly": false,
+      "anomaly_classes": [],
+      "elle": "not-run",
+      "file": null,
+      "model": "repeatable-read",
+      "seed": 7,
+      "source": "refdb-si"
+    },
+    {
+      "adya": "invalid",
+      "adya_anomalies": [
+        "G2-item"
+      ],
+      "anomaly": false,
+      "anomaly_classes": [],
+      "elle": "not-run",
+      "file": null,
+      "model": "repeatable-read",
+      "seed": 9,
+      "source": "refdb-si"
+    },
+    {
+      "adya": "invalid",
+      "adya_anomalies": [
+        "G2-item"
+      ],
+      "anomaly": false,
+      "anomaly_classes": [],
+      "elle": "not-run",
+      "file": null,
+      "model": "repeatable-read",
+      "seed": 16,
+      "source": "refdb-si"
+    },
+    {
+      "adya": "invalid",
+      "adya_anomalies": [
+        "G2-item"
+      ],
+      "anomaly": false,
+      "anomaly_classes": [],
+      "elle": "not-run",
+      "file": null,
+      "model": "repeatable-read",
+      "seed": 17,
+      "source": "refdb-si"
+    },
+    {
+      "adya": "invalid",
+      "adya_anomalies": [
+        "G2-item"
+      ],
+      "anomaly": false,
+      "anomaly_classes": [],
+      "elle": "not-run",
+      "file": "evidence/differential/pg/pg-rr-d-seed0.jsonl",
+      "model": "repeatable-read",
+      "seed": null,
+      "source": "postgres-rr"
+    },
+    {
+      "adya": "invalid",
+      "adya_anomalies": [
+        "G2-item"
+      ],
+      "anomaly": false,
+      "anomaly_classes": [],
+      "elle": "not-run",
+      "file": "evidence/differential/pg/pg-rr-d-seed2.jsonl",
+      "model": "repeatable-read",
+      "seed": null,
+      "source": "postgres-rr"
+    }
+  ],
+  "elle": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+  "generated_by": "anomaly differential --seeds 20 --budget 100 --out evidence/differential evidence/differential/pg/pg-rc-d-seed0.jsonl evidence/differential/pg/pg-rc-d-seed1.jsonl evidence/differential/pg/pg-rc-d-seed2.jsonl evidence/differential/pg/pg-rr-d-seed0.jsonl evidence/differential/pg/pg-rr-d-seed1.jsonl evidence/differential/pg/pg-rr-d-seed2.jsonl evidence/differential/pg/pg-ser-d-seed0.jsonl evidence/differential/pg/pg-ser-d-seed1.jsonl evidence/differential/pg/pg-ser-d-seed2.jsonl",
+  "histories": [
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate-process",
+        "G-nonadjacent-predicate-session",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2",
+        "G2-item",
+        "G2-realtime"
+      ],
+      "file": null,
+      "seed": 0,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G-single-process",
+        "G-single-session",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2",
+        "G2-item",
+        "G2-item-process",
+        "G2-item-session"
+      ],
+      "file": null,
+      "seed": 1,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G-single-predicate-process",
+        "G-single-predicate-session",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 2,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 3,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G1c-realtime",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 4,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 5,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 6,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 7,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 8,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-nonadjacent-realtime",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 9,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-single",
+        "G-single-predicate",
+        "G-single-predicate-realtime",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G1c-realtime",
+        "G2",
+        "G2-item",
+        "G2-process",
+        "G2-session"
+      ],
+      "file": null,
+      "seed": 10,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 11,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 12,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G1c-process",
+        "G1c-session",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 13,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 14,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 15,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-nonadjacent-predicate-process",
+        "G-nonadjacent-predicate-session",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G1c-process",
+        "G1c-session",
+        "G2",
+        "G2-item",
+        "G2-process",
+        "G2-session"
+      ],
+      "file": null,
+      "seed": 16,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 17,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 18,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-single",
+        "G-single-predicate",
+        "G1a",
+        "G1b",
+        "G1c",
+        "G2-item",
+        "G2-process",
+        "G2-session"
+      ],
+      "file": null,
+      "seed": 19,
+      "source": "refdb-ru"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-nonadjacent-process",
+        "G-nonadjacent-session",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 0,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item",
+        "G2-process",
+        "G2-session"
+      ],
+      "file": null,
+      "seed": 1,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent-predicate",
+        "G-nonadjacent-predicate-process",
+        "G-nonadjacent-predicate-session",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item",
+        "G2-realtime"
+      ],
+      "file": null,
+      "seed": 2,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 3,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate-process",
+        "G-nonadjacent-predicate-session",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 4,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 5,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 6,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 7,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 8,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-nonadjacent-realtime",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 9,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-nonadjacent-predicate-process",
+        "G-nonadjacent-predicate-session",
+        "G-nonadjacent-realtime",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item",
+        "G2-item-process",
+        "G2-item-session"
+      ],
+      "file": null,
+      "seed": 10,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 11,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 12,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 13,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-single",
+        "G-single-predicate",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 14,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate-process",
+        "G-nonadjacent-predicate-session",
+        "G-nonadjacent-process",
+        "G-nonadjacent-session",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 15,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-nonadjacent-predicate-process",
+        "G-nonadjacent-predicate-session",
+        "G-nonadjacent-realtime",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 16,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 17,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G-single-predicate-realtime",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 18,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G-nonadjacent",
+        "G-nonadjacent-predicate",
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 19,
+      "source": "refdb-rc"
+    },
+    {
+      "classes": [
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 0,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2",
+        "G2-process",
+        "G2-session"
+      ],
+      "file": null,
+      "seed": 1,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2"
+      ],
+      "file": null,
+      "seed": 2,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2-process",
+        "G2-session"
+      ],
+      "file": null,
+      "seed": 3,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2"
+      ],
+      "file": null,
+      "seed": 4,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2"
+      ],
+      "file": null,
+      "seed": 5,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2",
+        "G2-item",
+        "G2-process",
+        "G2-session"
+      ],
+      "file": null,
+      "seed": 6,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2"
+      ],
+      "file": null,
+      "seed": 7,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 8,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2"
+      ],
+      "file": null,
+      "seed": 9,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 10,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 11,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 12,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 13,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2",
+        "G2-item",
+        "G2-process",
+        "G2-session"
+      ],
+      "file": null,
+      "seed": 14,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2",
+        "G2-item"
+      ],
+      "file": null,
+      "seed": 15,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2"
+      ],
+      "file": null,
+      "seed": 16,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2",
+        "G2-item-process",
+        "G2-item-session",
+        "G2-realtime"
+      ],
+      "file": null,
+      "seed": 17,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2-item",
+        "G2-process",
+        "G2-session"
+      ],
+      "file": null,
+      "seed": 18,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [
+        "G2-realtime"
+      ],
+      "file": null,
+      "seed": 19,
+      "source": "refdb-si"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 0,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 1,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 2,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 3,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 4,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 5,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 6,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 7,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 8,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 9,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 10,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 11,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 12,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 13,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 14,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 15,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 16,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 17,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 18,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 19,
+      "source": "refdb-ssi"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 0,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 1,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 2,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 3,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 4,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 5,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 6,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 7,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 8,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 9,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 10,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 11,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 12,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 13,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 14,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 15,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 16,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 17,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 18,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [],
+      "file": null,
+      "seed": 19,
+      "source": "refdb-s2pl"
+    },
+    {
+      "classes": [
+        "G-single",
+        "G-single-predicate",
+        "G2",
+        "G2-item"
+      ],
+      "file": "evidence/differential/pg/pg-rc-d-seed0.jsonl",
+      "seed": null,
+      "source": "postgres-rc"
+    },
+    {
+      "classes": [],
+      "file": "evidence/differential/pg/pg-rc-d-seed1.jsonl",
+      "seed": null,
+      "source": "postgres-rc"
+    },
+    {
+      "classes": [
+        "G-single",
+        "G2-item"
+      ],
+      "file": "evidence/differential/pg/pg-rc-d-seed2.jsonl",
+      "seed": null,
+      "source": "postgres-rc"
+    },
+    {
+      "classes": [
+        "G2",
+        "G2-item-realtime"
+      ],
+      "file": "evidence/differential/pg/pg-rr-d-seed0.jsonl",
+      "seed": null,
+      "source": "postgres-rr"
+    },
+    {
+      "classes": [
+        "G2-item",
+        "G2-process",
+        "G2-session"
+      ],
+      "file": "evidence/differential/pg/pg-rr-d-seed1.jsonl",
+      "seed": null,
+      "source": "postgres-rr"
+    },
+    {
+      "classes": [
+        "G2",
+        "G2-process",
+        "G2-realtime",
+        "G2-session"
+      ],
+      "file": "evidence/differential/pg/pg-rr-d-seed2.jsonl",
+      "seed": null,
+      "source": "postgres-rr"
+    },
+    {
+      "classes": [],
+      "file": "evidence/differential/pg/pg-ser-d-seed0.jsonl",
+      "seed": null,
+      "source": "postgres-ser"
+    },
+    {
+      "classes": [],
+      "file": "evidence/differential/pg/pg-ser-d-seed1.jsonl",
+      "seed": null,
+      "source": "postgres-ser"
+    },
+    {
+      "classes": [],
+      "file": "evidence/differential/pg/pg-ser-d-seed2.jsonl",
+      "seed": null,
+      "source": "postgres-ser"
+    }
+  ],
+  "rows": [
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "read-committed",
+      "source": "postgres-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "read-uncommitted",
+      "source": "postgres-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "repeatable-read",
+      "source": "postgres-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "serializable",
+      "source": "postgres-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "snapshot-isolation",
+      "source": "postgres-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "strict-serializable",
+      "source": "postgres-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "strong-session-serializable",
+      "source": "postgres-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "strong-session-snapshot-isolation",
+      "source": "postgres-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "read-committed",
+      "source": "postgres-rr"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "read-uncommitted",
+      "source": "postgres-rr"
+    },
+    {
+      "adya_only": 2,
+      "adya_unknown_or_error": 0,
+      "agree": 1,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "repeatable-read",
+      "source": "postgres-rr"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "serializable",
+      "source": "postgres-rr"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "snapshot-isolation",
+      "source": "postgres-rr"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "strict-serializable",
+      "source": "postgres-rr"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "strong-session-serializable",
+      "source": "postgres-rr"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "strong-session-snapshot-isolation",
+      "source": "postgres-rr"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "read-committed",
+      "source": "postgres-ser"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "read-uncommitted",
+      "source": "postgres-ser"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "repeatable-read",
+      "source": "postgres-ser"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "serializable",
+      "source": "postgres-ser"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "snapshot-isolation",
+      "source": "postgres-ser"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "strict-serializable",
+      "source": "postgres-ser"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "strong-session-serializable",
+      "source": "postgres-ser"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 3,
+      "anomaly_only": 0,
+      "histories": 3,
+      "model": "strong-session-snapshot-isolation",
+      "source": "postgres-ser"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "read-committed",
+      "source": "refdb-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "read-uncommitted",
+      "source": "refdb-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "repeatable-read",
+      "source": "refdb-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "serializable",
+      "source": "refdb-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "snapshot-isolation",
+      "source": "refdb-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strict-serializable",
+      "source": "refdb-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strong-session-serializable",
+      "source": "refdb-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strong-session-snapshot-isolation",
+      "source": "refdb-rc"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "read-committed",
+      "source": "refdb-ru"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "read-uncommitted",
+      "source": "refdb-ru"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "repeatable-read",
+      "source": "refdb-ru"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "serializable",
+      "source": "refdb-ru"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "snapshot-isolation",
+      "source": "refdb-ru"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strict-serializable",
+      "source": "refdb-ru"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strong-session-serializable",
+      "source": "refdb-ru"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strong-session-snapshot-isolation",
+      "source": "refdb-ru"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "read-committed",
+      "source": "refdb-s2pl"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "read-uncommitted",
+      "source": "refdb-s2pl"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "repeatable-read",
+      "source": "refdb-s2pl"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "serializable",
+      "source": "refdb-s2pl"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "snapshot-isolation",
+      "source": "refdb-s2pl"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strict-serializable",
+      "source": "refdb-s2pl"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strong-session-serializable",
+      "source": "refdb-s2pl"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strong-session-snapshot-isolation",
+      "source": "refdb-s2pl"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "read-committed",
+      "source": "refdb-si"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "read-uncommitted",
+      "source": "refdb-si"
+    },
+    {
+      "adya_only": 9,
+      "adya_unknown_or_error": 0,
+      "agree": 11,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "repeatable-read",
+      "source": "refdb-si"
+    },
+    {
+      "adya_only": 1,
+      "adya_unknown_or_error": 0,
+      "agree": 19,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "serializable",
+      "source": "refdb-si"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "snapshot-isolation",
+      "source": "refdb-si"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strict-serializable",
+      "source": "refdb-si"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strong-session-serializable",
+      "source": "refdb-si"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strong-session-snapshot-isolation",
+      "source": "refdb-si"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "read-committed",
+      "source": "refdb-ssi"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "read-uncommitted",
+      "source": "refdb-ssi"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "repeatable-read",
+      "source": "refdb-ssi"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "serializable",
+      "source": "refdb-ssi"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "snapshot-isolation",
+      "source": "refdb-ssi"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strict-serializable",
+      "source": "refdb-ssi"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strong-session-serializable",
+      "source": "refdb-ssi"
+    },
+    {
+      "adya_only": 0,
+      "adya_unknown_or_error": 0,
+      "agree": 20,
+      "anomaly_only": 0,
+      "histories": 20,
+      "model": "strong-session-snapshot-isolation",
+      "source": "refdb-ssi"
+    }
+  ]
+}

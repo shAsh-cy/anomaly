@@ -1,0 +1,6418 @@
+{
+  "adya": "adya 0.1.0",
+  "elle": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+  "generated_by": "anomaly experiment c2 --seeds 10 --duration 30s --max-txns 100 --processes 4 --out evidence/c2",
+  "params": {
+    "duration_seconds": 30,
+    "max_txns": 100,
+    "processes": 4,
+    "seeds": 10
+  },
+  "runs": [
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 269,
+        "serializable_classes": [
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 0,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 87,
+        "serializable_classes": [
+          "G-single",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 1,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 295,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 2,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-nonadjacent-process",
+          "G-nonadjacent-session",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 239,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 3,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-single",
+          "G2",
+          "G2-item",
+          "internal-predicate"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 297,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-single",
+          "G2",
+          "G2-item",
+          "internal-predicate"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 4,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 70,
+        "serializable_classes": [
+          "G2"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 5,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item",
+          "internal-predicate"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 293,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item",
+          "internal-predicate"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 6,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 173,
+        "serializable_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 7,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 249,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 8,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-nonadjacent-process",
+          "G-nonadjacent-session",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 193,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 9,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 222,
+        "serializable_classes": [
+          "G-single",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 0,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G2"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 67,
+        "serializable_classes": [
+          "G-single",
+          "G2"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 1,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 212,
+        "serializable_classes": [
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 2,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate-process",
+          "G-nonadjacent-predicate-session",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 191,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 3,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-nonadjacent-predicate-process",
+          "G-nonadjacent-predicate-session",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 367,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 4,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 60,
+        "serializable_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 5,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 300,
+        "serializable_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 6,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 194,
+        "serializable_classes": [
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 7,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item",
+          "G2-item-realtime",
+          "G2-realtime"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 154,
+        "serializable_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 8,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-single",
+          "G2",
+          "G2-item",
+          "G2-item-realtime",
+          "G2-process",
+          "G2-session"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 155,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-single",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rc",
+        "seed": 9,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 171,
+        "serializable_classes": [
+          "G2"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 0,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 46,
+        "serializable_classes": [
+          "G2"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 1,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item",
+          "G2-item-process",
+          "G2-item-session"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 181,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 2,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 94,
+        "serializable_classes": [
+          "G2"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 3,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item",
+          "G2-item-process",
+          "G2-item-session"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 132,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 4,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 86,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 5,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 152,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 6,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 103,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 7,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item",
+          "G2-realtime"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 60,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 8,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 84,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 9,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 132,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 0,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 44,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 1,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item",
+          "G2-item-realtime"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 182,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 2,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 151,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 3,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 104,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 4,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 60,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 5,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 123,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 6,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 71,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 7,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 79,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 8,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 94,
+        "serializable_classes": [
+          "G2"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "history": "histories/pg-rr-a-unindexed-seed9.jsonl",
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "rr",
+        "seed": 9,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 80,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 0,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 37,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 1,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 44,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 2,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 44,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 3,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 74,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 4,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 43,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 5,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 97,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 6,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 53,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 7,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 59,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 8,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 35,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 9,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 94,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 0,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 47,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 1,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 111,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 2,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 36,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 3,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 150,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 4,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 83,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 5,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 79,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 6,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 70,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 7,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 41,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 8,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 54,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "a",
+        "level": "ser",
+        "seed": 9,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 310,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 0,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item",
+          "G2-item-process",
+          "G2-item-session"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 194,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 1,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 122,
+        "serializable_classes": [
+          "G-single",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 2,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 233,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 3,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 176,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 4,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 126,
+        "serializable_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 5,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 196,
+        "serializable_classes": [
+          "G-single",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 6,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 99,
+        "serializable_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 7,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 151,
+        "serializable_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 8,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent-predicate",
+          "G-nonadjacent-process",
+          "G-nonadjacent-session",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 227,
+        "serializable_classes": [
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 9,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 144,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 0,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 131,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 1,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 149,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 2,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item",
+            "internal",
+            "lost-update"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item",
+          "G2-realtime"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 212,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 3,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 165,
+        "serializable_classes": [
+          "G-single",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 4,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent-predicate-process",
+          "G-nonadjacent-predicate-session",
+          "G-single-predicate",
+          "G2"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 80,
+        "serializable_classes": [
+          "G-single-predicate",
+          "G2"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "history": "histories/pg-rc-c-unindexed-seed5.jsonl",
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 5,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G2",
+          "G2-item",
+          "G2-item-process",
+          "G2-item-session"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 155,
+        "serializable_classes": [
+          "G-single",
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 6,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G-single-predicate"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 104,
+        "serializable_classes": [
+          "G-single",
+          "G-single-predicate"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 7,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 148,
+        "serializable_classes": [
+          "G-single",
+          "G-single-predicate",
+          "G2"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 8,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G-single-item",
+            "internal"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-nonadjacent-process",
+          "G-nonadjacent-session",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item",
+          "internal-predicate"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 202,
+        "serializable_classes": [
+          "G-nonadjacent",
+          "G-nonadjacent-predicate",
+          "G-single",
+          "G-single-predicate",
+          "G2",
+          "G2-item",
+          "internal-predicate"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "read-committed",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rc",
+        "seed": 9,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 87,
+        "serializable_classes": [
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 0,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 83,
+        "serializable_classes": [
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 1,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 60,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 2,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item",
+          "G2-item-process",
+          "G2-item-session"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 120,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 3,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 75,
+        "serializable_classes": [
+          "G2"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "history": "histories/pg-rr-c-indexed-seed4.jsonl",
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 4,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 83,
+        "serializable_classes": [
+          "G2"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "history": "histories/pg-rr-c-indexed-seed5.jsonl",
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 5,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 99,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 6,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 75,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 7,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 86,
+        "serializable_classes": [
+          "G2"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "history": "histories/pg-rr-c-indexed-seed8.jsonl",
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 8,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 134,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 9,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item",
+          "G2-process",
+          "G2-session"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 121,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 0,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 99,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 1,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 70,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 2,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 164,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 3,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2-process",
+          "G2-session"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 89,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 4,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 100,
+        "serializable_classes": [
+          "G2"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "history": "histories/pg-rr-c-unindexed-seed5.jsonl",
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 5,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 118,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 6,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 83,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 7,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 127,
+        "serializable_classes": [
+          "G2"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 8,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [
+            "G2-item"
+          ],
+          "note": "",
+          "status": "invalid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [
+          "G2",
+          "G2-item",
+          "G2-item-process",
+          "G2-item-session",
+          "G2-process",
+          "G2-session"
+        ],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 157,
+        "serializable_classes": [
+          "G2",
+          "G2-item"
+        ],
+        "serializable_violated": true
+      },
+      "claimed_model": "snapshot-isolation",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "rr",
+        "seed": 9,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 79,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 0,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 88,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 1,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 41,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 2,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 51,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 3,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 73,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 4,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 63,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 5,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 62,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 6,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 36,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 7,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 95,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 8,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 68,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 9,
+        "stop": "transaction limit reached",
+        "variant": "indexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 66,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 0,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 75,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 1,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 47,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 2,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 19,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 3,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 95,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 4,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 66,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 5,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 61,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 6,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 46,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 7,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 70,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 8,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    },
+    {
+      "adya": {
+        "claimed": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "",
+          "status": "valid"
+        }
+      },
+      "anomaly": {
+        "all_classes": [],
+        "claimed_classes": [],
+        "claimed_violated": false,
+        "predicate_edges": 62,
+        "serializable_classes": [],
+        "serializable_violated": false
+      },
+      "claimed_model": "serializable",
+      "elle": {
+        "claimed": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        },
+        "serializable": {
+          "anomalies": [],
+          "note": "elle-cli not installed (ANOMALY_ELLE_JAR unset)",
+          "status": "not-run"
+        }
+      },
+      "ops": 200,
+      "run": {
+        "family": "c",
+        "level": "ser",
+        "seed": 9,
+        "stop": "transaction limit reached",
+        "variant": "unindexed"
+      },
+      "txns": 100
+    }
+  ],
+  "table": [
+    {
+      "counts": {
+        "adya_claimed": 0,
+        "adya_claimed_not_run": 0,
+        "adya_serializable": 10,
+        "adya_serializable_not_run": 0,
+        "anomaly_claimed": 0,
+        "anomaly_serializable": 10,
+        "elle_claimed": 0,
+        "elle_claimed_not_run": 10,
+        "elle_serializable": 0,
+        "elle_serializable_not_run": 10,
+        "headline": 0
+      },
+      "family": "a",
+      "level": "rc",
+      "runs": 10,
+      "serializable_classes": {
+        "G-nonadjacent": 6,
+        "G-nonadjacent-predicate": 6,
+        "G-single": 9,
+        "G-single-predicate": 7,
+        "G2": 10,
+        "G2-item": 9,
+        "internal-predicate": 2
+      },
+      "variant": "indexed"
+    },
+    {
+      "counts": {
+        "adya_claimed": 0,
+        "adya_claimed_not_run": 0,
+        "adya_serializable": 10,
+        "adya_serializable_not_run": 0,
+        "anomaly_claimed": 0,
+        "anomaly_serializable": 10,
+        "elle_claimed": 0,
+        "elle_claimed_not_run": 10,
+        "elle_serializable": 0,
+        "elle_serializable_not_run": 10,
+        "headline": 0
+      },
+      "family": "a",
+      "level": "rc",
+      "runs": 10,
+      "serializable_classes": {
+        "G-nonadjacent": 3,
+        "G-nonadjacent-predicate": 3,
+        "G-single": 10,
+        "G-single-predicate": 7,
+        "G2": 8,
+        "G2-item": 9
+      },
+      "variant": "unindexed"
+    },
+    {
+      "counts": {
+        "adya_claimed": 0,
+        "adya_claimed_not_run": 0,
+        "adya_serializable": 9,
+        "adya_serializable_not_run": 0,
+        "anomaly_claimed": 0,
+        "anomaly_serializable": 9,
+        "elle_claimed": 0,
+        "elle_claimed_not_run": 10,
+        "elle_serializable": 0,
+        "elle_serializable_not_run": 10,
+        "headline": 0
+      },
+      "family": "a",
+      "level": "rr",
+      "runs": 10,
+      "serializable_classes": {
+        "G2": 9,
+        "G2-item": 6
+      },
+      "variant": "indexed"
+    },
+    {
+      "counts": {
+        "adya_claimed": 0,
+        "adya_claimed_not_run": 0,
+        "adya_serializable": 6,
+        "adya_serializable_not_run": 0,
+        "anomaly_claimed": 0,
+        "anomaly_serializable": 7,
+        "elle_claimed": 0,
+        "elle_claimed_not_run": 10,
+        "elle_serializable": 0,
+        "elle_serializable_not_run": 10,
+        "headline": 1
+      },
+      "family": "a",
+      "level": "rr",
+      "runs": 10,
+      "serializable_classes": {
+        "G2": 7,
+        "G2-item": 6
+      },
+      "variant": "unindexed"
+    },
+    {
+      "counts": {
+        "adya_claimed": 0,
+        "adya_claimed_not_run": 0,
+        "adya_serializable": 0,
+        "adya_serializable_not_run": 0,
+        "anomaly_claimed": 0,
+        "anomaly_serializable": 0,
+        "elle_claimed": 0,
+        "elle_claimed_not_run": 10,
+        "elle_serializable": 0,
+        "elle_serializable_not_run": 10,
+        "headline": 0
+      },
+      "family": "a",
+      "level": "ser",
+      "runs": 10,
+      "serializable_classes": {},
+      "variant": "indexed"
+    },
+    {
+      "counts": {
+        "adya_claimed": 0,
+        "adya_claimed_not_run": 0,
+        "adya_serializable": 0,
+        "adya_serializable_not_run": 0,
+        "anomaly_claimed": 0,
+        "anomaly_serializable": 0,
+        "elle_claimed": 0,
+        "elle_claimed_not_run": 10,
+        "elle_serializable": 0,
+        "elle_serializable_not_run": 10,
+        "headline": 0
+      },
+      "family": "a",
+      "level": "ser",
+      "runs": 10,
+      "serializable_classes": {},
+      "variant": "unindexed"
+    },
+    {
+      "counts": {
+        "adya_claimed": 0,
+        "adya_claimed_not_run": 0,
+        "adya_serializable": 10,
+        "adya_serializable_not_run": 0,
+        "anomaly_claimed": 0,
+        "anomaly_serializable": 10,
+        "elle_claimed": 0,
+        "elle_claimed_not_run": 10,
+        "elle_serializable": 0,
+        "elle_serializable_not_run": 10,
+        "headline": 0
+      },
+      "family": "c",
+      "level": "rc",
+      "runs": 10,
+      "serializable_classes": {
+        "G-nonadjacent": 4,
+        "G-nonadjacent-predicate": 3,
+        "G-single": 10,
+        "G-single-predicate": 8,
+        "G2": 9,
+        "G2-item": 10
+      },
+      "variant": "indexed"
+    },
+    {
+      "counts": {
+        "adya_claimed": 0,
+        "adya_claimed_not_run": 0,
+        "adya_serializable": 9,
+        "adya_serializable_not_run": 0,
+        "anomaly_claimed": 0,
+        "anomaly_serializable": 10,
+        "elle_claimed": 0,
+        "elle_claimed_not_run": 10,
+        "elle_serializable": 0,
+        "elle_serializable_not_run": 10,
+        "headline": 1
+      },
+      "family": "c",
+      "level": "rc",
+      "runs": 10,
+      "serializable_classes": {
+        "G-nonadjacent": 5,
+        "G-nonadjacent-predicate": 4,
+        "G-single": 9,
+        "G-single-predicate": 8,
+        "G2": 9,
+        "G2-item": 7,
+        "internal-predicate": 1
+      },
+      "variant": "unindexed"
+    },
+    {
+      "counts": {
+        "adya_claimed": 0,
+        "adya_claimed_not_run": 0,
+        "adya_serializable": 5,
+        "adya_serializable_not_run": 0,
+        "anomaly_claimed": 0,
+        "anomaly_serializable": 8,
+        "elle_claimed": 0,
+        "elle_claimed_not_run": 10,
+        "elle_serializable": 0,
+        "elle_serializable_not_run": 10,
+        "headline": 3
+      },
+      "family": "c",
+      "level": "rr",
+      "runs": 10,
+      "serializable_classes": {
+        "G2": 6,
+        "G2-item": 5
+      },
+      "variant": "indexed"
+    },
+    {
+      "counts": {
+        "adya_claimed": 0,
+        "adya_claimed_not_run": 0,
+        "adya_serializable": 6,
+        "adya_serializable_not_run": 0,
+        "anomaly_claimed": 0,
+        "anomaly_serializable": 7,
+        "elle_claimed": 0,
+        "elle_claimed_not_run": 10,
+        "elle_serializable": 0,
+        "elle_serializable_not_run": 10,
+        "headline": 1
+      },
+      "family": "c",
+      "level": "rr",
+      "runs": 10,
+      "serializable_classes": {
+        "G2": 7,
+        "G2-item": 5
+      },
+      "variant": "unindexed"
+    },
+    {
+      "counts": {
+        "adya_claimed": 0,
+        "adya_claimed_not_run": 0,
+        "adya_serializable": 0,
+        "adya_serializable_not_run": 0,
+        "anomaly_claimed": 0,
+        "anomaly_serializable": 0,
+        "elle_claimed": 0,
+        "elle_claimed_not_run": 10,
+        "elle_serializable": 0,
+        "elle_serializable_not_run": 10,
+        "headline": 0
+      },
+      "family": "c",
+      "level": "ser",
+      "runs": 10,
+      "serializable_classes": {},
+      "variant": "indexed"
+    },
+    {
+      "counts": {
+        "adya_claimed": 0,
+        "adya_claimed_not_run": 0,
+        "adya_serializable": 0,
+        "adya_serializable_not_run": 0,
+        "anomaly_claimed": 0,
+        "anomaly_serializable": 0,
+        "elle_claimed": 0,
+        "elle_claimed_not_run": 10,
+        "elle_serializable": 0,
+        "elle_serializable_not_run": 10,
+        "headline": 0
+      },
+      "family": "c",
+      "level": "ser",
+      "runs": 10,
+      "serializable_classes": {},
+      "variant": "unindexed"
+    }
+  ],
+  "target": "local PostgreSQL (ANOMALY_PG_BIN)"
+}

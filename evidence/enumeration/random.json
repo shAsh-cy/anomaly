@@ -1,0 +1,162 @@
+{
+  "families": [
+    {
+      "completeness": 0.501,
+      "false_positives": 0,
+      "family": "a",
+      "histories": 200481,
+      "oracle_inconsistent": 21255,
+      "reported": 10649
+    },
+    {
+      "completeness": 0.5057,
+      "false_positives": 0,
+      "family": "b",
+      "histories": 199720,
+      "oracle_inconsistent": 21256,
+      "reported": 10750
+    },
+    {
+      "completeness": 0.501,
+      "false_positives": 0,
+      "family": "c",
+      "histories": 200231,
+      "oracle_inconsistent": 21264,
+      "reported": 10654
+    },
+    {
+      "completeness": 0.5053,
+      "false_positives": 0,
+      "family": "d",
+      "histories": 200038,
+      "oracle_inconsistent": 21439,
+      "reported": 10833
+    },
+    {
+      "completeness": 0.4936,
+      "false_positives": 0,
+      "family": "e",
+      "histories": 199530,
+      "oracle_inconsistent": 21244,
+      "reported": 10485
+    }
+  ],
+  "generated_by": "anomaly enumerate --random 1000000 --json",
+  "histories": 1000000,
+  "kept_violations": [],
+  "models": [
+    {
+      "both_inconsistent": 47732,
+      "checker_inconsistent": 47732,
+      "model": "read-uncommitted",
+      "oracle_inconsistent": 99685,
+      "oracle_too_large": 0,
+      "violations": 0
+    },
+    {
+      "both_inconsistent": 49085,
+      "checker_inconsistent": 49085,
+      "model": "read-committed",
+      "oracle_inconsistent": 100702,
+      "oracle_too_large": 0,
+      "violations": 0
+    },
+    {
+      "both_inconsistent": 49218,
+      "checker_inconsistent": 49218,
+      "model": "repeatable-read",
+      "oracle_inconsistent": 101515,
+      "oracle_too_large": 0,
+      "violations": 0
+    },
+    {
+      "both_inconsistent": 51470,
+      "checker_inconsistent": 51470,
+      "model": "snapshot-isolation",
+      "oracle_inconsistent": 104233,
+      "oracle_too_large": 0,
+      "violations": 0
+    },
+    {
+      "both_inconsistent": 51598,
+      "checker_inconsistent": 51598,
+      "model": "serializable",
+      "oracle_inconsistent": 104414,
+      "oracle_too_large": 0,
+      "violations": 0
+    },
+    {
+      "both_inconsistent": 52456,
+      "checker_inconsistent": 52456,
+      "model": "strong-session-snapshot-isolation",
+      "oracle_inconsistent": 105347,
+      "oracle_too_large": 0,
+      "violations": 0
+    },
+    {
+      "both_inconsistent": 52541,
+      "checker_inconsistent": 52541,
+      "model": "strong-session-serializable",
+      "oracle_inconsistent": 105482,
+      "oracle_too_large": 0,
+      "violations": 0
+    },
+    {
+      "both_inconsistent": 53371,
+      "checker_inconsistent": 53371,
+      "model": "strict-serializable",
+      "oracle_inconsistent": 106458,
+      "oracle_too_large": 0,
+      "violations": 0
+    }
+  ],
+  "source": {
+    "bounds": [
+      {
+        "name": "histories",
+        "value": 1000000
+      },
+      {
+        "name": "max transactions",
+        "value": 4
+      },
+      {
+        "name": "max micro-operations per transaction",
+        "value": 3
+      },
+      {
+        "name": "tables",
+        "value": 1
+      },
+      {
+        "name": "rows per table",
+        "value": 2
+      },
+      {
+        "name": "max attr",
+        "value": 2
+      },
+      {
+        "name": "corrupt per mille",
+        "value": 150
+      },
+      {
+        "name": "fail per mille",
+        "value": 100
+      },
+      {
+        "name": "info per mille",
+        "value": 100
+      },
+      {
+        "name": "missing per mille",
+        "value": 30
+      }
+    ],
+    "kind": "random"
+  },
+  "timing": {
+    "wall_seconds": 123.47
+  },
+  "violations": 0
+}
