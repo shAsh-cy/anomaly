@@ -14,7 +14,10 @@ use anomaly_history::Mop;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct TooLarge;
 
-/// Counts completions and candidate chains against `OracleLimits`.
+/// Counts every unit of search work against `OracleLimits`: commit
+/// assignments, partial chains visited, chain combinations and read-choice
+/// combinations. Each unit does work polynomial in the history's size, so
+/// the budget bounds the run time.
 #[derive(Debug)]
 pub(crate) struct Budget {
     left: u64,
@@ -64,6 +67,9 @@ pub(crate) fn search(facts: &Facts, model: Model, limits: &OracleLimits) -> Orac
         for (bit, &t) in unknown.iter().enumerate() {
             committed[t] = mask & (1 << bit) != 0;
         }
+        if budget.tick().is_err() {
+            return OracleVerdict::TooLarge;
+        }
         match assignment(facts, &committed, model, &mut budget) {
             Ok(true) => return OracleVerdict::Consistent,
             Ok(false) => {}
@@ -90,6 +96,7 @@ fn assignment(
     }
     let mut idx = vec![0usize; per_row.len()];
     loop {
+        budget.tick()?;
         let views: Vec<RowView> = per_row
             .iter()
             .zip(&idx)

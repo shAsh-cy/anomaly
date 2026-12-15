@@ -54,7 +54,8 @@ use anomaly_history::io::History;
 /// Bounds on the oracle's work.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct OracleLimits {
-    /// Most completions (plus candidate chains) examined before giving up.
+    /// Most units of search work (commit assignments, partial chains,
+    /// chain combinations and read choices) before giving up.
     pub max_completions: u64,
     /// Most transactions in a history the oracle accepts.
     pub max_txns: usize,

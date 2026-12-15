@@ -119,11 +119,13 @@ impl Grow<'_> {
         pool: &mut Vec<usize>,
         mandatory_left: usize,
     ) -> Result<(), TooLarge> {
+        // Every partial chain visited costs one unit, valid or not, so the
+        // number of orderings tried is bounded by the budget.
+        self.budget.tick()?;
         if !lifecycle_prefix_ok(self.facts, chain) {
             return Ok(());
         }
         if mandatory_left == 0 && valid_chain(self.facts, self.committed, chain) {
-            self.budget.tick()?;
             self.out.push(chain.clone());
         }
         let ends_in_delete = chain
