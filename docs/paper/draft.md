@@ -76,11 +76,11 @@ proofs. `docs/DESIGN.md`.
 
 | Set | Histories | Completeness |
 | --- | --- | --- |
-| tiny | <!--n:enum.tiny.histories-->17,685<!--/n--> | <!--n:enum.tiny.completeness-->88.7%<!--/n--> |
+| tiny | <!--n:enum.tiny.histories-->17,685<!--/n--> | <!--n:enum.tiny.completeness-->90.7%<!--/n--> |
 | deletes | <!--n:enum.deletes.histories-->2,362<!--/n--> | <!--n:enum.deletes.completeness-->98.0%<!--/n--> |
-| small | <!--n:enum.small.histories-->395,222<!--/n--> | <!--n:enum.small.completeness-->87.9%<!--/n--> |
-| wide | <!--n:enum.wide.histories-->985,085<!--/n--> | <!--n:enum.wide.completeness-->97.3%<!--/n--> |
-| random | <!--n:enum.random.histories-->1,000,000<!--/n--> | <!--n:enum.random.completeness-->50.1%<!--/n--> |
+| small | <!--n:enum.small.histories-->395,222<!--/n--> | <!--n:enum.small.completeness-->88.3%<!--/n--> |
+| wide | <!--n:enum.wide.histories-->985,085<!--/n--> | <!--n:enum.wide.completeness-->98.1%<!--/n--> |
+| random | <!--n:enum.random.histories-->1,000,000<!--/n--> | <!--n:enum.random.completeness-->50.2%<!--/n--> |
 
 Violations over all sets: <!--n:enum.violations-->0<!--/n-->. Completeness
 is the share of histories the oracle finds inconsistent with at least one
@@ -96,21 +96,21 @@ adya). Elle was not run.
 | --- | --- | --- |
 | B1 | <!--n:plant.B1.anomaly-->80/80<!--/n--> | <!--n:plant.B1.adya-->80/80<!--/n--> |
 | B2 | <!--n:plant.B2.anomaly-->100/100<!--/n--> | <!--n:plant.B2.adya-->100/100<!--/n--> |
-| B3 | <!--n:plant.B3.anomaly-->90/100<!--/n--> | <!--n:plant.B3.adya-->89/100<!--/n--> |
+| B3 | <!--n:plant.B3.anomaly-->92/100<!--/n--> | <!--n:plant.B3.adya-->89/100<!--/n--> |
 | B4 | <!--n:plant.B4.anomaly-->0/100<!--/n--> | <!--n:plant.B4.adya-->0/100<!--/n--> |
-| B5 | <!--n:plant.B5.anomaly-->65/80<!--/n--> | <!--n:plant.B5.adya-->61/80<!--/n--> |
+| B5 | <!--n:plant.B5.anomaly-->66/80<!--/n--> | <!--n:plant.B5.adya-->61/80<!--/n--> |
 | B6 | <!--n:plant.B6.anomaly-->100/100<!--/n--> | <!--n:plant.B6.adya-->100/100<!--/n--> |
 | B7 | <!--n:plant.B7.anomaly-->1/40<!--/n--> | <!--n:plant.B7.adya-->1/40<!--/n--> |
 | P1 | <!--n:plant.P1.anomaly-->79/80<!--/n--> | <!--n:plant.P1.adya-->77/80<!--/n--> |
-| P2 | <!--n:plant.P2.anomaly-->39/60<!--/n--> | <!--n:plant.P2.adya-->37/60<!--/n--> |
-| P3 | <!--n:plant.P3.anomaly-->10/20<!--/n--> | <!--n:plant.P3.adya-->0/20<!--/n--> |
+| P2 | <!--n:plant.P2.anomaly-->41/60<!--/n--> | <!--n:plant.P2.adya-->37/60<!--/n--> |
+| P3 | <!--n:plant.P3.anomaly-->10/20<!--/n--> | <!--n:plant.P3.adya-->10/20<!--/n--> |
 | P4 | <!--n:plant.P4.anomaly-->22/80<!--/n--> | <!--n:plant.P4.adya-->0/80<!--/n--> |
 | P5 | <!--n:plant.P5.anomaly-->58/60<!--/n--> | <!--n:plant.P5.adya-->58/60<!--/n--> |
 | P6 | <!--n:plant.P6.anomaly-->0/40<!--/n--> | <!--n:plant.P6.adya-->0/40<!--/n--> |
 | P7 | <!--n:plant.P7.anomaly-->7/40<!--/n--> | <!--n:plant.P7.adya-->0/40<!--/n--> |
 
 Bugs detected by Anomaly and never by adya:
-<!--n:plant.anomaly_only_bugs-->3<!--/n-->. False positives in unmutated
+<!--n:plant.anomaly_only_bugs-->2<!--/n-->. False positives in unmutated
 controls: Anomaly <!--n:plant.fp.anomaly-->0<!--/n-->, adya
 <!--n:plant.fp.adya-->0<!--/n-->. Misses and wrong class predictions are
 listed in `docs/PLANTED_BUGS.md`.
@@ -127,8 +127,8 @@ Families A and C, with and without the index, 10 seeds each.
 
 PostgreSQL REPEATABLE READ is snapshot isolation, which allows write skew;
 these are expected behaviours, not bugs. Differential on family D:
-<!--n:diff.agree-->860<!--/n--> of <!--n:diff.total-->872<!--/n--> verdicts
-agree with adya; the <!--n:diff.disagreements-->12<!--/n--> disagreements
+<!--n:diff.agree-->861<!--/n--> of <!--n:diff.total-->872<!--/n--> verdicts
+agree with adya; the <!--n:diff.disagreements-->11<!--/n--> disagreements
 are explained in `docs/ORACLES.md`.
 
 ### 6.4 Cost (C3)

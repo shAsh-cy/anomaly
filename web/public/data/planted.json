@@ -1,7 +1,7 @@
 {
   "v": 1,
   "generated_by": "anomaly plant --seeds 20 --budget 200 --out evidence/planted; node scripts/gen/all.ts",
-  "generated_at": "2026-12-15T00:28:36Z",
+  "generated_at": "2026-12-15T03:03:42Z",
   "checkers": [
     "anomaly",
     "adya",
@@ -28,7 +28,7 @@
     },
     {
       "id": "B3",
-      "description": "Fractured commit: commits become visible row by row. Level si; detections: Anomaly 90/100 (90.0%), adya 89/100 (89.0%).",
+      "description": "Fractured commit: commits become visible row by row. Level si; detections: Anomaly 92/100 (92.0%), adya 89/100 (89.0%).",
       "results": {
         "anomaly": "detected",
         "adya": "detected",
@@ -46,7 +46,7 @@
     },
     {
       "id": "B5",
-      "description": "SSI blind spot: no rw-antidependency from item reads. Level ssi; detections: Anomaly 65/80 (81.3%), adya 61/80 (76.3%).",
+      "description": "SSI blind spot: no rw-antidependency from item reads. Level ssi; detections: Anomaly 66/80 (82.5%), adya 61/80 (76.3%).",
       "results": {
         "anomaly": "detected",
         "adya": "detected",
@@ -82,7 +82,7 @@
     },
     {
       "id": "P2",
-      "description": "Snapshot leak on scan: scans see rows inserted later. Level si; detections: Anomaly 39/60 (65.0%), adya 37/60 (61.7%).",
+      "description": "Snapshot leak on scan: scans see rows inserted later. Level si; detections: Anomaly 41/60 (68.3%), adya 37/60 (61.7%).",
       "results": {
         "anomaly": "detected",
         "adya": "detected",
@@ -91,10 +91,10 @@
     },
     {
       "id": "P3",
-      "description": "Dead index entries: index scans return deleted rows. Level si; detections: Anomaly 10/20 (50.0%), adya 0/20 (0.0%).",
+      "description": "Dead index entries: index scans return deleted rows. Level si; detections: Anomaly 10/20 (50.0%), adya 10/20 (50.0%).",
       "results": {
         "anomaly": "detected",
-        "adya": "missed",
+        "adya": "detected",
         "elle": "not-run"
       }
     },

@@ -49,19 +49,6 @@
       "anomaly_classes": [],
       "elle": "not-run",
       "file": null,
-      "model": "serializable",
-      "seed": 3,
-      "source": "refdb-si"
-    },
-    {
-      "adya": "invalid",
-      "adya_anomalies": [
-        "G2-item"
-      ],
-      "anomaly": false,
-      "anomaly_classes": [],
-      "elle": "not-run",
-      "file": null,
       "model": "repeatable-read",
       "seed": 4,
       "source": "refdb-si"
@@ -164,8 +151,7 @@
     {
       "classes": [
         "G-nonadjacent",
-        "G-nonadjacent-predicate-process",
-        "G-nonadjacent-predicate-session",
+        "G-nonadjacent-predicate",
         "G-single",
         "G-single-predicate",
         "G1a",
@@ -400,11 +386,13 @@
     },
     {
       "classes": [
+        "G-nonadjacent-predicate",
         "G-single",
         "G-single-predicate",
         "G1a",
         "G1b",
         "G1c",
+        "G2",
         "G2-item"
       ],
       "file": null,
@@ -489,6 +477,7 @@
         "G1a",
         "G1b",
         "G1c",
+        "G2",
         "G2-item",
         "G2-process",
         "G2-session"
@@ -696,6 +685,7 @@
         "G-nonadjacent",
         "G-single",
         "G-single-predicate",
+        "G2",
         "G2-item"
       ],
       "file": null,
@@ -768,7 +758,9 @@
         "G-single",
         "G-single-predicate",
         "G2",
-        "G2-item"
+        "G2-item",
+        "G2-process",
+        "G2-session"
       ],
       "file": null,
       "seed": 19,
@@ -803,8 +795,7 @@
     },
     {
       "classes": [
-        "G2-process",
-        "G2-session"
+        "G2"
       ],
       "file": null,
       "seed": 3,
@@ -1727,9 +1718,9 @@
       "source": "refdb-si"
     },
     {
-      "adya_only": 1,
+      "adya_only": 0,
       "adya_unknown_or_error": 0,
-      "agree": 19,
+      "agree": 20,
       "anomaly_only": 0,
       "histories": 20,
       "model": "serializable",

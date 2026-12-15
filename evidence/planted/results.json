@@ -286,13 +286,13 @@
             "adya": {
               "classes": {
                 "G1a": 20,
-                "G1b": 19,
+                "G1b": 20,
                 "G1c": 20,
                 "incompatible-order": 20
               },
               "detected": 20,
               "errors": 0,
-              "median_first_ops": 22,
+              "median_first_ops": 21,
               "predicted_class_fired": 20,
               "ran": 20,
               "rate": 1.0,
@@ -336,7 +336,7 @@
               },
               "detected": 20,
               "errors": 0,
-              "median_first_ops": 26,
+              "median_first_ops": 24,
               "predicted_class_fired": 20,
               "ran": 20,
               "rate": 1.0,
@@ -381,7 +381,7 @@
               },
               "detected": 20,
               "errors": 0,
-              "median_first_ops": 18,
+              "median_first_ops": 16,
               "predicted_class_fired": 20,
               "ran": 20,
               "rate": 1.0,
@@ -425,7 +425,7 @@
               },
               "detected": 20,
               "errors": 0,
-              "median_first_ops": 29,
+              "median_first_ops": 24,
               "predicted_class_fired": 20,
               "ran": 20,
               "rate": 1.0,
@@ -464,7 +464,7 @@
         "adya": {
           "classes": {
             "G1a": 100,
-            "G1b": 99,
+            "G1b": 100,
             "G1c": 100,
             "incompatible-order": 100
           },
@@ -651,14 +651,14 @@
             "anomaly": {
               "classes": {
                 "G-single": 9,
-                "G-single-predicate": 7
+                "G-single-predicate": 9
               },
-              "detected": 13,
+              "detected": 15,
               "errors": 0,
-              "median_first_ops": 103,
+              "median_first_ops": 140,
               "predicted_class_fired": 9,
               "ran": 20,
-              "rate": 0.65,
+              "rate": 0.75,
               "runs": 20
             },
             "elle": {
@@ -732,14 +732,14 @@
           "classes": {
             "G-nonadjacent-predicate": 20,
             "G-single": 82,
-            "G-single-predicate": 63
+            "G-single-predicate": 65
           },
-          "detected": 90,
+          "detected": 92,
           "errors": 0,
-          "median_first_ops": 76,
+          "median_first_ops": 78,
           "predicted_class_fired": 82,
           "ran": 100,
-          "rate": 0.9,
+          "rate": 0.92,
           "runs": 100
         },
         "elle": {
@@ -1042,7 +1042,7 @@
               },
               "detected": 16,
               "errors": 0,
-              "median_first_ops": 112,
+              "median_first_ops": 101,
               "predicted_class_fired": 10,
               "ran": 20,
               "rate": 0.8,
@@ -1077,15 +1077,15 @@
             },
             "anomaly": {
               "classes": {
-                "G2": 16,
+                "G2": 18,
                 "G2-item": 14
               },
-              "detected": 18,
+              "detected": 19,
               "errors": 0,
-              "median_first_ops": 41,
+              "median_first_ops": 43,
               "predicted_class_fired": 14,
               "ran": 20,
-              "rate": 0.9,
+              "rate": 0.95,
               "runs": 20
             },
             "elle": {
@@ -1157,15 +1157,15 @@
         },
         "anomaly": {
           "classes": {
-            "G2": 52,
+            "G2": 54,
             "G2-item": 45
           },
-          "detected": 65,
+          "detected": 66,
           "errors": 0,
-          "median_first_ops": 100,
+          "median_first_ops": 84,
           "predicted_class_fired": 45,
           "ran": 80,
-          "rate": 0.8125,
+          "rate": 0.825,
           "runs": 80
         },
         "elle": {
@@ -1194,6 +1194,7 @@
             "adya": {
               "classes": {
                 "G1a": 20,
+                "G1b": 7,
                 "dirty-update": 20
               },
               "detected": 20,
@@ -1235,6 +1236,7 @@
             "adya": {
               "classes": {
                 "G1a": 20,
+                "G1b": 4,
                 "dirty-update": 20
               },
               "detected": 20,
@@ -1276,6 +1278,7 @@
             "adya": {
               "classes": {
                 "G1a": 20,
+                "G1b": 5,
                 "dirty-update": 20
               },
               "detected": 20,
@@ -1317,6 +1320,7 @@
             "adya": {
               "classes": {
                 "G1a": 20,
+                "G1b": 7,
                 "dirty-update": 20
               },
               "detected": 20,
@@ -1357,6 +1361,7 @@
             "adya": {
               "classes": {
                 "G1a": 20,
+                "G1b": 9,
                 "dirty-update": 20
               },
               "detected": 20,
@@ -1398,6 +1403,7 @@
         "adya": {
           "classes": {
             "G1a": 100,
+            "G1b": 32,
             "dirty-update": 100
           },
           "detected": 100,
@@ -1833,17 +1839,17 @@
             },
             "anomaly": {
               "classes": {
-                "G-nonadjacent": 2,
-                "G-nonadjacent-predicate": 2,
-                "G-single": 10,
-                "G-single-predicate": 8
+                "G-nonadjacent": 3,
+                "G-nonadjacent-predicate": 3,
+                "G-single": 11,
+                "G-single-predicate": 9
               },
-              "detected": 13,
+              "detected": 15,
               "errors": 0,
-              "median_first_ops": 181,
-              "predicted_class_fired": 8,
+              "median_first_ops": 192,
+              "predicted_class_fired": 9,
               "ran": 20,
-              "rate": 0.65,
+              "rate": 0.75,
               "runs": 20
             },
             "elle": {
@@ -1880,13 +1886,13 @@
                 "G-nonadjacent": 4,
                 "G-nonadjacent-predicate": 5,
                 "G-single": 10,
-                "G-single-predicate": 8,
+                "G-single-predicate": 9,
                 "internal-predicate": 2
               },
               "detected": 14,
               "errors": 0,
               "median_first_ops": 115,
-              "predicted_class_fired": 9,
+              "predicted_class_fired": 10,
               "ran": 20,
               "rate": 0.7,
               "runs": 20
@@ -1922,18 +1928,18 @@
         },
         "anomaly": {
           "classes": {
-            "G-nonadjacent": 9,
-            "G-nonadjacent-predicate": 11,
-            "G-single": 31,
-            "G-single-predicate": 22,
+            "G-nonadjacent": 10,
+            "G-nonadjacent-predicate": 12,
+            "G-single": 32,
+            "G-single-predicate": 24,
             "internal-predicate": 4
           },
-          "detected": 39,
+          "detected": 41,
           "errors": 0,
-          "median_first_ops": 165,
-          "predicted_class_fired": 24,
+          "median_first_ops": 168,
+          "predicted_class_fired": 26,
           "ran": 60,
-          "rate": 0.65,
+          "rate": 0.6833,
           "runs": 60
         },
         "elle": {
@@ -1961,13 +1967,17 @@
         {
           "checkers": {
             "adya": {
-              "classes": {},
-              "detected": 0,
+              "classes": {
+                "G-single-item": 10,
+                "G1b": 10,
+                "internal": 1
+              },
+              "detected": 10,
               "errors": 0,
-              "median_first_ops": null,
+              "median_first_ops": 70,
               "predicted_class_fired": 0,
               "ran": 20,
-              "rate": 0.0,
+              "rate": 0.5,
               "runs": 20
             },
             "anomaly": {
@@ -1998,13 +2008,17 @@
       ],
       "checkers": {
         "adya": {
-          "classes": {},
-          "detected": 0,
+          "classes": {
+            "G-single-item": 10,
+            "G1b": 10,
+            "internal": 1
+          },
+          "detected": 10,
           "errors": 0,
-          "median_first_ops": null,
+          "median_first_ops": 70,
           "predicted_class_fired": 0,
           "ran": 20,
-          "rate": 0.0,
+          "rate": 0.5,
           "runs": 20
         },
         "anomaly": {
@@ -3374,18 +3388,6 @@
     {
       "bug": "B3",
       "claimed_model": "snapshot-isolation",
-      "file": "histories/B3-si-d-seed10.jsonl",
-      "kind": "checker-disagreement"
-    },
-    {
-      "bug": "B3",
-      "claimed_model": "snapshot-isolation",
-      "file": "histories/B3-si-d-seed19.jsonl",
-      "kind": "checker-disagreement"
-    },
-    {
-      "bug": "B3",
-      "claimed_model": "snapshot-isolation",
       "file": "histories/B3-si-e-a-seed3.jsonl",
       "kind": "checker-disagreement"
     },
@@ -3393,12 +3395,6 @@
       "bug": "B5",
       "claimed_model": "serializable",
       "file": "histories/B5-ssi-c-seed1.jsonl",
-      "kind": "checker-disagreement"
-    },
-    {
-      "bug": "B5",
-      "claimed_model": "serializable",
-      "file": "histories/B5-ssi-d-seed3.jsonl",
       "kind": "checker-disagreement"
     },
     {
@@ -3422,13 +3418,7 @@
     {
       "bug": "P2",
       "claimed_model": "snapshot-isolation",
-      "file": "histories/P2-si-c-seed3.jsonl",
-      "kind": "checker-disagreement"
-    },
-    {
-      "bug": "P2",
-      "claimed_model": "snapshot-isolation",
-      "file": "histories/P2-si-c-seed14.jsonl",
+      "file": "histories/P2-si-c-seed8.jsonl",
       "kind": "checker-disagreement"
     },
     {
@@ -7085,7 +7075,7 @@
           "G-single-predicate"
         ],
         "detected": true,
-        "first_ops": 57,
+        "first_ops": 53,
         "violated_models": [
           "repeatable-read",
           "snapshot-isolation",
@@ -7352,9 +7342,7 @@
           "G2",
           "G2-item",
           "G2-item-realtime",
-          "G2-process",
-          "G2-realtime",
-          "G2-session"
+          "G2-realtime"
         ],
         "classes": [
           "G-nonadjacent",
@@ -8279,7 +8267,7 @@
           "G1c",
           "incompatible-order"
         ],
-        "first_ops": 22,
+        "first_ops": 17,
         "note": "",
         "status": "invalid"
       },
@@ -8340,7 +8328,7 @@
           "G1c",
           "incompatible-order"
         ],
-        "first_ops": 20,
+        "first_ops": 18,
         "note": "",
         "status": "invalid"
       },
@@ -9398,7 +9386,7 @@
           "G1c",
           "incompatible-order"
         ],
-        "first_ops": 33,
+        "first_ops": 29,
         "note": "",
         "status": "invalid"
       },
@@ -9841,6 +9829,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "G1c",
           "incompatible-order"
         ],
@@ -9896,7 +9885,7 @@
           "G1c",
           "incompatible-order"
         ],
-        "first_ops": 34,
+        "first_ops": 23,
         "note": "",
         "status": "invalid"
       },
@@ -10010,7 +9999,7 @@
           "G1c",
           "incompatible-order"
         ],
-        "first_ops": 22,
+        "first_ops": 20,
         "note": "",
         "status": "invalid"
       },
@@ -10066,7 +10055,7 @@
           "G1c",
           "incompatible-order"
         ],
-        "first_ops": 53,
+        "first_ops": 30,
         "note": "",
         "status": "invalid"
       },
@@ -10476,7 +10465,7 @@
           "G1c",
           "incompatible-order"
         ],
-        "first_ops": 27,
+        "first_ops": 20,
         "note": "",
         "status": "invalid"
       },
@@ -11307,7 +11296,7 @@
           "G1c",
           "incompatible-order"
         ],
-        "first_ops": 17,
+        "first_ops": 16,
         "note": "",
         "status": "invalid"
       },
@@ -11315,8 +11304,6 @@
         "all_classes": [
           "G-nonadjacent",
           "G-nonadjacent-predicate",
-          "G-nonadjacent-predicate-process",
-          "G-nonadjacent-predicate-session",
           "G-single",
           "G-single-predicate",
           "G1a",
@@ -11834,7 +11821,7 @@
           "G1c",
           "incompatible-order"
         ],
-        "first_ops": 30,
+        "first_ops": 14,
         "note": "",
         "status": "invalid"
       },
@@ -11891,7 +11878,7 @@
           "G1c",
           "incompatible-order"
         ],
-        "first_ops": 32,
+        "first_ops": 26,
         "note": "",
         "status": "invalid"
       },
@@ -11954,7 +11941,7 @@
           "G1c",
           "incompatible-order"
         ],
-        "first_ops": 43,
+        "first_ops": 39,
         "note": "",
         "status": "invalid"
       },
@@ -12026,7 +12013,9 @@
           "G1c",
           "G1c-realtime",
           "G2",
-          "G2-item"
+          "G2-item",
+          "G2-process",
+          "G2-session"
         ],
         "classes": [
           "G1a",
@@ -12134,6 +12123,7 @@
       "anomaly": {
         "all_classes": [
           "G-nonadjacent",
+          "G-nonadjacent-predicate",
           "G-nonadjacent-predicate-process",
           "G-nonadjacent-predicate-session",
           "G-single",
@@ -12602,7 +12592,7 @@
           "G1c",
           "incompatible-order"
         ],
-        "first_ops": 34,
+        "first_ops": 24,
         "note": "",
         "status": "invalid"
       },
@@ -13038,7 +13028,7 @@
           "G1c",
           "incompatible-order"
         ],
-        "first_ops": 36,
+        "first_ops": 27,
         "note": "",
         "status": "invalid"
       },
@@ -13160,7 +13150,7 @@
           "G1c",
           "incompatible-order"
         ],
-        "first_ops": 93,
+        "first_ops": 66,
         "note": "",
         "status": "invalid"
       },
@@ -13233,6 +13223,7 @@
           "G-single",
           "G-single-predicate",
           "G-single-predicate-process",
+          "G-single-predicate-realtime",
           "G-single-predicate-session",
           "G1a",
           "G1a-predicate",
@@ -14647,7 +14638,9 @@
       "anomaly": {
         "all_classes": [
           "G-single",
+          "G-single-predicate-process",
           "G-single-predicate-realtime",
+          "G-single-predicate-session",
           "G2",
           "G2-item"
         ],
@@ -16516,6 +16509,7 @@
           "G2",
           "G2-item",
           "G2-process",
+          "G2-realtime",
           "G2-session"
         ],
         "classes": [
@@ -16744,6 +16738,7 @@
       },
       "anomaly": {
         "all_classes": [
+          "G-single-predicate-realtime",
           "G2",
           "G2-item",
           "G2-process",
@@ -16786,6 +16781,7 @@
         "all_classes": [
           "G-single",
           "G-single-predicate-realtime",
+          "G2",
           "G2-item",
           "G2-process",
           "G2-session"
@@ -17057,10 +17053,14 @@
       },
       "anomaly": {
         "all_classes": [
+          "G-single-predicate-process",
+          "G-single-predicate-session",
           "G-single-process",
           "G-single-session",
           "G2",
-          "G2-item"
+          "G2-item",
+          "G2-process",
+          "G2-session"
         ],
         "classes": [],
         "detected": false,
@@ -17099,8 +17099,7 @@
       "anomaly": {
         "all_classes": [
           "G-nonadjacent-predicate-realtime",
-          "G-single-predicate-process",
-          "G-single-predicate-session",
+          "G-single-predicate",
           "G-single-process",
           "G-single-session",
           "G2",
@@ -17108,11 +17107,14 @@
           "G2-item-realtime",
           "G2-realtime"
         ],
-        "classes": [],
-        "detected": false,
-        "first_ops": null,
+        "classes": [
+          "G-single-predicate"
+        ],
+        "detected": true,
+        "first_ops": 221,
         "violated_models": [
           "repeatable-read",
+          "snapshot-isolation",
           "serializable",
           "strong-session-snapshot-isolation",
           "strong-session-serializable",
@@ -17186,6 +17188,7 @@
       "anomaly": {
         "all_classes": [
           "G-single-predicate",
+          "G-single-predicate-realtime",
           "G2",
           "G2-item"
         ],
@@ -17225,11 +17228,15 @@
         "status": "valid"
       },
       "anomaly": {
-        "all_classes": [],
+        "all_classes": [
+          "G-single-predicate-realtime"
+        ],
         "classes": [],
         "detected": false,
         "first_ops": null,
-        "violated_models": []
+        "violated_models": [
+          "strict-serializable"
+        ]
       },
       "elle": {
         "anomalies": [],
@@ -17491,14 +17498,19 @@
       },
       "anomaly": {
         "all_classes": [
+          "G-single-predicate",
           "G2",
           "G2-realtime"
         ],
-        "classes": [],
-        "detected": false,
-        "first_ops": null,
+        "classes": [
+          "G-single-predicate"
+        ],
+        "detected": true,
+        "first_ops": 348,
         "violated_models": [
+          "snapshot-isolation",
           "serializable",
+          "strong-session-snapshot-isolation",
           "strong-session-serializable",
           "strict-serializable"
         ]
@@ -17783,7 +17795,6 @@
           "G2",
           "G2-item",
           "G2-process",
-          "G2-realtime",
           "G2-session"
         ],
         "classes": [
@@ -17826,7 +17837,8 @@
       "anomaly": {
         "all_classes": [
           "G-single",
-          "G-single-predicate-realtime",
+          "G-single-predicate-process",
+          "G-single-predicate-session",
           "G-single-process",
           "G-single-realtime",
           "G-single-session",
@@ -20585,6 +20597,7 @@
           "G2-item",
           "G2-item-realtime",
           "G2-process",
+          "G2-realtime",
           "G2-session"
         ],
         "classes": [],
@@ -21093,7 +21106,6 @@
       "anomaly": {
         "all_classes": [
           "G-single-predicate-process",
-          "G-single-predicate-realtime",
           "G-single-predicate-session",
           "G-single-process",
           "G-single-realtime",
@@ -21188,6 +21200,8 @@
       },
       "anomaly": {
         "all_classes": [
+          "G-nonadjacent-predicate-process",
+          "G-nonadjacent-predicate-session",
           "G-single-predicate-process",
           "G-single-predicate-realtime",
           "G-single-predicate-session",
@@ -22260,9 +22274,7 @@
           "G2",
           "G2-item",
           "G2-item-realtime",
-          "G2-process",
-          "G2-realtime",
-          "G2-session"
+          "G2-realtime"
         ],
         "classes": [],
         "detected": false,
@@ -22404,9 +22416,7 @@
           "G2",
           "G2-item",
           "G2-item-realtime",
-          "G2-process",
-          "G2-realtime",
-          "G2-session"
+          "G2-realtime"
         ],
         "classes": [],
         "detected": false,
@@ -23995,7 +24005,7 @@
           "G2-item"
         ],
         "detected": true,
-        "first_ops": 162,
+        "first_ops": 68,
         "violated_models": [
           "repeatable-read",
           "serializable",
@@ -24598,14 +24608,16 @@
       },
       "anomaly": {
         "all_classes": [
-          "G2-process",
-          "G2-realtime",
-          "G2-session"
+          "G2",
+          "G2-realtime"
         ],
-        "classes": [],
-        "detected": false,
-        "first_ops": null,
+        "classes": [
+          "G2"
+        ],
+        "detected": true,
+        "first_ops": 80,
         "violated_models": [
+          "serializable",
           "strong-session-serializable",
           "strict-serializable"
         ]
@@ -24804,10 +24816,11 @@
       },
       "anomaly": {
         "all_classes": [
-          "G2-item",
-          "G2-realtime"
+          "G2",
+          "G2-item"
         ],
         "classes": [
+          "G2",
           "G2-item"
         ],
         "detected": true,
@@ -25177,7 +25190,7 @@
           "G2-item"
         ],
         "detected": true,
-        "first_ops": 28,
+        "first_ops": 25,
         "violated_models": [
           "repeatable-read",
           "serializable",
@@ -25414,7 +25427,8 @@
       "anomaly": {
         "all_classes": [
           "G2",
-          "G2-item"
+          "G2-item",
+          "G2-realtime"
         ],
         "classes": [
           "G2",
@@ -26113,6 +26127,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 28,
@@ -26224,6 +26239,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 40,
@@ -26330,6 +26346,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 38,
@@ -26699,6 +26716,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 30,
@@ -26809,6 +26827,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 43,
@@ -26912,6 +26931,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 47,
@@ -27080,6 +27100,8 @@
         "all_classes": [
           "G-nonadjacent",
           "G-nonadjacent-predicate",
+          "G-nonadjacent-predicate-process",
+          "G-nonadjacent-predicate-session",
           "G-single",
           "G-single-predicate",
           "G1a",
@@ -27122,6 +27144,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 8,
@@ -27224,6 +27247,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 25,
@@ -27638,6 +27662,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 13,
@@ -27947,6 +27972,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 9,
@@ -28054,6 +28080,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 38,
@@ -28274,6 +28301,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 32,
@@ -28428,6 +28456,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 15,
@@ -28651,6 +28680,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 31,
@@ -28707,6 +28737,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 19,
@@ -28867,6 +28898,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 25,
@@ -29349,6 +29381,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 27,
@@ -29512,6 +29545,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 15,
@@ -29665,6 +29699,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 19,
@@ -29768,6 +29803,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 61,
@@ -29871,6 +29907,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 54,
@@ -29920,6 +29957,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 16,
@@ -29971,6 +30009,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 22,
@@ -30393,6 +30432,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 42,
@@ -30786,6 +30826,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 43,
@@ -30895,6 +30936,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 36,
@@ -30953,6 +30995,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 35,
@@ -30969,6 +31012,8 @@
           "G1a-predicate",
           "G2",
           "G2-item",
+          "G2-process",
+          "G2-session",
           "internal-predicate"
         ],
         "classes": [
@@ -31061,6 +31106,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 35,
@@ -31120,6 +31166,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 26,
@@ -31286,6 +31333,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 51,
@@ -31342,6 +31390,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 30,
@@ -31394,6 +31443,7 @@
       "adya": {
         "anomalies": [
           "G1a",
+          "G1b",
           "dirty-update"
         ],
         "first_ops": 32,
@@ -31981,7 +32031,8 @@
           "G-single-predicate-realtime",
           "G2",
           "G2-item",
-          "G2-item-realtime"
+          "G2-item-realtime",
+          "G2-realtime"
         ],
         "classes": [],
         "detected": false,
@@ -32513,7 +32564,9 @@
           "G-single-predicate-process",
           "G-single-predicate-realtime",
           "G-single-predicate-session",
-          "G2-item"
+          "G2",
+          "G2-item",
+          "G2-realtime"
         ],
         "classes": [],
         "detected": false,
@@ -32679,6 +32732,7 @@
           "G-single-predicate-realtime",
           "G2-item",
           "G2-process",
+          "G2-realtime",
           "G2-session"
         ],
         "classes": [],
@@ -37257,7 +37311,6 @@
           "G2",
           "G2-item",
           "G2-process",
-          "G2-realtime",
           "G2-session"
         ],
         "classes": [
@@ -37438,16 +37491,23 @@
       },
       "anomaly": {
         "all_classes": [
+          "G-nonadjacent-process",
+          "G-nonadjacent-session",
+          "G-single",
           "G2",
           "G2-item",
           "G2-item-realtime"
         ],
-        "classes": [],
-        "detected": false,
-        "first_ops": null,
+        "classes": [
+          "G-single"
+        ],
+        "detected": true,
+        "first_ops": 226,
         "violated_models": [
           "repeatable-read",
+          "snapshot-isolation",
           "serializable",
+          "strong-session-snapshot-isolation",
           "strong-session-serializable",
           "strict-serializable"
         ]
@@ -37564,6 +37624,7 @@
       },
       "anomaly": {
         "all_classes": [
+          "G-nonadjacent",
           "G-single",
           "G-single-process",
           "G-single-session",
@@ -37571,6 +37632,7 @@
           "G2-item"
         ],
         "classes": [
+          "G-nonadjacent",
           "G-single"
         ],
         "detected": true,
@@ -37925,15 +37987,22 @@
       },
       "anomaly": {
         "all_classes": [
+          "G-nonadjacent-predicate",
+          "G-single-predicate",
           "G2",
           "G2-item"
         ],
-        "classes": [],
-        "detected": false,
-        "first_ops": null,
+        "classes": [
+          "G-nonadjacent-predicate",
+          "G-single-predicate"
+        ],
+        "detected": true,
+        "first_ops": 192,
         "violated_models": [
           "repeatable-read",
+          "snapshot-isolation",
           "serializable",
+          "strong-session-snapshot-isolation",
           "strong-session-serializable",
           "strict-serializable"
         ]
@@ -38061,7 +38130,8 @@
         "all_classes": [
           "G-single",
           "G2",
-          "G2-item"
+          "G2-item",
+          "G2-realtime"
         ],
         "classes": [
           "G-single"
@@ -38185,8 +38255,12 @@
           "G-single",
           "G-single-predicate",
           "G-single-predicate-realtime",
+          "G-single-process",
+          "G-single-session",
           "G2",
-          "G2-item"
+          "G2-item",
+          "G2-item-process",
+          "G2-item-session"
         ],
         "classes": [
           "G-single",
@@ -38421,6 +38495,7 @@
       },
       "anomaly": {
         "all_classes": [
+          "G-nonadjacent-predicate-realtime",
           "G-single",
           "G-single-predicate",
           "G-single-predicate-realtime",
@@ -38482,7 +38557,7 @@
           "G-single"
         ],
         "detected": true,
-        "first_ops": 362,
+        "first_ops": 317,
         "violated_models": [
           "repeatable-read",
           "snapshot-isolation",
@@ -38519,7 +38594,8 @@
           "G-single-realtime",
           "G-single-session",
           "G2",
-          "G2-item"
+          "G2-item",
+          "G2-realtime"
         ],
         "classes": [],
         "detected": false,
@@ -38600,9 +38676,8 @@
           "G-nonadjacent",
           "G-nonadjacent-predicate",
           "G-single",
-          "G-single-predicate-process",
+          "G-single-predicate",
           "G-single-predicate-realtime",
-          "G-single-predicate-session",
           "G-single-realtime",
           "G2",
           "G2-item",
@@ -38611,7 +38686,8 @@
         "classes": [
           "G-nonadjacent",
           "G-nonadjacent-predicate",
-          "G-single"
+          "G-single",
+          "G-single-predicate"
         ],
         "detected": true,
         "first_ops": 115,
@@ -39140,10 +39216,13 @@
     },
     {
       "adya": {
-        "anomalies": [],
-        "first_ops": null,
+        "anomalies": [
+          "G-single-item",
+          "G1b"
+        ],
+        "first_ops": 37,
         "note": "",
-        "status": "valid"
+        "status": "invalid"
       },
       "anomaly": {
         "all_classes": [
@@ -39181,10 +39260,13 @@
     },
     {
       "adya": {
-        "anomalies": [],
-        "first_ops": null,
+        "anomalies": [
+          "G-single-item",
+          "G1b"
+        ],
+        "first_ops": 156,
         "note": "",
-        "status": "valid"
+        "status": "invalid"
       },
       "anomaly": {
         "all_classes": [
@@ -39222,10 +39304,13 @@
     },
     {
       "adya": {
-        "anomalies": [],
-        "first_ops": null,
+        "anomalies": [
+          "G-single-item",
+          "G1b"
+        ],
+        "first_ops": 111,
         "note": "",
-        "status": "valid"
+        "status": "invalid"
       },
       "anomaly": {
         "all_classes": [
@@ -39263,10 +39348,13 @@
     },
     {
       "adya": {
-        "anomalies": [],
-        "first_ops": null,
+        "anomalies": [
+          "G-single-item",
+          "G1b"
+        ],
+        "first_ops": 32,
         "note": "",
-        "status": "valid"
+        "status": "invalid"
       },
       "anomaly": {
         "all_classes": [
@@ -39374,10 +39462,13 @@
     },
     {
       "adya": {
-        "anomalies": [],
-        "first_ops": null,
+        "anomalies": [
+          "G-single-item",
+          "G1b"
+        ],
+        "first_ops": 261,
         "note": "",
-        "status": "valid"
+        "status": "invalid"
       },
       "anomaly": {
         "all_classes": [
@@ -39415,10 +39506,14 @@
     },
     {
       "adya": {
-        "anomalies": [],
-        "first_ops": null,
+        "anomalies": [
+          "G-single-item",
+          "G1b",
+          "internal"
+        ],
+        "first_ops": 32,
         "note": "",
-        "status": "valid"
+        "status": "invalid"
       },
       "anomaly": {
         "all_classes": [
@@ -39565,10 +39660,13 @@
     },
     {
       "adya": {
-        "anomalies": [],
-        "first_ops": null,
+        "anomalies": [
+          "G-single-item",
+          "G1b"
+        ],
+        "first_ops": 60,
         "note": "",
-        "status": "valid"
+        "status": "invalid"
       },
       "anomaly": {
         "all_classes": [
@@ -39606,10 +39704,13 @@
     },
     {
       "adya": {
-        "anomalies": [],
-        "first_ops": null,
+        "anomalies": [
+          "G-single-item",
+          "G1b"
+        ],
+        "first_ops": 157,
         "note": "",
-        "status": "valid"
+        "status": "invalid"
       },
       "anomaly": {
         "all_classes": [
@@ -39648,10 +39749,13 @@
     },
     {
       "adya": {
-        "anomalies": [],
-        "first_ops": null,
+        "anomalies": [
+          "G-single-item",
+          "G1b"
+        ],
+        "first_ops": 143,
         "note": "",
-        "status": "valid"
+        "status": "invalid"
       },
       "anomaly": {
         "all_classes": [
@@ -39727,10 +39831,13 @@
     },
     {
       "adya": {
-        "anomalies": [],
-        "first_ops": null,
+        "anomalies": [
+          "G-single-item",
+          "G1b"
+        ],
+        "first_ops": 70,
         "note": "",
-        "status": "valid"
+        "status": "invalid"
       },
       "anomaly": {
         "all_classes": [
@@ -42106,6 +42213,7 @@
         "all_classes": [
           "G2",
           "G2-item",
+          "G2-realtime",
           "predicate-mismatch"
         ],
         "classes": [
@@ -42516,7 +42624,8 @@
           "G-single-realtime",
           "G-single-session",
           "G2",
-          "G2-item"
+          "G2-item",
+          "G2-realtime"
         ],
         "classes": [],
         "detected": false,
@@ -46329,8 +46438,6 @@
           "G1c-session",
           "G2",
           "G2-item",
-          "G2-process",
-          "G2-session",
           "aggregate-mismatch",
           "incompatible-order",
           "internal-predicate"
@@ -50731,6 +50838,8 @@
         "all_classes": [
           "G-nonadjacent",
           "G-nonadjacent-predicate",
+          "G-nonadjacent-predicate-process",
+          "G-nonadjacent-predicate-session",
           "G-single",
           "G-single-predicate",
           "G2",
@@ -53381,7 +53490,9 @@
           "G-single-predicate",
           "G2",
           "G2-item",
-          "G2-realtime"
+          "G2-process",
+          "G2-realtime",
+          "G2-session"
         ],
         "classes": [],
         "detected": false,
@@ -56444,7 +56555,8 @@
       "anomaly": {
         "all_classes": [
           "G2",
-          "G2-item"
+          "G2-item",
+          "G2-realtime"
         ],
         "classes": [],
         "detected": false,
@@ -56668,14 +56780,14 @@
       },
       "anomaly": {
         "all_classes": [
-          "G2-process",
-          "G2-realtime",
-          "G2-session"
+          "G2",
+          "G2-realtime"
         ],
         "classes": [],
         "detected": false,
         "first_ops": null,
         "violated_models": [
+          "serializable",
           "strong-session-serializable",
           "strict-serializable"
         ]
@@ -56853,8 +56965,8 @@
       },
       "anomaly": {
         "all_classes": [
-          "G2-item",
-          "G2-realtime"
+          "G2",
+          "G2-item"
         ],
         "classes": [],
         "detected": false,
@@ -57579,7 +57691,8 @@
           "G-single-realtime",
           "G-single-session",
           "G2",
-          "G2-item"
+          "G2-item",
+          "G2-realtime"
         ],
         "classes": [],
         "detected": false,
@@ -58881,6 +58994,7 @@
           "G2",
           "G2-item",
           "G2-process",
+          "G2-realtime",
           "G2-session"
         ],
         "classes": [],

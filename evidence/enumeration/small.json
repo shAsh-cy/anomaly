@@ -1,12 +1,12 @@
 {
   "families": [
     {
-      "completeness": 0.8788,
+      "completeness": 0.8831,
       "false_positives": 0,
       "family": "c",
       "histories": 395222,
       "oracle_inconsistent": 253176,
-      "reported": 222498
+      "reported": 223570
     }
   ],
   "generated_by": "anomaly enumerate --preset small --json",
@@ -22,56 +22,56 @@
       "violations": 0
     },
     {
-      "both_inconsistent": 205900,
-      "checker_inconsistent": 205900,
+      "both_inconsistent": 206188,
+      "checker_inconsistent": 206188,
       "model": "read-committed",
       "oracle_inconsistent": 236348,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 205900,
-      "checker_inconsistent": 205900,
+      "both_inconsistent": 206188,
+      "checker_inconsistent": 206188,
       "model": "repeatable-read",
       "oracle_inconsistent": 238208,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 213544,
-      "checker_inconsistent": 213544,
+      "both_inconsistent": 213880,
+      "checker_inconsistent": 213880,
       "model": "snapshot-isolation",
       "oracle_inconsistent": 244496,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 213724,
-      "checker_inconsistent": 213724,
+      "both_inconsistent": 214060,
+      "checker_inconsistent": 214060,
       "model": "serializable",
       "oracle_inconsistent": 244688,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 213544,
-      "checker_inconsistent": 213544,
+      "both_inconsistent": 213880,
+      "checker_inconsistent": 213880,
       "model": "strong-session-snapshot-isolation",
       "oracle_inconsistent": 244496,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 213724,
-      "checker_inconsistent": 213724,
+      "both_inconsistent": 214060,
+      "checker_inconsistent": 214060,
       "model": "strong-session-serializable",
       "oracle_inconsistent": 244688,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 222498,
-      "checker_inconsistent": 222498,
+      "both_inconsistent": 223570,
+      "checker_inconsistent": 223570,
       "model": "strict-serializable",
       "oracle_inconsistent": 253176,
       "oracle_too_large": 0,
@@ -125,7 +125,7 @@
     "preset": "small"
   },
   "timing": {
-    "wall_seconds": 19.441
+    "wall_seconds": 36.51
   },
   "violations": 0
 }

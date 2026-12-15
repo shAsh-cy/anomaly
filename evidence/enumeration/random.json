@@ -1,44 +1,44 @@
 {
   "families": [
     {
-      "completeness": 0.501,
+      "completeness": 0.5012,
       "false_positives": 0,
       "family": "a",
       "histories": 200481,
       "oracle_inconsistent": 21255,
-      "reported": 10649
+      "reported": 10654
     },
     {
-      "completeness": 0.5057,
+      "completeness": 0.5059,
       "false_positives": 0,
       "family": "b",
       "histories": 199720,
       "oracle_inconsistent": 21256,
-      "reported": 10750
+      "reported": 10753
     },
     {
-      "completeness": 0.501,
+      "completeness": 0.5012,
       "false_positives": 0,
       "family": "c",
       "histories": 200231,
       "oracle_inconsistent": 21264,
-      "reported": 10654
+      "reported": 10657
     },
     {
-      "completeness": 0.5053,
+      "completeness": 0.5054,
       "false_positives": 0,
       "family": "d",
       "histories": 200038,
       "oracle_inconsistent": 21439,
-      "reported": 10833
+      "reported": 10835
     },
     {
-      "completeness": 0.4936,
+      "completeness": 0.4938,
       "false_positives": 0,
       "family": "e",
       "histories": 199530,
       "oracle_inconsistent": 21244,
-      "reported": 10485
+      "reported": 10490
     }
   ],
   "generated_by": "anomaly enumerate --random 1000000 --json",
@@ -54,56 +54,56 @@
       "violations": 0
     },
     {
-      "both_inconsistent": 49085,
-      "checker_inconsistent": 49085,
+      "both_inconsistent": 49087,
+      "checker_inconsistent": 49087,
       "model": "read-committed",
       "oracle_inconsistent": 100702,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 49218,
-      "checker_inconsistent": 49218,
+      "both_inconsistent": 49222,
+      "checker_inconsistent": 49222,
       "model": "repeatable-read",
       "oracle_inconsistent": 101515,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 51470,
-      "checker_inconsistent": 51470,
+      "both_inconsistent": 51479,
+      "checker_inconsistent": 51479,
       "model": "snapshot-isolation",
       "oracle_inconsistent": 104233,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 51598,
-      "checker_inconsistent": 51598,
+      "both_inconsistent": 51611,
+      "checker_inconsistent": 51611,
       "model": "serializable",
       "oracle_inconsistent": 104414,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 52456,
-      "checker_inconsistent": 52456,
+      "both_inconsistent": 52467,
+      "checker_inconsistent": 52467,
       "model": "strong-session-snapshot-isolation",
       "oracle_inconsistent": 105347,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 52541,
-      "checker_inconsistent": 52541,
+      "both_inconsistent": 52556,
+      "checker_inconsistent": 52556,
       "model": "strong-session-serializable",
       "oracle_inconsistent": 105482,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 53371,
-      "checker_inconsistent": 53371,
+      "both_inconsistent": 53389,
+      "checker_inconsistent": 53389,
       "model": "strict-serializable",
       "oracle_inconsistent": 106458,
       "oracle_too_large": 0,
@@ -156,7 +156,7 @@
     "kind": "random"
   },
   "timing": {
-    "wall_seconds": 123.47
+    "wall_seconds": 100.817
   },
   "violations": 0
 }
