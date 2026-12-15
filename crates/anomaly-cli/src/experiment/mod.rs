@@ -180,7 +180,7 @@ pub async fn local(a: &LocalArgs, root: &Path) -> Result<i32> {
 
 fn summary(v: &Value) -> String {
     format!(
-        "txns {}, anomaly claimed {} ser {} {:?}, adya claimed {} ser {}",
+        "txns {}, anomaly claimed {} ser {} {}, adya claimed {} ser {}",
         v["txns"],
         v["anomaly"]["claimed_violated"],
         v["anomaly"]["serializable_violated"],

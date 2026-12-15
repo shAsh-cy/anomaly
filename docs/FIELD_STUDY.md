@@ -17,30 +17,56 @@ are owner-run and have not been run.
 Command (local PostgreSQL 19.0, cluster under `.local-data/pg/main`,
 started by the command itself):
 
-    anomaly experiment c2 --seeds 10 --duration 30s --max-txns 100 --processes 4 --out evidence/c2
+    anomaly experiment c2 --seeds 20 --profile random,skew --duration 30s --max-txns 100 --processes 4 --skew-processes 12 --out evidence/c2
 
-For each family (A: rows with an `attr` predicate and aggregates; C:
-predicate reads, inserts and deletes), each level (READ COMMITTED,
-REPEATABLE READ, SERIALIZABLE), each variant (with and without an index on
-`attr`) and each seed 0 to 9, the command runs 100 transactions from 4
-client processes with no fault injection, then checks the history three
-ways:
+Two workload profiles are run and published side by side, never merged:
+
+- random: the default mixes of families A (rows with an `attr >= a`
+  predicate, aggregates, item reads, appends, monotone moves, upserts
+  and locking reads) and C (`BETWEEN` predicates, arbitrary moves), 4
+  client processes.
+- skew (ADR 0020): a profile designed to provoke predicate write skew,
+  12 client processes. Each table has two hot groups, each split into a
+  low and a high `attr` band. A transaction reads one band of a group
+  (a predicate read and/or a `SUM` or `COUNT`, always with `grp = g`),
+  then inserts a row into, or moves a row of the group into, the other
+  band: two to four micro-operations. Two concurrent transactions of
+  opposite directions each miss the other's write. In family A the
+  reads are `attr >= 4` (high band) and `attr >= 0` (the whole group)
+  and moves only go up, so the checker's exactness conditions hold;
+  family C reads a band with `BETWEEN` and moves rows either way.
+  Because the profile was built to produce this anomaly, its rates
+  measure how often PostgreSQL lets designed write skew through, not
+  how often an ordinary workload meets it.
+
+For each profile, each family (A and C, or A-skew and C-skew), each
+level (READ COMMITTED, REPEATABLE READ, SERIALIZABLE), each variant
+(with and without an index on `attr`) and each seed 0 to 19, the command
+runs up to 100 transactions with no fault injection, so each (profile,
+level, variant) cell holds 40 runs, 20 per family. Serialization
+failures are recorded as `fail`. Each history is checked three ways:
 
 - Anomaly against the model the level claims (read-committed,
   snapshot-isolation for REPEATABLE READ, serializable) and against
   serializable.
-- adya 0.1.0 on the item projection (`anomaly convert --to elle`; see
+- adya on the item projection (`anomaly convert --to elle`; see
   `docs/ORACLES.md` for what the projection keeps), against the same two
   models.
-- Elle: not run (elle-cli not installed).
+- Elle (elle-cli) on the same item projection and models when
+  `ANOMALY_ELLE_JAR` is set; otherwise its column says "not run".
 
-A run is a headline run when Anomaly rules out serializable and adya,
-given the same history's item projection, reports it serializable.
-Wall time about 2 to 3 minutes on a shared host. Runs are not
+`evidence/c2/results.json` keeps the profiles apart (`cells` per
+profile, level and variant; `table` per profile, family, level and
+variant) and records, per run, the classes each checker reported and
+whether it is a headline run: Anomaly rules out serializable, adya given
+the item projection reports it serializable, and Elle does not rule it
+out (the run records which external checkers that rests on). Headline
+histories, and every history in which a checker rules out the claimed
+model, are kept under `evidence/c2/histories/`, named
+`pg-<level>-<workload>-<variant>-seed<n>.jsonl`. Runs are not
 deterministic: they depend on PostgreSQL's scheduling, so a rerun gives
-different counts (two earlier runs of the same command gave 31 and 28 of
-40 REPEATABLE READ runs ruled out by Anomaly, with 5 and 2 headline runs).
-The command deletes the previous run's kept histories before it starts.
+different counts. The command deletes the previous run's kept histories
+before it starts.
 
 ## Results (local PostgreSQL 19.0)
 
@@ -116,6 +142,66 @@ it returned, here none. Neither fact that closes the cycle, a row missing
 from a predicate read, survives the item projection, so adya correctly
 reports the projected history serializable. Elle reads the same
 projection, so it cannot see this cycle either; it was not run.
+
+## Draft: two skew-profile histories checked by hand
+
+Draft, to be replaced by kept histories from `evidence/c2` when the
+skew profile is in the published run. Both histories come from scratch
+runs of
+
+    anomaly run --target postgres --workload <a|c> --profile skew --level rr --processes 12 --max-txns 24 --seed 7
+
+on local PostgreSQL. For each, Anomaly rules out serializable with a G2
+cycle whose two edges are both predicate anti-dependencies, and
+`tools/oracles/run-adya.sh <file> serializable` reports `valid`.
+
+A-skew, transactions T0 (process 3, ops 0 to 16) and T8 (process 2, ops
+8 to 41, so the two overlap):
+
+- T0 reads the rows of table 1, group 0, with `attr >= 4` and gets none,
+  then inserts row 14 into group 0 with `attr = 2` (token 6).
+- T8 sums the weights of table 1, group 0, with `attr >= 0` (the whole
+  group) and gets 0, reads the same predicate and gets no rows, then
+  inserts row 12 with `attr = 5` (token 4) and row 13 with `attr = 4`
+  (token 5).
+
+T0's read would have returned row 12 (`attr = 5 >= 4`) had it run after
+T8, so T0 precedes T8. T8's read and sum would have included row 14
+(`attr = 2 >= 0`) had it run after T0, so T8 precedes T0. No serial
+order satisfies both; rows are never deleted in this profile, so no
+later write explains either miss. Snapshot isolation allows it: the two
+transactions write different rows. Both reads returned nothing, so the
+item projection has no read that either insert could precede, and adya
+judges it serializable.
+
+C-skew, transactions T0 (process 0, ops 0 to 6) and T3 (process 1, ops
+3 to 8):
+
+- T0 sums the weights of table 1, group 1, with `attr` between 0 and 3
+  and gets 0 (no row), then inserts row 9 with `attr = 5` (token 1) and
+  row 10 with `attr = 4` (token 2).
+- T3 reads the rows of table 1, group 1, with `attr` between 4 and 7 and
+  gets none, then inserts row 11 with `attr = 3` (token 3).
+
+T0's sum misses row 11 (`attr = 3` is in [0, 3]), so T0 precedes T3;
+T3's read misses row 9 (`attr = 5` is in [4, 7]), so T3 precedes T0.
+The only later write to row 9 in the history, a move by process 2 (op
+18), failed, and row 11 is never written again. This is the low and
+high band write skew the profile is built to provoke, and REPEATABLE
+READ permits it.
+
+In the scratch C2 run below the skew profile also moves rows between
+bands, and a move overwrites a row the other transaction read, which
+the item projection keeps: in that run adya also reported `G2-item` in
+every skew REPEATABLE READ run, so none of them was a headline run. The
+two cycles above are the insert-only kind that adya cannot see.
+
+Scratch C2 run (not evidence; 3 seeds, 10 s, 100 transactions):
+`anomaly experiment c2 --profile random,skew --seeds 3 --duration 10s
+--max-txns 100 --processes 4 --skew-processes 12`. Skew at REPEATABLE
+READ: Anomaly ruled out serializable in 6 of 6 runs per variant, with
+G2 in each; at SERIALIZABLE neither checker reported anything in 12
+runs; no run violated the claimed model.
 
 ## Other local engines (matrix only)
 
