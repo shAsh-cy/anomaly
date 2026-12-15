@@ -31,18 +31,30 @@ fn common(family: Family, g: &Generator, ps: &[TxnPlan]) {
     let ms = all_mops(g, ps);
     let ntab = g.header().tables.len();
     let mut toks = BTreeSet::new();
-    // (tbl, id) -> wbit and (tbl, wbit) -> id must be functions.
-    let mut wbit_of: BTreeMap<(u16, u64), u32> = BTreeMap::new();
-    let mut id_of: BTreeMap<(u16, u32), u64> = BTreeMap::new();
+    // (tbl, id) -> (grp, wbit) and (tbl, grp, wbit) -> id must be functions,
+    // with wbit at most 62 (ADR 0013).
+    let mut wbit_of: BTreeMap<(u16, u64), (i16, u32)> = BTreeMap::new();
+    let mut id_of: BTreeMap<(u16, i16, u32), u64> = BTreeMap::new();
     let mut first_write: BTreeMap<(u16, u64), &Mop> = BTreeMap::new();
     for m in &ms {
         assert!(usize::from(m.tbl()) < ntab);
         if let Some(t) = m.written_token() {
             assert!(toks.insert(t), "token {t} reused");
         }
-        if let Mop::Ins { tbl, id, wbit, .. } | Mop::Ups { tbl, id, wbit, .. } = m {
-            assert_eq!(*wbit_of.entry((*tbl, *id)).or_insert(*wbit), *wbit);
-            assert_eq!(*id_of.entry((*tbl, *wbit)).or_insert(*id), *id);
+        if let Mop::Ins {
+            tbl, id, wbit, grp, ..
+        }
+        | Mop::Ups {
+            tbl, id, wbit, grp, ..
+        } = m
+        {
+            assert!(*wbit <= anomaly_history::MAX_WBIT, "{m:?}");
+            let gw = (*grp, *wbit);
+            assert_eq!(*wbit_of.entry((*tbl, *id)).or_insert(gw), gw);
+            assert_eq!(*id_of.entry((*tbl, *grp, *wbit)).or_insert(*id), *id);
+        }
+        if let Mop::Agg { pred, .. } = m {
+            assert!(pred.grp.is_some(), "aggregate without grp: {m:?}");
         }
         if let Mop::Ins { tbl, id, .. }
         | Mop::Ups { tbl, id, .. }
@@ -267,5 +279,31 @@ proptest! {
                 prop_assert!(ms.iter().all(|m| m.tbl() == 0));
             }
         }
+    }
+}
+
+#[test]
+fn long_runs_rotate_groups_instead_of_exceeding_63_weights() {
+    for (family, groups) in [(Family::D, 0), (Family::A, 3), (Family::C, 0)] {
+        let p = GenParams {
+            groups,
+            ..GenParams::default()
+        };
+        let mut g = Generator::new(family, 5, p);
+        let mut per_group: BTreeMap<(u16, i16), BTreeSet<u32>> = BTreeMap::new();
+        for _ in 0..6000 {
+            for m in g.next_plan().txn {
+                if let Mop::Ins { tbl, grp, wbit, .. } | Mop::Ups { tbl, grp, wbit, .. } = m {
+                    assert!(wbit <= anomaly_history::MAX_WBIT);
+                    per_group.entry((tbl, grp)).or_default().insert(wbit);
+                }
+            }
+        }
+        assert!(per_group.values().all(|w| w.len() <= 63));
+        assert!(
+            per_group.len() > 3,
+            "{family:?}: {} groups",
+            per_group.len()
+        );
     }
 }

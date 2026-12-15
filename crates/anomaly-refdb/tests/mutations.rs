@@ -193,7 +193,7 @@ fn cases() -> Vec<Case> {
 }
 
 /// Recorded seeds, in `Mutation::ALL` order, found by `search_seeds`.
-const SEEDS: [u64; 14] = [0, 0, 0, 0, 0, 0, 156, 11, 0, 0, 0, 0, 0, 0];
+const SEEDS: [u64; 14] = [0, 0, 0, 0, 0, 0, 156, 130, 0, 0, 0, 1, 0, 0];
 
 fn hit(c: &Case, seed: u64, on: bool) -> bool {
     let mut s = c.spec.clone();

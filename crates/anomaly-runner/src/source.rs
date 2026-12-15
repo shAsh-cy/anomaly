@@ -95,8 +95,11 @@ impl TxnSource for ListAppendSource {
             let tbl = u16::try_from(i / self.keys).unwrap_or(0);
             let id = i % self.keys;
             let tok = self.tok();
-            // One distinct weight per row within a table.
-            let wbit = u32::try_from(id).unwrap_or(u32::MAX);
+            // One distinct weight per row within a group of at most 63 rows
+            // (ADR 0013).
+            let per = u64::from(anomaly_history::MAX_WBIT) + 1;
+            let wbit = u32::try_from(id % per).unwrap_or(0);
+            let grp = i16::try_from(id / per).unwrap_or(i16::MAX);
             return Some(Planned {
                 txn: vec![Mop::Ins {
                     tbl,
@@ -104,7 +107,7 @@ impl TxnSource for ListAppendSource {
                     tok,
                     attr: 0,
                     wbit,
-                    grp: 0,
+                    grp,
                 }],
                 endpoint: None,
             });

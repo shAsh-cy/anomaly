@@ -2,8 +2,8 @@
 //! accumulate writes, as in Elle's list-append generator.
 
 use crate::params::GenParams;
-use anomaly_history::Family;
 use anomaly_history::rng::SplitMix64;
+use anomaly_history::{Family, MAX_WBIT};
 use std::collections::VecDeque;
 
 /// What the generator assumes about one row. The generator never learns
@@ -12,7 +12,7 @@ use std::collections::VecDeque;
 pub(crate) struct KeyRow {
     /// Primary key, never reused.
     pub id: u64,
-    /// Weight exponent, distinct within the table.
+    /// Weight exponent, distinct within the table and `grp` (ADR 0013).
     pub wbit: u32,
     /// Partition label.
     pub grp: i16,
@@ -37,7 +37,10 @@ pub(crate) struct TableKeys {
     pub hot: Vec<KeyRow>,
     /// Family B: pre-inserted rows not yet hot.
     pool: VecDeque<KeyRow>,
-    next_wbit: u32,
+    /// Per group slot: its current `grp` label and the next free `wbit`.
+    /// A slot whose label has used every `wbit` moves to a fresh label, so
+    /// a group never holds more than 63 rows (ADR 0013).
+    slots: Vec<(i16, u32)>,
 }
 
 /// Source of fresh row ids shared by all tables, so ids are unique per
@@ -66,7 +69,7 @@ impl TableKeys {
         let mut t = TableKeys {
             hot: Vec::new(),
             pool: VecDeque::new(),
-            next_wbit: 0,
+            slots: Vec::new(),
         };
         if family == Family::B {
             for _ in 0..p.b_rows {
@@ -100,14 +103,7 @@ impl TableKeys {
         ids: &mut Ids,
         rng: &mut SplitMix64,
     ) -> KeyRow {
-        let wbit = self.next_wbit;
-        self.next_wbit += 1;
-        let grp = if p.groups > 1 {
-            // `groups` is clamped non-negative, so the draw fits in i16.
-            i16::try_from(rng.below(u64::from(p.groups.unsigned_abs()))).unwrap_or(0)
-        } else {
-            0
-        };
+        let (grp, wbit) = self.slot(p, rng);
         let (attr0, attr1) = if family == Family::D {
             (0, 0)
         } else {
@@ -125,6 +121,37 @@ impl TableKeys {
             deleted: false,
             writes: 0,
         }
+    }
+
+    /// Draw a group slot (uniformly when `groups > 1`) and take its next
+    /// `wbit`. Slot k starts with label k and moves to label k + n (n
+    /// slots) when its 63 weights are used up.
+    fn slot(&mut self, p: &GenParams, rng: &mut SplitMix64) -> (i16, u32) {
+        let n = p.groups.max(1);
+        if self.slots.is_empty() {
+            self.slots = (0..n).map(|k| (k, 0)).collect();
+        }
+        let k = if n > 1 {
+            usize::try_from(rng.below(u64::from(n.unsigned_abs()))).unwrap_or(0)
+        } else {
+            0
+        };
+        let s = &mut self.slots[k];
+        if s.1 > MAX_WBIT {
+            // Saturates only past 32,767 labels, about two million rows per
+            // table, far beyond any generated history.
+            s.0 = s.0.saturating_add(n);
+            s.1 = 0;
+        }
+        let out = (s.0, s.1);
+        s.1 += 1;
+        out
+    }
+
+    /// The `grp` of a hot row chosen uniformly: aggregates and grouped
+    /// predicates target a group that currently has rows.
+    pub fn hot_group(&self, rng: &mut SplitMix64) -> i16 {
+        self.hot.get(self.pick(rng)).map_or(0, |r| r.grp)
     }
 
     /// Index of a hot row chosen uniformly.

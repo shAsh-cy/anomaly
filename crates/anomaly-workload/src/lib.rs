@@ -120,6 +120,7 @@ impl Generator {
             indexed,
             target: "unset".into(),
             seed: self.seed,
+            profile: None,
         }
     }
 

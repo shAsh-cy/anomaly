@@ -36,13 +36,13 @@ impl Ctx<'_> {
             Kind::Read => self.read(t),
             Kind::PredRead => Mop::Pr {
                 tbl: t,
-                pred: self.pred(t),
+                pred: self.pred(t, false),
                 lock: self.lock_flag(),
                 out: None,
             },
             Kind::Agg => Mop::Agg {
                 tbl: t,
-                pred: self.pred(t),
+                pred: self.pred(t, true),
                 func: if self.rng.chance(1, 2) {
                     AggFn::Count
                 } else {
@@ -104,12 +104,13 @@ impl Ctx<'_> {
     }
 
     /// Predicate shape per family: A `attr >= a`, B `attr <= b`, C
-    /// `BETWEEN`. With `groups > 1` a third of predicates add `grp = g`.
-    fn pred(&mut self, _t: u16) -> Pred {
+    /// `BETWEEN`. Aggregates always add `grp = g` (ADR 0013); with
+    /// `groups > 1` a third of predicate reads do. The group is that of a
+    /// hot row of the table.
+    fn pred(&mut self, t: u16, agg: bool) -> Pred {
         let max = self.p.attr_max;
-        let grp = if self.p.groups > 1 && self.rng.chance(1, 3) {
-            let g = self.rng.below(u64::from(self.p.groups.unsigned_abs()));
-            Some(i16::try_from(g).unwrap_or(0))
+        let grp = if agg || (self.p.groups > 1 && self.rng.chance(1, 3)) {
+            Some(self.tables[usize::from(t)].hot_group(self.rng))
         } else {
             None
         };
