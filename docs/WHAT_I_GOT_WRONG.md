@@ -20,7 +20,7 @@ commits. Started by the first build.
   next version invents an edge. Only writes that certainly took effect
   count (commit 61b9071).
 - **Turning the first Elle append into an insert is unsound**: a later
-  concurrent append may be ordered first by the database (commit ec33d88).
+  concurrent append may be ordered first by the database (commit 0472f9c).
 - **The first model table let repeatable-read allow item-only
   G-nonadjacent cycles**, which Adya's PL-2.99 forbids. Fixed by splitting
   the class (ADR 0009, commit 4c5ef8b).
