@@ -1,0 +1,163 @@
+{
+  "adya_timeout_seconds": 900,
+  "generated_by": "anomaly bench --sizes 1000000 --runs 5 --families d --data bench/data --out evidence/bench/bench-1m.json --adya-timeout 900",
+  "machine": "6 CPUs, 11 GiB RAM, shared host",
+  "rows": [
+    {
+      "adya_seconds": {
+        "max": 61.043422454,
+        "median": 40.98159484,
+        "min": 29.114490119,
+        "n": 5
+      },
+      "adya_unfinished": 0,
+      "failures": [],
+      "family": "d",
+      "file": "bench/data/d-1000000.jsonl",
+      "floor_seconds": {
+        "max": 35.281997184,
+        "median": 10.282809686,
+        "min": 7.244826204,
+        "n": 5
+      },
+      "item_seconds": {
+        "max": 7.497119989,
+        "median": 2.487016385,
+        "min": 1.85316227,
+        "n": 5
+      },
+      "load_average": [
+        "17.07 16.41 17.24",
+        "21.05 17.84 17.69",
+        "18.12 17.39 17.55",
+        "16.40 17.05 17.43",
+        "17.32 17.22 17.48"
+      ],
+      "ops": 1000000,
+      "peak_bytes_per_op": {
+        "max": 1185.099776,
+        "median": 1184.976896,
+        "min": 1184.608256,
+        "n": 5
+      },
+      "predicate_over_floor": {
+        "max": 0.06393643656949735,
+        "median": 0.028076368940210247,
+        "min": 0.01799038537607726,
+        "n": 5
+      },
+      "predicate_seconds": {
+        "max": 2.255805175,
+        "median": 0.279042019,
+        "min": 0.184991709,
+        "n": 5
+      },
+      "runs": [
+        {
+          "check_seconds": 29.214875387,
+          "inconsistent_models": 0,
+          "ops": 1000000,
+          "read_seconds": 34.346478687,
+          "stages": {
+            "item-edges": 7.497119989,
+            "order-edges": 11.005503485,
+            "parse": 0.935518497,
+            "predicate-edges": 2.255805175,
+            "proof": 0.000103043,
+            "report": 0.085833285,
+            "scc": 0.25231681,
+            "version-order": 1.093458869,
+            "witness": 5.455965747
+          },
+          "vm_hwm_bytes": 1184964608
+        },
+        {
+          "check_seconds": 8.329114807,
+          "inconsistent_models": 0,
+          "ops": 1000000,
+          "read_seconds": 9.568810221,
+          "stages": {
+            "item-edges": 1.85316227,
+            "order-edges": 0.892325817,
+            "parse": 0.713999465,
+            "predicate-edges": 0.184991709,
+            "proof": 1.473e-6,
+            "report": 0.018726974,
+            "scc": 0.114964729,
+            "version-order": 1.348388411,
+            "witness": 2.673666468
+          },
+          "vm_hwm_bytes": 1185099776
+        },
+        {
+          "check_seconds": 9.190684901,
+          "inconsistent_models": 0,
+          "ops": 1000000,
+          "read_seconds": 6.561268771,
+          "stages": {
+            "item-edges": 2.207970916,
+            "order-edges": 0.848914985,
+            "parse": 0.683557433,
+            "predicate-edges": 0.290041924,
+            "proof": 1.281e-6,
+            "report": 0.002737091,
+            "scc": 0.119562595,
+            "version-order": 1.291967387,
+            "witness": 3.414009924
+          },
+          "vm_hwm_bytes": 1185099776
+        },
+        {
+          "check_seconds": 8.786351594,
+          "inconsistent_models": 0,
+          "ops": 1000000,
+          "read_seconds": 9.073424275,
+          "stages": {
+            "item-edges": 2.487016385,
+            "order-edges": 1.306323477,
+            "parse": 0.865254747,
+            "predicate-edges": 0.279042019,
+            "proof": 1.335e-6,
+            "report": 0.002193969,
+            "scc": 0.113109801,
+            "version-order": 1.654294947,
+            "witness": 1.889082234
+          },
+          "vm_hwm_bytes": 1184976896
+        },
+        {
+          "check_seconds": 19.168259838,
+          "inconsistent_models": 0,
+          "ops": 1000000,
+          "read_seconds": 9.942309947,
+          "stages": {
+            "item-edges": 4.213722621,
+            "order-edges": 3.082098423,
+            "parse": 1.034781365,
+            "predicate-edges": 0.228043606,
+            "proof": 1.532e-6,
+            "report": 0.015492465,
+            "scc": 0.861428346,
+            "version-order": 3.217480453,
+            "witness": 6.201394208
+          },
+          "vm_hwm_bytes": 1184608256
+        }
+      ],
+      "size": 1000000,
+      "total_over_floor": {
+        "max": 2.651938383092135,
+        "median": 1.8015236989708843,
+        "min": 1.7405675661164812,
+        "n": 5
+      },
+      "total_seconds": {
+        "max": 63.561354074,
+        "median": 17.897925028,
+        "min": 15.751953671999999,
+        "n": 5
+      }
+    }
+  ],
+  "runs": 5
+}
