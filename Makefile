@@ -4,11 +4,11 @@ SHELL := /bin/bash
 export PATH := $(HOME)/.cargo/bin:$(HOME)/.local/bin:$(PATH)
 CARGO ?= cargo
 
-NODE_TARGETS := ts-check wasm coverage dup audit generated e2e worker-tests fuzz-smoke
+NODE_TARGETS := ts-check wasm coverage dup audit generated e2e worker-tests fuzz-smoke bench-ui
 
 .PHONY: node-deps check-fast check full gen fmt rust-lint rust-unit ts-check integration wasm \
         enumerate-bounded enumerate-wide differential coverage dup deny audit generated \
-        e2e random-1m fuzz-smoke planted-small planted-table bench bench-smoke worker-tests
+        e2e random-1m fuzz-smoke planted-small planted-table bench bench-smoke bench-ui worker-tests
 
 check-fast: rust-lint rust-unit ts-check
 
@@ -89,6 +89,9 @@ planted-table:
 
 bench:
 	scripts/gate/bench.sh full
+
+bench-ui:
+	scripts/gate/bench-ui.sh
 
 bench-smoke:
 	scripts/gate/bench.sh smoke
