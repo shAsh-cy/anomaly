@@ -9,7 +9,11 @@
 //! `elle` and seed 0.
 //!
 //! Operations whose `:process` is not an integer (for example `:nemesis`)
-//! or whose `:f` is not `:txn` are skipped. The remaining operations get
+//! or whose `:f` is present and not `:txn` are skipped. An operation
+//! without `:f` is read as a transaction when its `:value` is a vector of
+//! micro-operations, as elle-cli's list-append checker does (it never reads
+//! `:f`; elle-cli's own test histories have none); any other operation
+//! without `:f` is an error. The remaining operations get
 //! dense indices from 0 in input order; the original `:index` is only used
 //! in error messages. `session` equals `process`, a missing `:time` is 0.
 //!
@@ -86,10 +90,13 @@ pub enum ElleError {
         what: &'static str,
     },
     /// An operation has an unexpected shape.
-    #[error("operation {pos} of the input: {msg}")]
+    #[error("{}operation {pos} of the input: {msg}", at_line(*.line))]
     Shape {
         /// 0-based position among the input's top-level operations.
         pos: u64,
+        /// 1-based line where the operation starts, when known (not for
+        /// elements of a JSON array).
+        line: Option<u64>,
         /// Description.
         msg: String,
     },
@@ -101,6 +108,10 @@ pub enum ElleError {
         /// Description.
         msg: String,
     },
+}
+
+fn at_line(line: Option<u64>) -> String {
+    line.map_or_else(String::new, |l| format!("line {l}: "))
 }
 
 fn bounds(input: &str, limits: &Limits) -> Result<edn::Bounds, ElleError> {
@@ -116,14 +127,14 @@ fn bounds(input: &str, limits: &Limits) -> Result<edn::Bounds, ElleError> {
 
 /// Imports an Elle EDN history.
 pub fn import_edn(input: &str, limits: &Limits) -> Result<History, ElleError> {
-    let forms = edn::parse_all(input, bounds(input, limits)?)?;
-    let events = event::events(&forms, limits)?;
+    let (forms, starts) = edn::parse_located(input, bounds(input, limits)?)?;
+    let events = event::events(&forms, input, &|| starts.clone(), limits)?;
     Ok(build::build(events))
 }
 
 /// Imports an elle-cli JSON history (JSONL or a JSON array).
 pub fn import_json(input: &str, limits: &Limits) -> Result<History, ElleError> {
-    let forms = json::parse_all(input, bounds(input, limits)?)?;
-    let events = event::events(&forms, limits)?;
+    let forms = json::parse_located(input, bounds(input, limits)?)?;
+    let events = event::events(&forms, input, &|| json::starts(input), limits)?;
     Ok(build::build(events))
 }

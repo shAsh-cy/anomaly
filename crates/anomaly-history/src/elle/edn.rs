@@ -103,11 +103,34 @@ impl Frame {
 }
 
 /// Parses every top-level form of `src`.
+#[cfg(test)]
 pub(crate) fn parse_all(src: &str, b: Bounds) -> Result<Vec<Edn>, ElleError> {
+    parse_located(src, b).map(|(forms, _)| forms)
+}
+
+/// Byte offsets where forms start, for error messages: of every top-level
+/// form, and of every element of top-level vectors and lists (the
+/// operations when one vector wraps the whole history).
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub(crate) struct Starts {
+    pub(crate) top: Vec<usize>,
+    pub(crate) inner: Vec<usize>,
+}
+
+/// Parses every top-level form of `src`, with where each starts.
+pub(crate) fn parse_located(src: &str, b: Bounds) -> Result<(Vec<Edn>, Starts), ElleError> {
     let mut lx = lex::Lexer::new(src);
     let mut stack: Vec<Frame> = Vec::new();
     let mut top = Vec::new();
+    let mut starts = Starts::default();
     while let Some(c) = lx.skip_ws() {
+        if !matches!(c, b']' | b')' | b'}') {
+            match stack.as_slice() {
+                [] => starts.top.push(lx.pos()),
+                [f] if !matches!(f.kind, Kind::Map) => starts.inner.push(lx.pos()),
+                _ => {}
+            }
+        }
         let value = match c {
             b'[' | b'(' | b'{' => {
                 if stack.len() >= b.depth {
@@ -141,7 +164,7 @@ pub(crate) fn parse_all(src: &str, b: Bounds) -> Result<Vec<Edn>, ElleError> {
             msg: "unexpected end of input inside a collection".into(),
         });
     }
-    Ok(top)
+    Ok((top, starts))
 }
 
 fn close(stack: &mut Vec<Frame>, c: u8, lx: &lex::Lexer) -> Result<Edn, ElleError> {

@@ -26,6 +26,11 @@ impl<'a> Lexer<'a> {
         self.src.as_bytes()
     }
 
+    /// Byte offset of the current position.
+    pub(crate) fn pos(&self) -> usize {
+        self.pos
+    }
+
     /// 1-based line of the current position. Linear in the input; used
     /// only for error messages.
     pub(crate) fn line(&self) -> u64 {
