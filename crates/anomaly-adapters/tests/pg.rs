@@ -263,7 +263,9 @@ async fn cluster_requires_its_password() {
         .await
     );
     assert!(connects(&c.url("anomaly-test-auth")).await);
-    let sock = support::repo_root().join(format!(".local-data/pg/main.s/.s.PGSQL.{port}"));
+    let pg = support::repo_root().join(".local-data/pg");
+    let dir = anomaly_adapters::pg::local::socket_dir(&pg.join("main.s"), &pg.join("main"));
+    let sock = dir.join(format!(".s.PGSQL.{port}"));
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
