@@ -4,6 +4,7 @@
 import { benchmarks } from "./benchmarks.ts";
 import { matrix } from "./matrix.ts";
 import { planted } from "./planted.ts";
+import { readme } from "./readme.ts";
 import { bench, elle, enumeration } from "./tables.ts";
 import { validateAll } from "./validate.ts";
 
@@ -11,5 +12,8 @@ if (!process.argv.includes("--check")) {
   for (const gen of [planted, enumeration, bench, benchmarks, elle, matrix]) {
     for (const line of gen()) console.log(line);
   }
+  for (const line of readme()) console.log(line);
+} else {
+  for (const line of readme(true)) console.log(line);
 }
 for (const f of validateAll()) console.log(`valid: web/public/data/${f}`);
