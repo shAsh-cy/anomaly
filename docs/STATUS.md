@@ -2,6 +2,60 @@
 
 Updated at every gate so an interrupted session can resume from here.
 
+## Fix 1 (2026-12-15, in progress)
+
+First fix iteration. Goals G1 to G9: Elle as a working oracle, a
+soundness gate that would have caught both fuzzing bugs, completeness by
+cause, a targeted PostgreSQL workload, bounded aggregate weights,
+benchmarks on a quiet host, WASM start-up separated from check time, a
+whole-history timeline, decisions for undetected planted bugs, and fixes
+for the incidents below.
+
+### Fix 1 preflight (2026-12-15)
+
+- Documents read and checked against the iteration's brief. One
+  difference: the first build ended at 8f0f08b (the final report), one
+  commit after 757620f, the commit the fresh clone tested. Every other
+  statement matched the repository.
+- Leftover processes: none inside this repository or a temporary clone,
+  and no running cluster under `.local-data`; nothing stopped. Twelve
+  stale agent worktrees under `.claude/worktrees/` (clean, every branch
+  merged into `main`) were removed with `git worktree remove` (22 GB);
+  their branches are kept. An unrelated job of another user session on
+  the host (a soak with three workers) keeps the load average near 15 to
+  20; it was left alone.
+- Wrangler telemetry: `npx wrangler telemetry disable`, then `npx
+  wrangler telemetry status` reports disabled
+  (`~/.config/.wrangler/metrics.json`, `permission.enabled: false`).
+- History audit: no `Co-Authored-By`, "Generated with" or AI mention in
+  any commit; none of `.claude/`, `CLAUDE.md`, `OWNER_GUIDE.md`,
+  `BUILD_PROMPT.md`, `FIX_PROMPT_1.md`, `.env`, `findings/` tracked;
+  `gitleaks git .` found no leaks in 169 commits. `FIX_PROMPT_1.md` was
+  already in `.git/info/exclude`.
+- Toolchain: PostgreSQL 19.0 (`ANOMALY_PG_BIN`), rustc 1.100.1, Node
+  26.14.0, Playwright 1.66.0, Temurin 21.0.13.1, Leiningen 2.13.1;
+  Clojars, Maven Central and GitHub reachable.
+- Baseline `make check` on 8f0f08b: exit 0 in 11 min 46 s (loaded
+  host). It left both PostgreSQL test clusters running, the incident
+  fixed below.
+
+### Fix 1 incident fixes (Phase A)
+
+- PostgreSQL ports per checkout (ADR 0014): port derived from the
+  checkout path into 55000 to 59999, probed, recorded in
+  `.local-data/pg/<name>.port`; the port of a running cluster is read from
+  its own `postmaster.pid`; data directories outside the checkout are
+  refused. Test: `crates/anomaly-adapters/tests/pg_checkouts.rs` (two
+  checkouts at once, a forged lock file, an outside data directory).
+- Wrangler: `scripts/lib/wrangler.sh` is the only way wrangler runs;
+  telemetry off, `login`, `deploy`, `publish` and other account commands
+  refused. Test: `scripts/tests/wrangler-guard.sh` (in `make check`).
+- Background processes: `scripts/lib/procs.sh` registers and stops
+  started processes and their children on exit, failure and signals;
+  gate stages and `scripts/gen/evidence.sh` stop the clusters they
+  start (`scripts/lib/pg.sh`). Test: `scripts/tests/procs-cleanup.sh`.
+  `scripts/procs-check.sh` lists anything left.
+
 ## Current phase
 
 Phase 2 integration complete (2026-12-15): every workstream is on
@@ -229,6 +283,9 @@ Every stage in `scripts/gate/` is live (2026-12-15), including fuzz
 
 ## Boundary incidents
 
+- 2026-12-15, Fix 1 preflight: `npx wrangler telemetry disable` run in
+  `targets/cloudflare/`; `wrangler telemetry status` reports it disabled.
+  Every wrangler run now goes through `scripts/lib/wrangler.sh`.
 - 2026-12-14, about 20:27 UTC: the first manual `wrangler dev` run in the
   W5 worktree started without opt-out variables, so wrangler enabled
   anonymous telemetry in `~/.config/.wrangler/metrics.json`, fetched

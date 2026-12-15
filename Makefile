@@ -31,7 +31,7 @@ rust-lint:
 	$(CARGO) clippy --workspace --all-targets --locked -- -D warnings
 
 rust-unit:
-	$(CARGO) test --workspace --locked -q
+	scripts/gate/unit.sh
 
 ts-check:
 	npm run --silent typecheck
