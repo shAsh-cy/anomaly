@@ -1,4 +1,6 @@
-// docs/BENCHMARKS.md from evidence/bench/bench.json (claim C3).
+// docs/BENCHMARKS.md from evidence/bench/bench.json (claim C3) and, for the
+// Browser section, evidence/ui/perf.json.
+import { browserSection } from "./browser.ts";
 import { type Json, type Obj, a, n, o, readObj, rel, s, table, writeText } from "./lib.ts";
 
 const SELF = "node scripts/gen/all.ts";
@@ -129,6 +131,7 @@ export function benchmarks(): string[] {
     notMeasured(rows),
     "\n## Failed runs\n",
     failures.length === 0 ? "None.\n" : failures.join("\n") + "\n",
+    browserSection(),
   ].join("\n");
   writeText(rel("docs/BENCHMARKS.md"), md);
   return ["docs/BENCHMARKS.md"];
