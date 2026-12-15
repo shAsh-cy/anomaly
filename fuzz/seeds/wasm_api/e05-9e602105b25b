@@ -1,0 +1,4 @@
+{:type :invoke, :f :txn, :value [[:append 8 21]], :process 0, :index 0}
+{:type :invoke, :f :txn, :value [[:append 7 20]], :process 1, :index 1}
+{:type :ok, :f :txn, :value [[:append 8 21]], :process 0, :index 2}
+{:type :ok, :f :txn, :value [[:append 7 20]], :process 1, :index 3}

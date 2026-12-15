@@ -1,0 +1,6 @@
+{"type":"invoke","f":"txn","value":[["r",2,null]],"process":0,"index":0}
+{"type":"ok","f":"txn","value":[["r",2,[40]]],"process":0,"index":1}
+{"type":"invoke","f":"txn","value":[["append",1,50]],"process":1,"index":2}
+{"type":"invoke","f":"txn","value":[["append",1,51],["append",2,40]],"process":2,"index":3}
+{"type":"ok","f":"txn","value":[["append",1,50]],"process":1,"index":4}
+{"type":"info","f":"txn","value":[["append",1,51],["append",2,40]],"process":2,"index":5}
