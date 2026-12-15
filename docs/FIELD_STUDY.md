@@ -122,8 +122,9 @@ b,c,d,e-d --seeds 3 --duration 20s --max-txns 300 --out evidence/local`
 ran SQLite (serializable), the Turso engine (serializable) and the Turso
 engine with MVCC (snapshot isolation) in-process. No run violated the
 claimed model in either checker. Turso MVCC was not serializable in 3 of
-12 runs (G2-item in family B, seeds 0 and 1, and in family D, seed 0;
-adya agrees on all three), which snapshot isolation allows. Families A and
+12 runs (family B, seeds 0 and 1, G2-item from both checkers; family D,
+seed 0, G2 from Anomaly and G2-item from adya), which snapshot isolation
+allows. Families A and
 E are not run on these engines: they need row locks (`FOR UPDATE`), which
 SQLite does not support.
 

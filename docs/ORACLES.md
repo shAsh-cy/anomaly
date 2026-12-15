@@ -78,8 +78,8 @@ After the change the controls have no adya detections (see
 `docs/PLANTED_BUGS.md`). A first version also dropped unobserved inserts;
 that hid a real G2-item from adya (reference engine, snapshot isolation,
 family D, seed 7), which is why inserts are kept. The projection itself
-belongs to `anomaly-history` and still emits the unsafe appends; the fix
-there is requested from its owner.
+belongs to `anomaly-history` and still emits the unsafe appends; it has
+not been changed.
 
 The cost of the drop is completeness on the adya side: when a
 transaction writes a row and then deletes it, a later read of the
@@ -139,7 +139,7 @@ files.
    to the same row) and adds no anti-dependency for it. Removing the
    unapplied append from the history makes Anomaly report G2 at
    `serializable`. This is a completeness gap in Anomaly, not a
-   soundness problem, and is reported to the checker workstream.
+   soundness problem, and is still open.
 
 The same gap explains all 5 planted runs where adya detects the bug and
 Anomaly does not (`docs/PLANTED_BUGS.md`, Checker disagreements): in
