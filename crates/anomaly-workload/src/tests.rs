@@ -9,7 +9,7 @@ fn plans(family: Family, seed: u64, params: &GenParams, n: usize) -> (Generator,
     (g, v)
 }
 
-fn all_mops(g: &Generator, ps: &[TxnPlan]) -> Vec<Mop> {
+pub(crate) fn all_mops(g: &Generator, ps: &[TxnPlan]) -> Vec<Mop> {
     let mut v = g.setup().unwrap_or_default();
     for p in ps {
         v.extend(p.txn.iter().cloned());
@@ -27,7 +27,7 @@ fn preds(ms: &[Mop]) -> Vec<Pred> {
 }
 
 /// Checks shared by every family.
-fn common(family: Family, g: &Generator, ps: &[TxnPlan]) {
+pub(crate) fn common(family: Family, g: &Generator, ps: &[TxnPlan]) {
     let ms = all_mops(g, ps);
     let ntab = g.header().tables.len();
     let mut toks = BTreeSet::new();
@@ -76,7 +76,7 @@ fn common(family: Family, g: &Generator, ps: &[TxnPlan]) {
 }
 
 /// `attr` per row: every `mv` sets one value, at least the insert value.
-fn monotone(ms: &[Mop]) {
+pub(crate) fn monotone(ms: &[Mop]) {
     let mut ins: BTreeMap<(u16, u64), i64> = BTreeMap::new();
     let mut mv: BTreeMap<(u16, u64), i64> = BTreeMap::new();
     for m in ms {

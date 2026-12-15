@@ -20,11 +20,16 @@
 //! E is A or D with transactions routed to `primary`, `pooler` or a
 //! `replica-N` endpoint; only read-only transactions without locking reads
 //! go to replicas.
+//!
+//! Families A and C also have a `skew` [`Profile`] (ADR 0020): predicate
+//! write skew on a few hot groups, recorded as `profile: "skew"` in the
+//! header. The default profile's output does not depend on it.
 #![forbid(unsafe_code)]
 
 mod keys;
 mod mix;
 mod params;
+mod skew;
 
 pub use params::{GenParams, MAX_MOPS, MAX_SETUP_MOPS, POOLER, PRIMARY, REPLICA_PREFIX, TxnPlan};
 
@@ -32,6 +37,49 @@ use anomaly_history::rng::SplitMix64;
 use anomaly_history::{Family, HISTORY_VERSION, Header, Mop, Token};
 use keys::{Ids, TableKeys};
 use mix::Ctx;
+use skew::Skew;
+
+/// A workload profile: the random mix of a family, or a targeted shape.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Profile {
+    /// The family's random mix (no `profile` in the header).
+    #[default]
+    Random,
+    /// Predicate write skew on hot groups, families A and C only.
+    Skew,
+}
+
+impl Profile {
+    /// Parse `random` or `skew`.
+    pub fn parse(s: &str) -> Option<Profile> {
+        match s {
+            "random" => Some(Profile::Random),
+            skew::SKEW => Some(Profile::Skew),
+            _ => None,
+        }
+    }
+
+    /// Label used on the command line, `random` or `skew`.
+    pub fn label(self) -> &'static str {
+        match self {
+            Profile::Random => "random",
+            Profile::Skew => skew::SKEW,
+        }
+    }
+
+    /// The header's `profile` field: `None` for the default mix.
+    pub fn header_label(self) -> Option<String> {
+        match self {
+            Profile::Random => None,
+            Profile::Skew => Some(skew::SKEW.to_string()),
+        }
+    }
+
+    /// Whether `family` has this profile.
+    pub fn supports(self, family: Family) -> bool {
+        self == Profile::Random || matches!(family, Family::A | Family::C)
+    }
+}
 
 /// Seeded transaction generator for one workload family.
 #[derive(Debug, Clone)]
@@ -44,6 +92,7 @@ pub struct Generator {
     ids: Ids,
     next_tok: Token,
     setup: Option<Vec<Mop>>,
+    skew: Option<Skew>,
 }
 
 impl Generator {
@@ -67,11 +116,41 @@ impl Generator {
             ids,
             next_tok: 1,
             setup: None,
+            skew: None,
         };
         if shape == Family::B {
             g.setup = Some(g.build_setup());
         }
         g
+    }
+
+    /// Generator for `family` with a workload profile. `None` when the
+    /// family does not have the profile (`skew` is for A and C). The
+    /// random profile is [`Generator::new`], byte for byte.
+    pub fn with_profile(
+        family: Family,
+        seed: u64,
+        params: GenParams,
+        profile: Profile,
+    ) -> Option<Self> {
+        if !profile.supports(family) {
+            return None;
+        }
+        let mut g = Generator::new(family, seed, params);
+        if profile == Profile::Skew {
+            let tables = u16::try_from(g.tables.len()).unwrap_or(u16::MAX);
+            g.skew = Some(Skew::new(family, tables, g.params.groups));
+        }
+        Some(g)
+    }
+
+    /// The workload profile.
+    pub fn profile(&self) -> Profile {
+        if self.skew.is_some() {
+            Profile::Skew
+        } else {
+            Profile::Random
+        }
     }
 
     fn build_setup(&mut self) -> Vec<Mop> {
@@ -120,7 +199,7 @@ impl Generator {
             indexed,
             target: "unset".into(),
             seed: self.seed,
-            profile: None,
+            profile: self.profile().header_label(),
         }
     }
 
@@ -137,6 +216,14 @@ impl Generator {
 
     /// Next transaction.
     pub fn next_plan(&mut self) -> TxnPlan {
+        if let Some(s) = self.skew.as_mut() {
+            let txn = s.plan(&mut self.rng, &mut self.ids, &mut self.next_tok);
+            return TxnPlan {
+                txn,
+                session_hint: None,
+                endpoint: None,
+            };
+        }
         let shape = GenParams::shape(self.family, &self.params);
         let n = 1 + self.rng.below(u64::from(self.params.max_mops));
         let mut ctx = Ctx {
@@ -194,5 +281,7 @@ fn family_letter(f: Family) -> char {
     }
 }
 
+#[cfg(test)]
+mod skew_tests;
 #[cfg(test)]
 mod tests;

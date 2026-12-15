@@ -55,7 +55,7 @@ impl Ids {
         Ids { next: 1 }
     }
 
-    fn take(&mut self) -> u64 {
+    pub fn take(&mut self) -> u64 {
         let id = self.next;
         self.next += 1;
         id
