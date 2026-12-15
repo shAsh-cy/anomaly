@@ -162,3 +162,50 @@ fn dirty_insert_is_matched_by_its_own_group() {
     assert_eq!(verdict(&rep, "read-uncommitted"), Verdict::Consistent);
     assert_eq!(verdict(&rep, "read-committed"), Verdict::Inconsistent);
 }
+
+/// ADR 0017 (soundness review row 2): T inserts row 1, U appends token 2,
+/// and T then reads `[1, 2]`. Every own write took effect, so T had to
+/// read its own latest version; reading U's version past it gives the
+/// `wr` edge U to T, and U's append read T's insert (T to U): `G1c` from
+/// read-committed up. Read-uncommitted, where `G1c` is allowed, stays
+/// consistent (ADR 0012).
+#[test]
+fn foreign_version_past_own_writes_is_g1c_from_read_committed() {
+    let mut b = B::new(anomaly_history::Family::D);
+    let own = [ins(1, 1, 0), r(1, &[1, 2])];
+    b.begin(1, &own);
+    b.ok(2, &[ap(1, 2)]);
+    b.end(1, OpType::Ok, &own);
+    let rep = run(&b.history());
+    assert!(
+        has_cycle(
+            &rep,
+            anomaly_history::CycleBase::G1c,
+            anomaly_history::OrderTag::None
+        ),
+        "{:?}",
+        names(&rep)
+    );
+    assert!(
+        !names(&rep).iter().any(|n| n == "internal"),
+        "{:?}",
+        names(&rep)
+    );
+    assert_eq!(verdict(&rep, "read-uncommitted"), Verdict::Consistent);
+    assert_eq!(verdict(&rep, "read-committed"), Verdict::Inconsistent);
+}
+
+/// The ADR 0017 rule needs every own token in the trace: after an own
+/// append that is not in `[1, 2]` (it may have found no row), the read
+/// sees the database as before.
+#[test]
+fn foreign_version_without_own_tokens_keeps_its_edges() {
+    let mut b = B::new(anomaly_history::Family::D);
+    b.ok(0, &[ins(1, 1, 0)]);
+    let own = [ap(1, 3), r(1, &[1, 2])];
+    b.begin(1, &own);
+    b.ok(2, &[ap(1, 2)]);
+    b.end(1, OpType::Ok, &own);
+    let rep = run(&b.history());
+    assert_eq!(verdict(&rep, "read-uncommitted"), Verdict::Consistent);
+}

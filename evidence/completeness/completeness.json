@@ -27,7 +27,7 @@
     {
       "by_witness": [
         {
-          "missed": 7735,
+          "missed": 6038,
           "oracle_inconsistent": 13072,
           "witness": "no-completion"
         },
@@ -67,7 +67,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 1055,
+          "count": 767,
           "model": "read-committed",
           "witness": "no-completion"
         },
@@ -85,7 +85,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 994,
+          "count": 735,
           "model": "repeatable-read",
           "witness": "no-completion"
         },
@@ -121,7 +121,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 819,
+          "count": 589,
           "model": "snapshot-isolation",
           "witness": "no-completion"
         },
@@ -169,7 +169,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 819,
+          "count": 589,
           "model": "serializable",
           "witness": "no-completion"
         },
@@ -217,7 +217,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 819,
+          "count": 589,
           "model": "strong-session-snapshot-isolation",
           "witness": "no-completion"
         },
@@ -265,7 +265,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 819,
+          "count": 589,
           "model": "strong-session-serializable",
           "witness": "no-completion"
         },
@@ -313,7 +313,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 776,
+          "count": 546,
           "model": "strict-serializable",
           "witness": "no-completion"
         },
@@ -381,50 +381,50 @@
           "oracle_too_large": 0
         },
         {
-          "checker_also": 13749,
-          "missed": 1071,
+          "checker_also": 14037,
+          "missed": 783,
           "model": "read-committed",
           "oracle_inconsistent": 14820,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 13916,
-          "missed": 1713,
+          "checker_also": 14175,
+          "missed": 1454,
           "model": "repeatable-read",
           "oracle_inconsistent": 15629,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 14391,
-          "missed": 1514,
+          "checker_also": 14621,
+          "missed": 1284,
           "model": "snapshot-isolation",
           "oracle_inconsistent": 15905,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 14391,
-          "missed": 1514,
+          "checker_also": 14621,
+          "missed": 1284,
           "model": "serializable",
           "oracle_inconsistent": 15905,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 14391,
-          "missed": 1514,
+          "checker_also": 14621,
+          "missed": 1284,
           "model": "strong-session-snapshot-isolation",
           "oracle_inconsistent": 15905,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 14391,
-          "missed": 1514,
+          "checker_also": 14621,
+          "missed": 1284,
           "model": "strong-session-serializable",
           "oracle_inconsistent": 15905,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 14842,
-          "missed": 1528,
+          "checker_also": 15072,
+          "missed": 1298,
           "model": "strict-serializable",
           "oracle_inconsistent": 16370,
           "oracle_too_large": 0
@@ -434,17 +434,17 @@
       "shapes": [
         {
           "cause": "unrealisable",
-          "count": 1514,
+          "count": 1204,
           "shape": "ins mv r | ok"
         },
         {
           "cause": "unrealisable",
-          "count": 1498,
+          "count": 1082,
           "shape": "ap ins mv r | ok"
         },
         {
           "cause": "unrealisable",
-          "count": 1232,
+          "count": 1052,
           "shape": "ins mv pr r | ok"
         },
         {
@@ -645,7 +645,7 @@
     {
       "by_witness": [
         {
-          "missed": 257153,
+          "missed": 244957,
           "oracle_inconsistent": 370928,
           "witness": "no-completion"
         },
@@ -690,7 +690,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 31828,
+          "count": 29986,
           "model": "read-committed",
           "witness": "no-completion"
         },
@@ -714,7 +714,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 31828,
+          "count": 29986,
           "model": "repeatable-read",
           "witness": "no-completion"
         },
@@ -756,7 +756,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 29908,
+          "count": 28138,
           "model": "snapshot-isolation",
           "witness": "no-completion"
         },
@@ -810,7 +810,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 29875,
+          "count": 28105,
           "model": "serializable",
           "witness": "no-completion"
         },
@@ -870,7 +870,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 29908,
+          "count": 28138,
           "model": "strong-session-snapshot-isolation",
           "witness": "no-completion"
         },
@@ -924,7 +924,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 29875,
+          "count": 28105,
           "model": "strong-session-serializable",
           "witness": "no-completion"
         },
@@ -984,7 +984,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 27565,
+          "count": 26133,
           "model": "strict-serializable",
           "witness": "no-completion"
         },
@@ -1064,50 +1064,50 @@
           "oracle_too_large": 0
         },
         {
-          "checker_also": 203674,
-          "missed": 32674,
+          "checker_also": 205516,
+          "missed": 30832,
           "model": "read-committed",
           "oracle_inconsistent": 236348,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 203674,
-          "missed": 34534,
+          "checker_also": 205516,
+          "missed": 32692,
           "model": "repeatable-read",
           "oracle_inconsistent": 238208,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 211438,
-          "missed": 33058,
+          "checker_also": 213208,
+          "missed": 31288,
           "model": "snapshot-isolation",
           "oracle_inconsistent": 244496,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 211618,
-          "missed": 33070,
+          "checker_also": 213388,
+          "missed": 31300,
           "model": "serializable",
           "oracle_inconsistent": 244688,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 211438,
-          "missed": 33058,
+          "checker_also": 213208,
+          "missed": 31288,
           "model": "strong-session-snapshot-isolation",
           "oracle_inconsistent": 244496,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 211618,
-          "missed": 33070,
+          "checker_also": 213388,
+          "missed": 31300,
           "model": "strong-session-serializable",
           "oracle_inconsistent": 244688,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 221526,
-          "missed": 31650,
+          "checker_also": 222958,
+          "missed": 30218,
           "model": "strict-serializable",
           "oracle_inconsistent": 253176,
           "oracle_too_large": 0
@@ -1127,8 +1127,8 @@
         },
         {
           "cause": "unrealisable",
-          "count": 15024,
-          "shape": "ins mv r | info ok"
+          "count": 13956,
+          "shape": "agg ins mv r | ok"
         },
         {
           "cause": "info-transaction",
@@ -1979,7 +1979,7 @@
     {
       "by_witness": [
         {
-          "missed": 1312595,
+          "missed": 1230886,
           "oracle_inconsistent": 1774400,
           "witness": "no-completion"
         },
@@ -2029,7 +2029,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 169042,
+          "count": 156201,
           "model": "read-committed",
           "witness": "no-completion"
         },
@@ -2065,7 +2065,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 169042,
+          "count": 156201,
           "model": "repeatable-read",
           "witness": "no-completion"
         },
@@ -2119,7 +2119,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 164333,
+          "count": 151726,
           "model": "snapshot-isolation",
           "witness": "no-completion"
         },
@@ -2197,7 +2197,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 163823,
+          "count": 151216,
           "model": "serializable",
           "witness": "no-completion"
         },
@@ -2287,7 +2287,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 147309,
+          "count": 136454,
           "model": "strong-session-snapshot-isolation",
           "witness": "no-completion"
         },
@@ -2407,7 +2407,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 147023,
+          "count": 136168,
           "model": "strong-session-serializable",
           "witness": "no-completion"
         },
@@ -2527,7 +2527,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 130223,
+          "count": 121120,
           "model": "strict-serializable",
           "witness": "no-completion"
         },
@@ -2679,50 +2679,50 @@
           "oracle_too_large": 0
         },
         {
-          "checker_also": 596132,
-          "missed": 202003,
+          "checker_also": 608973,
+          "missed": 189162,
           "model": "read-committed",
           "oracle_inconsistent": 798135,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 597302,
-          "missed": 218904,
+          "checker_also": 610143,
+          "missed": 206063,
           "model": "repeatable-read",
           "oracle_inconsistent": 816206,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 647180,
-          "missed": 233704,
+          "checker_also": 659787,
+          "missed": 221097,
           "model": "snapshot-isolation",
           "oracle_inconsistent": 880884,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 648632,
-          "missed": 233844,
+          "checker_also": 661239,
+          "missed": 221237,
           "model": "serializable",
           "oracle_inconsistent": 882476,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 720592,
-          "missed": 227572,
+          "checker_also": 731447,
+          "missed": 216717,
           "model": "strong-session-snapshot-isolation",
           "oracle_inconsistent": 948164,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 721404,
-          "missed": 227648,
+          "checker_also": 732259,
+          "missed": 216793,
           "model": "strong-session-serializable",
           "oracle_inconsistent": 949052,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 794176,
-          "missed": 221452,
+          "checker_also": 803279,
+          "missed": 212349,
           "model": "strict-serializable",
           "oracle_inconsistent": 1015628,
           "oracle_too_large": 0
@@ -3667,7 +3667,7 @@
     {
       "by_witness": [
         {
-          "missed": 1701933,
+          "missed": 1606331,
           "oracle_inconsistent": 2363920,
           "witness": "no-completion"
         },
@@ -3717,7 +3717,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 222989,
+          "count": 208018,
           "model": "read-committed",
           "witness": "no-completion"
         },
@@ -3753,7 +3753,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 220549,
+          "count": 205607,
           "model": "repeatable-read",
           "witness": "no-completion"
         },
@@ -3807,7 +3807,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 207466,
+          "count": 192859,
           "model": "snapshot-isolation",
           "witness": "no-completion"
         },
@@ -3885,7 +3885,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 206923,
+          "count": 192316,
           "model": "serializable",
           "witness": "no-completion"
         },
@@ -3975,7 +3975,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 190440,
+          "count": 177585,
           "model": "strong-session-snapshot-isolation",
           "witness": "no-completion"
         },
@@ -4095,7 +4095,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 190121,
+          "count": 177266,
           "model": "strong-session-serializable",
           "witness": "no-completion"
         },
@@ -4215,7 +4215,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 167955,
+          "count": 157190,
           "model": "strict-serializable",
           "witness": "no-completion"
         },
@@ -4367,50 +4367,50 @@
           "oracle_too_large": 0
         },
         {
-          "checker_also": 1828666,
-          "missed": 258710,
+          "checker_also": 1843637,
+          "missed": 243739,
           "model": "read-committed",
           "oracle_inconsistent": 2087376,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 1837542,
-          "missed": 294835,
+          "checker_also": 1852484,
+          "missed": 279893,
           "model": "repeatable-read",
           "oracle_inconsistent": 2132377,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 1914298,
-          "missed": 297138,
+          "checker_also": 1928905,
+          "missed": 282531,
           "model": "snapshot-isolation",
           "oracle_inconsistent": 2211436,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 1915932,
-          "missed": 297290,
+          "checker_also": 1930539,
+          "missed": 282683,
           "model": "serializable",
           "oracle_inconsistent": 2213222,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 2036024,
-          "missed": 300553,
+          "checker_also": 2048879,
+          "missed": 287698,
           "model": "strong-session-snapshot-isolation",
           "oracle_inconsistent": 2336577,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 2037017,
-          "missed": 300641,
+          "checker_also": 2049872,
+          "missed": 287786,
           "model": "strong-session-serializable",
           "oracle_inconsistent": 2337658,
           "oracle_too_large": 0
         },
         {
-          "checker_also": 2193121,
-          "missed": 300612,
+          "checker_also": 2203886,
+          "missed": 289847,
           "model": "strict-serializable",
           "oracle_inconsistent": 2493733,
           "oracle_too_large": 0
@@ -4425,7 +4425,7 @@
         },
         {
           "cause": "unrealisable",
-          "count": 48265,
+          "count": 45305,
           "shape": "ins mv pr r | ok"
         },
         {

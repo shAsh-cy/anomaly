@@ -32,17 +32,31 @@ pub(crate) fn wrote_before(mops: &[Mop], i: usize, tbl: u16, id: u64) -> bool {
 /// nothing; the read then gets external edges, as in the oracle. Own
 /// `ins`, `ups` and `del` always leave a mark (a token or the tombstone,
 /// which reads as `[]`), so they keep the read internal.
+///
+/// ADR 0017: a read whose trace holds every own earlier token of the row
+/// (none of them a delete) and ends in another token also gets external
+/// edges. Every own write then took effect, so the transaction must have
+/// read its own latest version; a trace ending past it is explained by no
+/// completion under any model, and the read's edges (`wr` from the last
+/// token's writer, which closes a `G1c` cycle with that writer's read of
+/// the own version) add findings only where the oracle finds none.
 pub(crate) fn sees_database(mops: &[Mop], i: usize, tbl: u16, id: u64, tr: &[Token]) -> bool {
-    let mut own = mops
+    let own: Vec<&Mop> = mops
         .iter()
         .take(i)
         .filter(|m| m.written_token().is_some() && m.tbl() == tbl && mop_id(m) == id)
-        .peekable();
-    own.peek().is_none()
-        || own.all(|m| {
-            matches!(m, Mop::Ap { .. } | Mop::Mv { .. })
-                && m.written_token().is_some_and(|t| !tr.contains(&t))
-        })
+        .collect();
+    let unapplied = |m: &&Mop| {
+        matches!(m, Mop::Ap { .. } | Mop::Mv { .. })
+            && m.written_token().is_some_and(|t| !tr.contains(&t))
+    };
+    let shown = |m: &&Mop| {
+        !matches!(m, Mop::Del { .. }) && m.written_token().is_some_and(|t| tr.contains(&t))
+    };
+    let past_own = tr
+        .last()
+        .is_some_and(|l| own.iter().all(|m| m.written_token() != Some(*l)));
+    own.is_empty() || own.iter().all(unapplied) || (own.iter().all(shown) && past_own)
 }
 
 /// Whether any micro-operation of `mops` writes row (`tbl`, `id`).

@@ -408,6 +408,16 @@ chosen by it:
   the next token is an intermediate write the edge expands to `rw` plus
   `ww` as above. Test `checker_choice_returned_row_gives_an_item_rw_edge`
   (forbidden by repeatable-read, since the anti-dependency is an item one).
+- ADR 0017, a read past the transaction's own writes: an item read or a
+  returned row whose trace holds the token of every own earlier write to
+  the row (none a delete) and ends in another transaction's token gets
+  external edges. Sound: every own earlier write took effect, so the
+  oracle allows only the own latest version (`Ctx::allowed`), and no
+  completion explains the trace under any model; the edges add findings
+  only on histories the oracle rules out everywhere. Usually the result
+  is a `G1c` cycle with the foreign writer, whose update read the own
+  version (ADR 0010), so read-uncommitted stays consistent. Test
+  `foreign_version_past_own_writes_is_g1c_from_read_committed`.
 
 ## Soundness gate results against `anomaly-core`
 
