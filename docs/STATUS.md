@@ -32,20 +32,15 @@ come from `evidence/`.
   --include-ignored`, 8 and 100 seeds) now passes.
 - W1 oracle: integrated, including ADR 0010 (updates read the prior
   version).
-- C1 soundness gate (2026-12-14, after ADR 0010 and 0011 and the review
-  fixes; `ANOMALY_RANDOM_COUNT=1000000 cargo test --release -p
-  anomaly-oracle-brute --test soundness_gate -- --ignored`, 3 min 18 s on
-  the loaded host): 0 violations at every model on tiny (17,685
-  histories), deletes (2,362), small (395,222), wide (985,085) and random
-  (1,000,000). Checker inconsistent versus oracle inconsistent,
-  read-uncommitted / repeatable read / strict serializable: tiny 12,834 of
-  14,468 / 13,813 of 15,629 / 14,527 of 16,370; small 188,470 of 231,110 /
-  205,900 of 238,208 / 222,498 of 253,176; wide 907,443 of 926,073 /
-  923,321 of 960,369 / 951,180 of 977,573; random 47,732 of 99,685 /
-  49,218 of 101,515 / 53,371 of 106,458. The gap is incompleteness,
-  reported in `docs/theory/ENUMERATION.md`. The oracle cannot judge one
-  read-uncommitted shape (a dirty write applied, read, then rolled back);
-  see `docs/theory/SOUNDNESS.md`.
+- C1 soundness gate (2026-12-15, after the fuzzing fix and the oracle
+  work budget; `ANOMALY_RANDOM_COUNT=1000000 cargo test --release -p
+  anomaly-oracle-brute --test soundness_gate -- --ignored`): 0 violations
+  at every model on tiny (17,685 histories), deletes (2,362), small (395,222), wide (985,085) and random (1,000,000).
+  Checker inconsistent versus oracle inconsistent, read-uncommitted /
+  repeatable read / strict serializable: tiny 12,834 of 14,468 / 13,916 of 15,629 / 14,842 of 16,370; small 188,470 of 231,110 / 206,188 of 238,208 / 223,570 of 253,176; wide 907,443 of 926,073 / 925,031 of 960,369 / 958,528 of 977,573; random 47,732 of 99,685 / 49,222 of 101,515 / 53,389 of 106,458. The gap is
+  incompleteness, reported in `docs/theory/ENUMERATION.md`. The oracle
+  cannot judge one read-uncommitted shape (a dirty write applied, read,
+  then rolled back); see `docs/theory/SOUNDNESS.md`.
 - W4 runner, adapters, fault proxy and CLI: integrated. Line coverage of
   the four crates 91.2%. Local PostgreSQL smoke run with terminate-backend
   and proxy faults: 411 invokes (347 ok, 64 fail, 0 info). Turso child
