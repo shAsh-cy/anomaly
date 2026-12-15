@@ -20,6 +20,7 @@ dependencies = [
  "anomaly-wasm",
  "arbitrary",
  "libfuzzer-sys",
+ "serde_json",
 ]
 
 [[package]]

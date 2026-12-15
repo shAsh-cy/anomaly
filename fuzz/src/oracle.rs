@@ -24,6 +24,53 @@ pub const TOTAL_COMPLETIONS: u64 = 4_000;
 pub const MIN_PER_MODEL: u64 = 500;
 /// Transaction bound: the oracle's default.
 pub const MAX_TXNS: usize = 12;
+/// Most writes to one row in a history given to the oracle.
+pub const MAX_ROW_WRITES: usize = 8;
+/// Most transactions without an `ok` or `fail` completion in a history
+/// given to the oracle.
+pub const MAX_UNKNOWN: usize = 6;
+
+/// Whether the oracle can be asked about `h` in bounded time.
+///
+/// The completion bound does not bound all of the oracle's work: it
+/// tries every commit assignment of the unknown transactions (up to
+/// 2^30) and grows every ordered selection of a row's unobserved writes,
+/// counting only valid chains. A history with one row written 14 times
+/// took 266 s at read-uncommitted with a bound of 4,000 completions. So
+/// histories with more than [`MAX_ROW_WRITES`] writes to one row or more
+/// than [`MAX_UNKNOWN`] unknown transactions are not compared; the
+/// checker still runs on them.
+pub fn oracle_sized(h: &History) -> bool {
+    let mut writes: BTreeMap<(u16, u64), usize> = BTreeMap::new();
+    let mut open: BTreeSet<u32> = BTreeSet::new();
+    let mut unknown = 0usize;
+    for op in &h.ops {
+        if op.kind == OpType::Invoke {
+            for row in op.txn.iter().filter_map(written_row) {
+                *writes.entry(row).or_default() += 1;
+            }
+            if !open.insert(op.process) {
+                unknown += 1;
+            }
+        } else if open.remove(&op.process) && op.kind == OpType::Info {
+            unknown += 1;
+        }
+    }
+    unknown += open.len();
+    unknown <= MAX_UNKNOWN && writes.values().all(|&n| n <= MAX_ROW_WRITES)
+}
+
+/// The row a write micro-operation writes.
+fn written_row(m: &Mop) -> Option<(u16, u64)> {
+    match m {
+        Mop::Ap { tbl, id, .. }
+        | Mop::Mv { tbl, id, .. }
+        | Mop::Ins { tbl, id, .. }
+        | Mop::Del { tbl, id, .. }
+        | Mop::Ups { tbl, id, .. } => Some((*tbl, *id)),
+        Mop::R { .. } | Mop::Pr { .. } | Mop::Agg { .. } => None,
+    }
+}
 
 /// What one comparison did.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -36,6 +83,9 @@ pub struct Comparison {
     pub too_large: u32,
     /// Read-uncommitted skipped as the documented oracle limitation.
     pub limitation: u32,
+    /// Models not compared because the history is too large for the
+    /// oracle to answer in bounded time ([`oracle_sized`]).
+    pub not_sized: u32,
     /// The first model the checker ruled out and the oracle found a
     /// consistent completion for: a soundness violation.
     pub violation: Option<String>,
@@ -66,6 +116,10 @@ pub fn compare(h: &History) -> Comparison {
         ruled_out.push((model, &mv.model));
     }
     if ruled_out.is_empty() {
+        return out;
+    }
+    if !oracle_sized(h) {
+        out.not_sized = out.checker_inconsistent;
         return out;
     }
     let share = TOTAL_COMPLETIONS / ruled_out.len() as u64;
@@ -236,5 +290,17 @@ mod tests {
         assert_eq!(c.violation, None);
         assert!(c.checker_inconsistent > 0);
         assert_eq!(c.oracle_inconsistent, c.checker_inconsistent);
+    }
+
+    #[test]
+    fn the_slow_oracle_history_is_not_sized() {
+        // 266 s in the oracle at read-uncommitted with 4,000 completions.
+        let text = include_str!("../regressions/oracle-slow-read-uncommitted.jsonl");
+        let h = anomaly_history::io::read_history(text, &anomaly_history::io::Limits::default())
+            .unwrap();
+        assert!(!oracle_sized(&h));
+        let c = compare(&h);
+        assert_eq!(c.not_sized, c.checker_inconsistent);
+        assert_eq!(c.violation, None);
     }
 }
