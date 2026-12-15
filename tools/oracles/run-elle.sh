@@ -12,7 +12,7 @@ if [ -z "${ANOMALY_ELLE_JAR:-}" ] || [ ! -f "$ANOMALY_ELLE_JAR" ]; then
   printf '{"checker":"elle","model":"%s","status":"not-run","note":"elle-cli not installed"}\n' "$MODEL"
   exit 0
 fi
-BIN="${ANOMALY_BIN:-$(dirname "$0")/../../target/release/anomaly}"
+BIN="${ANOMALY_BIN:-${CARGO_TARGET_DIR:-$(dirname "$0")/../../target}/release/anomaly}"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 "$BIN" convert "$HIST" --to elle -o "$TMP/h.edn"

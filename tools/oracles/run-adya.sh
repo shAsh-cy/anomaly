@@ -3,12 +3,12 @@
 # normalised JSON verdict:
 #   {"checker":"adya","version":"...","model":"...","status":"valid|invalid|unknown|error","anomalies":[...]}
 # Usage: tools/oracles/run-adya.sh HISTORY.jsonl [MODEL]   (default model: serializable)
-# Needs the anomaly binary (ANOMALY_BIN, default target/release/anomaly).
+# Needs the anomaly binary (ANOMALY_BIN, default $CARGO_TARGET_DIR/release/anomaly or target/release/anomaly).
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 HIST="${1:?usage: run-adya.sh HISTORY.jsonl [MODEL]}"
 MODEL="${2:-serializable}"
-BIN="${ANOMALY_BIN:-$(dirname "$0")/../../target/release/anomaly}"
+BIN="${ANOMALY_BIN:-${CARGO_TARGET_DIR:-$(dirname "$0")/../../target}/release/anomaly}"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 "$BIN" convert "$HIST" --to elle -o "$TMP/h.edn"

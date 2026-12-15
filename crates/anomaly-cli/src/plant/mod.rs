@@ -9,7 +9,7 @@ pub mod config;
 pub mod outcome;
 pub mod summary;
 
-use crate::oracles::{Adya, ELLE_ABSENT, Elle};
+use crate::oracles::{Adya, ELLE_ABSENT, Elle, ExtStatus};
 use anomaly_history::io::{History, write_history};
 use anomaly_refdb::Mutation;
 use anyhow::{Context, Result};
@@ -40,7 +40,7 @@ pub struct PlantArgs {
 }
 
 /// One unit of work.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Job {
     bug: Option<Mutation>,
     cfg: Config,
@@ -149,6 +149,8 @@ struct Collected {
     controls: BTreeMap<Config, (Triple, Vec<Value>)>,
     first: BTreeMap<Mutation, Job>,
     false_positive_jobs: Vec<Job>,
+    /// Mutated runs where Anomaly and adya disagree on the claimed model.
+    disagreement_jobs: Vec<Job>,
     runs: Vec<Value>,
     timings: Vec<Value>,
 }
@@ -159,6 +161,7 @@ fn collect(all: &[Job], outs: &[Outcome]) -> Collected {
         controls: BTreeMap::new(),
         first: BTreeMap::new(),
         false_positive_jobs: Vec::new(),
+        disagreement_jobs: Vec::new(),
         runs: Vec::new(),
         timings: Vec::new(),
     };
@@ -178,6 +181,9 @@ fn collect(all: &[Job], outs: &[Outcome]) -> Collected {
                 .add(o, m.predicted());
             if o.core.detected || o.adya.detected() || o.elle.detected() {
                 c.first.entry(m).or_insert(*j);
+            }
+            if o.adya.verdict.status != ExtStatus::NotRun && o.core.detected != o.adya.detected() {
+                c.disagreement_jobs.push(*j);
             }
         } else {
             let e = c.controls.entry(j.cfg).or_default();
@@ -224,16 +230,16 @@ fn history_name(j: &Job) -> String {
     )
 }
 
-fn write_histories(dir: &Path, keep: &[Job], budget: u64) -> Result<Vec<Value>> {
+fn write_histories(dir: &Path, keep: &[(Job, &str)], budget: u64) -> Result<Vec<Value>> {
     let hdir = dir.join("histories");
     std::fs::create_dir_all(&hdir)?;
     let mut list = Vec::new();
-    for j in keep {
+    for (j, kind) in keep {
         let h: History = config::run(j.cfg, j.bug, j.seed, budget);
         let name = history_name(j);
         std::fs::write(hdir.join(&name), write_history(&h))?;
         list.push(json!({"bug": j.bug.map_or("control", Mutation::code), "file": format!("histories/{name}"),
-                         "claimed_model": claimed_model(j.cfg.level)}));
+                         "claimed_model": claimed_model(j.cfg.level), "kind": kind}));
     }
     Ok(list)
 }
@@ -267,8 +273,17 @@ pub fn run(a: &PlantArgs) -> Result<i32> {
     let wall = t0.elapsed().as_secs_f64();
     let c = collect(&all, &outs);
     std::fs::create_dir_all(&a.out).with_context(|| format!("creating {}", a.out.display()))?;
-    let mut keep: Vec<Job> = c.first.values().copied().collect();
-    keep.extend(c.false_positive_jobs.iter().copied());
+    let mut keep: Vec<(Job, &str)> = c.first.values().map(|j| (*j, "first-detection")).collect();
+    keep.extend(
+        c.false_positive_jobs
+            .iter()
+            .map(|j| (*j, "control-false-positive")),
+    );
+    for j in &c.disagreement_jobs {
+        if !keep.iter().any(|(k, _)| k == j) {
+            keep.push((*j, "checker-disagreement"));
+        }
+    }
     let kept = write_histories(&a.out, &keep, a.budget)?;
     let _ = std::fs::remove_dir_all(&scratch);
     let core_fp: u64 = c.controls.values().map(|(t, _)| t.core.detected()).sum();
