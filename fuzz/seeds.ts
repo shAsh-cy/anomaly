@@ -8,7 +8,8 @@
 // seeds are the list-append item projection of the same cut histories
 // (appends, inserts and item reads only). check_structured takes generator
 // bytes, not histories, so its seeds are fixed pseudo-random bytes
-// (MT19937 seeded with 20261215). The string handling, JSON escaping and
+// (MT19937 seeded with 20261215), and so are oracle_diff's, drawn next
+// from the same generator. The string handling, JSON escaping and
 // generator match the first version of this script, written in Python
 // and removed (ADR 0001), so the seed files did not change in the port.
 //
@@ -343,6 +344,14 @@ function main(): number {
     const bytes = new Uint8Array(n);
     for (let b = 0; b < n; b++) bytes[b] = rng.below(256);
     write("check_structured", `b${two(i)}`, bytes);
+  }
+  // oracle_diff decodes at most a few hundred bytes; drawn after the
+  // check_structured seeds so those stay the same.
+  for (let i = 0; i < 32; i++) {
+    const n = rng.choice([8, 32, 64, 128, 192]);
+    const bytes = new Uint8Array(n);
+    for (let b = 0; b < n; b++) bytes[b] = rng.below(256);
+    write("oracle_diff", `d${two(i)}`, bytes);
   }
 
   const [count, total] = sizes(OUT);

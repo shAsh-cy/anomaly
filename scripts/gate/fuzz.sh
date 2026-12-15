@@ -29,16 +29,17 @@ if ! cargo +nightly fuzz --version >/dev/null 2>&1; then
   exit 1
 fi
 
-targets=${FUZZ_TARGETS:-"history_jsonl elle_edn elle_json check_structured wasm_api"}
+targets=${FUZZ_TARGETS:-"history_jsonl elle_edn elle_json check_structured oracle_diff wasm_api"}
 root="$PWD/fuzz"
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
 host=$(rustc +nightly -vV | sed -n 's/^host: //p')
-# check_structured runs without AddressSanitizer: the checker and the
-# oracle are safe Rust, and ASan made the oracle about ten times slower.
-# Its own target directory keeps the two flag sets from rebuilding each
-# other's dependencies.
-sanitizer() { if [ "$1" = check_structured ]; then echo none; else echo address; fi; }
-tdir() { if [ "$1" = check_structured ]; then echo "$root/target/nosan"; else echo "$root/target"; fi; }
+# check_structured and oracle_diff run without AddressSanitizer: the
+# checker and the oracle are safe Rust, and ASan made the oracle about ten
+# times slower. Their own target directory keeps the two flag sets from
+# rebuilding each other's dependencies.
+nosan() { [ "$1" = check_structured ] || [ "$1" = oracle_diff ]; }
+sanitizer() { if nosan "$1"; then echo none; else echo address; fi; }
+tdir() { if nosan "$1"; then echo "$root/target/nosan"; else echo "$root/target"; fi; }
 for t in $targets; do
   echo "fuzz: building $t"
   (cd "$root" && CARGO_TARGET_DIR="$(tdir "$t")" \
