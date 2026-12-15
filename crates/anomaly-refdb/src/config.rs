@@ -101,6 +101,12 @@ pub struct EngineConfig {
     /// failure, so committed transactions never form `G0`. Off by
     /// default; other levels ignore it.
     pub dirty_writes: bool,
+    /// Per mille of scheduler steps ([`crate::run`] only) at which
+    /// replica applies may be chosen; 1000 (the default) treats them like
+    /// any other action. Lower values make replicas lag behind the
+    /// primary, as a slow replication link would. A fault profile of the
+    /// environment, not a mutation.
+    pub replica_apply_permille: u16,
 }
 
 impl EngineConfig {
@@ -116,6 +122,7 @@ impl EngineConfig {
             info_permille: 0,
             knobs: Knobs::default(),
             dirty_writes: false,
+            replica_apply_permille: 1000,
         }
     }
 

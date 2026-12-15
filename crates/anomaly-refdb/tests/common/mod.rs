@@ -374,6 +374,7 @@ pub struct Spec {
     pub replicas: u8,
     pub abort_permille: u16,
     pub info_permille: u16,
+    pub replica_apply_permille: u16,
 }
 
 impl Spec {
@@ -388,6 +389,7 @@ impl Spec {
             replicas: 0,
             abort_permille: 0,
             info_permille: 0,
+            replica_apply_permille: 1000,
         }
     }
 
@@ -398,6 +400,7 @@ impl Spec {
         cfg.replicas = self.replicas;
         cfg.abort_permille = self.abort_permille;
         cfg.info_permille = self.info_permille;
+        cfg.replica_apply_permille = self.replica_apply_permille;
         let setup = g.setup();
         run_with_setup(&cfg, setup, g.map(client), self.processes, self.budget)
     }

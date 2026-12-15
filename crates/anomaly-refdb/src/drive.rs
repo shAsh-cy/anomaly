@@ -62,7 +62,14 @@ pub fn run_with_setup(
                 started += 1;
             }
         }
-        let acts = eng.enabled();
+        let mut acts = eng.enabled();
+        if config.replica_apply_permille < 1000
+            && acts.iter().any(|a| matches!(a, Action::Apply { .. }))
+            && !rng.chance(u64::from(config.replica_apply_permille), 1000)
+        {
+            // A slow replication link: no replica applies at this step.
+            acts.retain(|a| !matches!(a, Action::Apply { .. }));
+        }
         let Some(a) = choose(&acts, &mut rng) else {
             break;
         };

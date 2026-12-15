@@ -217,6 +217,36 @@ fn every_mutation_shows_its_anomaly_at_its_seed() {
     }
 }
 
+/// B7 with slow replicas (a fault profile of the replication link, not a
+/// change to the mutation): replicas fall behind, more independent
+/// commits are pending at once, and the long fork appears in more runs of
+/// family E over A. The control (no mutation) never shows it.
+#[test]
+fn slow_replicas_make_the_long_fork_frequent() {
+    let c = cases()
+        .into_iter()
+        .find(|c| c.mutation == Mutation::B7ReplicaLongFork)
+        .unwrap();
+    let count = |permille: u16, on: bool| {
+        let mut s = c.spec.clone();
+        s.replica_apply_permille = permille;
+        s.params.e_base = Family::A;
+        if on {
+            s.mutations = vec![c.mutation];
+        }
+        (0..30)
+            .filter(|seed| {
+                let (h, gt) = s.run(*seed);
+                (c.detect)(&h, &gt)
+            })
+            .count()
+    };
+    let (fast, slow) = (count(1000, true), count(100, true));
+    println!("long fork in 30 seeds: replicas at full speed {fast}, slow {slow}");
+    assert!(slow > fast, "slow {slow}, fast {fast}");
+    assert_eq!(count(100, false), 0);
+}
+
 /// Prints the first seed per mutation that shows the anomaly while the
 /// control does not. Run with `--ignored --nocapture`.
 #[test]
