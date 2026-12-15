@@ -214,7 +214,20 @@ fn lifecycle(txns: &[Txn], s: &mut Store, row: u32, f: &mut Findings) {
         if r.chain.first().is_some_and(|&t| t != w.tok) {
             involved.push(w.txn);
             let clean = trim(s, txns, row, &r.chain, true);
-            problem = Some(if clean.first().is_none_or(|&t| t == w.tok) {
+            // An insert of a transaction that did not commit with `ok` may
+            // have failed on the existing row (and so aborted it): its
+            // unobserved token says nothing about the row. The transaction
+            // was included because a read saw another of its tokens, which
+            // is then a read of an aborted write.
+            let unapplied = !ok(w.txn) && !r.chain.contains(&w.tok);
+            problem = Some(if unapplied {
+                let msg = format!(
+                    "insert token {} of a transaction that did not commit never applied, \
+                     so a read of its other writes read an aborted write",
+                    w.tok
+                );
+                (NonCycle::G1a, msg)
+            } else if clean.first().is_none_or(|&t| t == w.tok) {
                 let msg = format!(
                     "a read of a write that may have aborted precedes insert token {}",
                     w.tok
