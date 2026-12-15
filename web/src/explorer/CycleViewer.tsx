@@ -5,7 +5,7 @@ import { EdgeLegend, Ring } from "./Ring";
 import { mopText, txnMops } from "./mops";
 import { txnName } from "./narrate";
 import { Narration } from "./Narration";
-import { Timeline } from "./Timeline";
+import { HistoryTimeline } from "./HistoryTimeline";
 
 export interface CycleViewerProps {
   anomaly: Anomaly;
@@ -16,6 +16,8 @@ export interface CycleViewerProps {
   onOpenRibbon?: (index: number) => void;
   /** Title row content above the ring (scenario title, class chip). */
   head: JSX.Element;
+  /** The whole history, for the overview strip; omitted shows the anomaly's transactions only. */
+  history?: Blob | string | null;
 }
 
 export function className(a: Anomaly): string {
@@ -82,7 +84,12 @@ export function CycleViewer(props: CycleViewerProps): JSX.Element {
         </Show>
       </section>
       <div class="viewer-timeline">
-        <Timeline txns={props.anomaly.txns} ops={props.ops} edge={props.anomaly.edges[props.selected]} />
+        <HistoryTimeline
+          source={props.history ?? null}
+          txns={props.anomaly.txns}
+          ops={props.ops}
+          edge={props.anomaly.edges[props.selected]}
+        />
       </div>
       <aside class="viewer-narration">
         <Show

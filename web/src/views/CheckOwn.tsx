@@ -12,6 +12,7 @@ import { toast } from "../components/Toast";
 import { Tooltip } from "../components/Tooltip";
 import { Verdicts } from "../components/Verdicts";
 import { className, CycleViewer } from "../explorer/CycleViewer";
+import { HistoryTimeline } from "../explorer/HistoryTimeline";
 import { CheckClient, type ClientEvent, sharedChecker, type WorkerFactory } from "../worker/client";
 import { type CheckResult, DEFAULT_MAX_BYTES } from "../worker/protocol";
 import { BUSY, type CheckEvent, type CheckState, reduce } from "./checkState";
@@ -33,7 +34,7 @@ export interface CheckOwnProps {
   maxBytes?: number;
 }
 
-function Anomalies(props: { result: CheckResult }): JSX.Element {
+function Anomalies(props: { result: CheckResult; source: Blob | null }): JSX.Element {
   const [pick, setPick] = createSignal(0);
   const [edge, setEdge] = createSignal(0);
   const ops = createMemo(() => new Map<number, Op>(props.result.ops.map((o) => [o.index, o])));
@@ -64,6 +65,7 @@ function Anomalies(props: { result: CheckResult }): JSX.Element {
             ops={ops()}
             selected={edge()}
             onSelect={setEdge}
+            history={props.source}
             head={
               <div class="scenario-title-row">
                 <h2 class="scenario-title">Anomaly {pick() + 1}</h2>
@@ -119,6 +121,7 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
   const [dragging, setDragging] = createSignal(false);
   const [workerReady, setWorkerReady] = createSignal(false);
   const [startup, setStartup] = createSignal<Extract<ClientEvent, { type: "ready" }> | null>(null);
+  const [file, setFile] = createSignal<Blob | null>(null);
   const send = (e: CheckEvent): void => {
     setState((s) => reduce(s, e));
   };
@@ -166,6 +169,7 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
   const start = (file: File): void => {
     send({ type: "select", name: file.name, size: file.size, cap: cap() });
     if (state().kind !== "loading") return;
+    setFile(file);
     client?.check(file, { maxBytes: cap(), stepBudget: budget() });
   };
   const cancel = (): void => {
@@ -312,6 +316,9 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
                   </EmptyState>
                   <TimingLine timing={s().result.timing} report={s().result.report} />
                   <Verdicts report={s().result.report} />
+                  <div class="history-panel">
+                    <HistoryTimeline source={file()} txns={[]} ops={new Map()} edge={undefined} />
+                  </div>
                 </div>
               )}
             </Match>
@@ -342,7 +349,7 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
                   <TimingLine timing={s().result.timing} report={s().result.report} />
                   <Verdicts report={s().result.report} />
                   <Show when={s().result.report.anomalies.length > 0}>
-                    <Anomalies result={s().result} />
+                    <Anomalies result={s().result} source={file()} />
                   </Show>
                 </div>
               )}

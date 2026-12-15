@@ -60,7 +60,7 @@ test("arrow keys move the selection across ring, timeline and narration", async 
   await expect(page.locator('[data-edge="1"]')).toBeFocused();
   await expect(page.locator('[data-edge="1"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator('[data-step="1"]')).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("canvas")).toHaveAttribute("aria-label", /highlighted: T3 and T2/);
+  await expect(page.locator(".timeline-canvas canvas")).toHaveAttribute("aria-label", /highlighted: T3 and T2/);
   await page.locator('[data-step="1"]').focus();
   await page.keyboard.press("ArrowDown");
   await expect(page.locator('[data-step="0"]')).toBeFocused();
