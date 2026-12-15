@@ -74,6 +74,17 @@ export function literal<const T extends string | number>(...values: readonly T[]
   };
 }
 
+/**
+ * `literal` for a closed set generated from the Rust types: the call does
+ * not compile unless the values list every member of T, so a variant added
+ * in Rust cannot be rejected at run time by a stale list.
+ */
+export function allOf<T extends string>() {
+  return <const L extends readonly T[]>(
+    ...values: L & ([T] extends [L[number]] ? unknown : { missing: Exclude<T, L[number]> })
+  ): Check<T> => literal<T>(...values);
+}
+
 export function nullable<T>(check: Check<T>): Check<T | null> {
   return (v, path) => (v === null ? null : check(v, path));
 }

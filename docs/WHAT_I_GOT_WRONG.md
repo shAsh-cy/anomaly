@@ -98,3 +98,10 @@ commits. Started by the first build.
   checker called a `lifecycle-violation` under every model: the
   uncommitted insert had legally failed on a duplicate key. The gate never
   produced that shape; the fuzz target did, in 89 seconds.
+- **The UI rejected a class the checker reports.** ADR 0009 added
+  `G-nonadjacent-predicate` to the Rust types and the generated
+  TypeScript type, but the UI's hand-written validator list was not
+  updated, and TypeScript accepts a subset list silently. No scenario
+  produced the class until a regenerated one did; the fresh-clone
+  `make full` caught it in Playwright. Closed sets in the validator are
+  now checked for exhaustiveness at compile time.

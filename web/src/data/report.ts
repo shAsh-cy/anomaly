@@ -10,6 +10,7 @@ import type {
   CycleBase,
   EdgeKind,
   EdgeSource,
+  Family,
   Header,
   Justification,
   ModelVerdict,
@@ -23,6 +24,7 @@ import type {
   Report,
   RuleId,
   TxnRef,
+  Verdict,
   VersionInfo,
   WitnessEdge,
 } from "../gen/types";
@@ -31,6 +33,7 @@ import {
   bool,
   type Check,
   int,
+  allOf,
   literal,
   nonNegInt,
   nullable,
@@ -48,9 +51,9 @@ export const predCheck: Check<Pred> = obj({
   grp: optional(int),
 });
 
-const edgeKind: Check<EdgeKind> = literal("ww", "wr", "rw", "realtime", "process", "session");
-const edgeSource: Check<EdgeSource> = literal("item", "predicate", "order");
-const ruleId: Check<RuleId> = literal(
+const edgeKind: Check<EdgeKind> = allOf<EdgeKind>()("ww", "wr", "rw", "realtime", "process", "session");
+const edgeSource: Check<EdgeSource> = allOf<EdgeSource>()("item", "predicate", "order");
+const ruleId: Check<RuleId> = allOf<RuleId>()(
   "item-ww",
   "item-wr",
   "item-rw",
@@ -63,17 +66,18 @@ const ruleId: Check<RuleId> = literal(
   "Process",
   "Session",
 );
-const cycleBase: Check<CycleBase> = literal(
+const cycleBase: Check<CycleBase> = allOf<CycleBase>()(
   "G0",
   "G1c",
   "G-single",
   "G-single-predicate",
   "G-nonadjacent",
+  "G-nonadjacent-predicate",
   "G2-item",
   "G2",
 );
-const orderTag: Check<OrderTag> = literal("none", "process", "session", "realtime");
-const nonCycle: Check<NonCycle> = literal(
+const orderTag: Check<OrderTag> = allOf<OrderTag>()("none", "process", "session", "realtime");
+const nonCycle: Check<NonCycle> = allOf<NonCycle>()(
   "G1a",
   "G1a-predicate",
   "G1b",
@@ -137,7 +141,7 @@ const anomaly: Check<Anomaly> = obj({
 
 const modelVerdict: Check<ModelVerdict> = obj({
   model: str,
-  verdict: literal("consistent", "inconsistent", "unknown"),
+  verdict: allOf<Verdict>()("consistent", "inconsistent", "unknown"),
   anomalies: arr(nonNegInt),
 });
 
@@ -159,7 +163,7 @@ export const reportCheck: Check<Report> = obj({
 
 export const headerCheck: Check<Header> = obj({
   v: int,
-  workload: literal("a", "b", "c", "d", "e"),
+  workload: allOf<Family>()("a", "b", "c", "d", "e"),
   tables: arr(str),
   indexed: arr(str),
   target: str,
@@ -168,7 +172,7 @@ export const headerCheck: Check<Header> = obj({
 
 const trace = nullable(arr(int));
 const predRow: Check<PredRow> = obj({ id: int, trace: arr(int), attr: int });
-const aggFn: Check<AggFn> = literal("count", "sum");
+const aggFn: Check<AggFn> = allOf<AggFn>()("count", "sum");
 
 const mopCheck: Check<Mop> = tagged<Mop>("f", {
   r: obj({ f: literal("r"), tbl: nonNegInt, id: int, lock: optional(bool), out: trace }),
@@ -204,7 +208,7 @@ const mopCheck: Check<Mop> = tagged<Mop>("f", {
   }),
 });
 
-const opType: Check<OpType> = literal("invoke", "ok", "fail", "info");
+const opType: Check<OpType> = allOf<OpType>()("invoke", "ok", "fail", "info");
 
 export const opCheck: Check<Op> = obj({
   index: nonNegInt,
