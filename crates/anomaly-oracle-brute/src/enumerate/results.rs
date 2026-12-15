@@ -178,6 +178,11 @@ fn pred_domain(b: &Bounds, toks: &[Tok], l: Letter, ok: bool) -> Vec<Mop> {
     } else {
         AggFn::Sum
     };
+    // Format 2: an aggregate names a group; every row is in group 0.
+    let pred = Pred {
+        grp: pred.grp.or(Some(0)),
+        ..pred
+    };
     let aggregate = |out| Mop::Agg {
         tbl,
         pred,

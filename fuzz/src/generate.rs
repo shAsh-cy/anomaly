@@ -47,8 +47,10 @@ struct Gen<'a, 'b> {
     next_tok: Token,
 }
 
+/// Distinct within a group for every id in `1..=ROWS`, at most `MAX_WBIT`
+/// (format 2).
 fn row_wbit(id: u64) -> u32 {
-    u32::try_from(id % 64).unwrap_or(0)
+    u32::try_from(id % u64::from(anomaly_history::MAX_WBIT + 1)).unwrap_or(0)
 }
 
 fn row_grp(id: u64) -> i16 {
@@ -96,10 +98,11 @@ impl Gen<'_, '_> {
         self.u.int_in_range(0..=MAX_ATTR)
     }
 
-    fn pred(&mut self) -> Result<Pred> {
+    /// A predicate; aggregates (`in_grp`) always name a group (format 2).
+    fn pred(&mut self, in_grp: bool) -> Result<Pred> {
         let a = self.attr()?;
         let b = self.attr()?;
-        let grp = if self.u.ratio(1, 4)? {
+        let grp = if in_grp || self.u.ratio(1, 4)? {
             Some(*self.u.choose(&[0i16, 1])?)
         } else {
             None
@@ -299,7 +302,7 @@ impl Gen<'_, '_> {
     }
 
     fn pred_read(&mut self, ws: &Db, tbl: u16) -> Result<Mop> {
-        let pred = self.pred()?;
+        let pred = self.pred(false)?;
         let lock = self.u.ratio(1, 4)?;
         let mut rows: Vec<PredRow> = Self::matching(ws, tbl, &pred)
             .into_iter()
@@ -353,7 +356,7 @@ impl Gen<'_, '_> {
     }
 
     fn agg(&mut self, ws: &Db, tbl: u16) -> Result<Mop> {
-        let pred = self.pred()?;
+        let pred = self.pred(true)?;
         let m = Self::matching(ws, tbl, &pred);
         let count: bool = self.u.arbitrary()?;
         let mut value: u128 = if count {

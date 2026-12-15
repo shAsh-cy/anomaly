@@ -1,9 +1,0 @@
-{"v":1,"workload":"a","tables":["t0"],"indexed":["t0"],"target":"fixture","seed":0}
-{"index":0,"process":0,"session":0,"type":"invoke","time":1000000,"txn":[{"f":"ins","tbl":0,"id":7,"tok":11,"attr":1,"wbit":0,"grp":0},{"f":"ins","tbl":0,"id":3,"tok":30,"attr":0,"wbit":1,"grp":0}]}
-{"index":1,"process":0,"session":0,"type":"ok","time":2000000,"txn":[{"f":"ins","tbl":0,"id":7,"tok":11,"attr":1,"wbit":0,"grp":0},{"f":"ins","tbl":0,"id":3,"tok":30,"attr":0,"wbit":1,"grp":0}]}
-{"index":2,"process":0,"session":0,"type":"invoke","time":3000000,"txn":[{"f":"mv","tbl":0,"id":7,"tok":12,"attr":2}]}
-{"index":3,"process":0,"session":0,"type":"ok","time":4000000,"txn":[{"f":"mv","tbl":0,"id":7,"tok":12,"attr":2}]}
-{"index":4,"process":1,"session":1,"type":"invoke","time":5000000,"txn":[{"f":"pr","tbl":0,"pred":{"lo":3},"out":null},{"f":"r","tbl":0,"id":3,"out":null}]}
-{"index":5,"process":2,"session":2,"type":"invoke","time":5500000,"txn":[{"f":"mv","tbl":0,"id":7,"tok":13,"attr":4},{"f":"ap","tbl":0,"id":3,"tok":31}]}
-{"index":6,"process":2,"session":2,"type":"ok","time":7000000,"txn":[{"f":"mv","tbl":0,"id":7,"tok":13,"attr":4},{"f":"ap","tbl":0,"id":3,"tok":31}]}
-{"index":7,"process":1,"session":1,"type":"ok","time":9000000,"txn":[{"f":"pr","tbl":0,"pred":{"lo":3},"out":[]},{"f":"r","tbl":0,"id":3,"out":[30,31]}]}

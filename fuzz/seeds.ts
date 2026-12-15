@@ -2,8 +2,9 @@
 //
 // Sources are committed histories only: the web fixtures
 // (web/src/fixtures/histories and the scenario files, which also hold
-// reports), and the evidence histories under evidence/, each cut to its
-// header and first operations so a seed stays small. Elle EDN and JSON
+// reports), and the evidence histories under evidence/ in the current
+// format version, each cut to its header and first operations so a seed
+// stays small. Elle EDN and JSON
 // seeds are the list-append item projection of the same cut histories
 // (appends, inserts and item reads only). check_structured takes generator
 // bytes, not histories, so its seeds are fixed pseudo-random bytes
@@ -69,11 +70,27 @@ function dirsNamed(dir: string, name: string): string[] {
   return out;
 }
 
+/** The history format the reader accepts (ADR 0013). */
+const FORMAT = 2;
+
+/** Whether the header line of `text` names the current format version. */
+function currentFormat(text: string): boolean {
+  const first = splitLines(text)[0] ?? "";
+  try {
+    const h = JSON.parse(first) as Json;
+    return isObject(h) && h["v"] === FORMAT;
+  } catch {
+    return false;
+  }
+}
+
 function evidenceHistories(): Named[] {
   const out: Named[] = [];
   const dirs = [...dirsNamed(rel("evidence"), "histories").sort(), rel("evidence", "differential", "pg")];
   for (const d of dirs) {
-    const files = list(d).filter((f) => f.endsWith(".jsonl"));
+    // Histories of an older format version are skipped until the
+    // evidence is regenerated: the reader rejects them.
+    const files = list(d).filter((f) => f.endsWith(".jsonl") && currentFormat(read(f)));
     // Spread the picks over the directory, deterministically.
     const step = Math.max(1, Math.floor(files.length / PER_DIR));
     const picked = files.filter((_, i) => i % step === 0).slice(0, PER_DIR);

@@ -40,7 +40,10 @@ results against `anomaly-core`.
 - A6 `ins` sets `attr`, `ups` sets it only when it inserts the row and
   keeps it when it updates (ADR 0010), `mv` sets it, `ap` and `del` keep
   it; `grp` and `wbit` are fixed by the inserting token.
-- A7 (H6 only) Weights are distinct powers of two within a table.
+- A7 (H6 only) Weights are distinct powers of two within one `(table,
+  grp)`, with `wbit` at most 62 (format 2, ADR 0013). The checker does not
+  assume it: it decodes a group's sums only where the history shows it
+  (see H6).
 
 ## Oracle semantics in brief
 
@@ -241,8 +244,32 @@ edge exactly Adya's edge.
 
 ## H6 Aggregates
 
-- `SUM` decoding: under A7 a sum of distinct powers of two names one set of
-  weights, so the matched set is exact. Sound.
+- `SUM` decoding (per group, ADR 0013): every aggregate carries
+  `grp = g`, and a version matches it only if its row's `grp` is g, so
+  only rows of group g contribute. A row's `grp` and `wbit` are those of
+  the write at the head of its chain, which is a create (`ins` or `ups`);
+  the checker collects them from every create write of every transaction,
+  committed or not. Call group g clean when each row created in it has
+  one `(grp, wbit)` over all its creates, every `wbit` is at most 62 and
+  no two rows share a `wbit`. In a clean group every completion's sum is a
+  sum of distinct powers below 2^63 over rows of the group, so it names
+  exactly one set of rows: a value that is not a non-negative integer
+  below 2^63, or that has a bit no row of the group owns, fits no
+  completion under any model (`aggregate-mismatch`), and a set bit
+  names the one row that matched. Sound. In a group that is not clean the
+  checker decodes nothing. This is needed: two rows of one group with
+  `wbit = 5` that both match sum to 2^6, a bit no row owns, and the
+  oracle accepts it (`shared_weights_in_a_group_decode_nothing` in
+  `crates/anomaly-oracle-brute/tests/weights.rs`). Before ADR 0013 the
+  checker keyed weights by table only and reported `aggregate-mismatch`
+  on that shape when the carried bit belonged to no row: a false
+  positive on histories with duplicate weights, which no generator wrote
+  and the reader does not reject. Rows of different groups with the same
+  `wbit` are distinct (`equal_weights_in_different_groups_are_distinct`).
+  A bit of a row only a failed or `info` transaction's write could make
+  match is `G1a-predicate` (`a_bit_of_a_failed_insert_is_g1a_predicate`).
+  A `COUNT` that is not a non-negative integer is `aggregate-mismatch`,
+  as no completion produces it.
 - "A SUM that is not a sum of distinct weights of rows that could match is
   aggregate-mismatch": unsound if "could match" uses known versions only.
   Counterexample (`h6_sum_of_a_row_moved_by_an_unobserved_write`): rows 1
@@ -459,7 +486,7 @@ not show:
 
 - anything about histories outside the bounds (more transactions, rows,
   micro-operations, other `attr` values or predicates, item reads with
-  unknown results, histories with a `grp`);
+  unknown results, more than one `grp`);
 - that the oracle's semantics are the right reading of Adya, Elle and
   Cerone and Gotsman: the oracle and the checker could share a mistaken
   reading of a definition. The pinned unit tests and this document are the

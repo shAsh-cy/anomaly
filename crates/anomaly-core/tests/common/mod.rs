@@ -146,10 +146,15 @@ pub fn pr(p: Pred, rows: &[(u64, &[Token], i64)]) -> Mop {
         ),
     }
 }
+/// An aggregate; format 2 restricts every aggregate to one group, so a
+/// predicate without `grp` gets `grp = 0`, the group of `ins`.
 pub fn agg(p: Pred, func: AggFn, v: &str) -> Mop {
     Mop::Agg {
         tbl: 0,
-        pred: p,
+        pred: Pred {
+            grp: p.grp.or(Some(0)),
+            ..p
+        },
         func,
         out: Some(v.into()),
     }

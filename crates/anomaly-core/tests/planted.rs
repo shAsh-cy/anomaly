@@ -6,7 +6,7 @@ mod common;
 use anomaly_core::narrate;
 use anomaly_history::project::item_projection;
 use anomaly_history::{
-    AggFn, AnomalyClass, CycleBase, EdgeKind, EdgeSource, Family, NonCycle, OpType, OrderTag,
+    AggFn, AnomalyClass, CycleBase, EdgeKind, EdgeSource, Family, NonCycle, OpType, OrderTag, Pred,
     RuleId, Verdict,
 };
 use common::*;
@@ -263,10 +263,12 @@ fn internal_anomalies() {
     assert_eq!(n, 2, "{:?}", names(&rep));
     let mut b = B::new(Family::A);
     b.ok(1, &[ins(1, 1, 5)]);
-    b.ok(
-        2,
-        &[pr(ge(1), &[(1, &[1], 5)]), agg(ge(1), AggFn::Count, "0")],
-    );
+    // Format 2: aggregates carry `grp`, so the predicate read names it too.
+    let p = Pred {
+        grp: Some(0),
+        ..ge(1)
+    };
+    b.ok(2, &[pr(p, &[(1, &[1], 5)]), agg(p, AggFn::Count, "0")]);
     let rep = run(&b.history());
     assert!(
         single(&rep, NonCycle::InternalPredicate),

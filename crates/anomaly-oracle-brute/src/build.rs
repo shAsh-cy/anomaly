@@ -185,11 +185,15 @@ pub fn pr(pred: Pred, rows: &[(u64, &[u64], i64)]) -> Mop {
     }
 }
 
-/// `agg(t, P, func)` returning `value`.
+/// `agg(t, P, func)` returning `value`; `grp = 0` when `pred` has no
+/// group (format 2 restricts every aggregate to one group).
 pub fn agg(pred: Pred, func: AggFn, value: &str) -> Mop {
     Mop::Agg {
         tbl: 0,
-        pred,
+        pred: Pred {
+            grp: pred.grp.or(Some(0)),
+            ..pred
+        },
         func,
         out: Some(value.into()),
     }

@@ -9,7 +9,8 @@ the bounds. What a run over these histories does and does not prove is in
 ## Shape of an enumerated history
 
 - Table 0 only, rows `1..=rows`. Row `r` has weight exponent `wbit = r`
-  and `grp = 0`.
+  and `grp = 0`; every aggregate carries `grp = 0` (history format 2,
+  ADR 0013).
 - With `setup`, process 0 first runs an `ok` transaction inserting every
   row with `attr = attrs[0]` and token `r`, and completes before anything
   else is invoked.
@@ -40,7 +41,7 @@ checker's definite-bug and inference rules as much as its cycle search.
 | Preset | txns | rows | max_mops | ops | attrs | preds | outcomes | setup | serial | max_trace |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `tiny` | 2 | 1 | 2 | r, ap, mv, del, pr | 0, 1 | `attr >= 1` | ok | yes | no | 3 |
-| `small` | 2 | 2 | 2 | r, mv, ins, pr, count | 0, 1 | `attr >= 1` | ok, info | no | yes | 2 |
+| `small` | 2 | 2 | 2 | r, mv, ins, pr, count | 0, 1 | `attr >= 1 and grp = 0` | ok, info | no | yes | 2 |
 | `deletes` | 2 | 2 | 1 | r, del, mv, pr | 0, 1 | `attr <= 0` | ok, info, fail | yes | yes | 2 |
 | `wide` | 3 | 1 | 2 | r, ap, mv, pr | 0, 1 | `attr >= 1` | ok | yes | no | 2 |
 

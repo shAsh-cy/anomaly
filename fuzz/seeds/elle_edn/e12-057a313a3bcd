@@ -1,0 +1,24 @@
+{:type :invoke, :f :txn, :value [[:append 1 1] [:append 2 2] [:append 3 3] [:append 4 4] [:append 5 5] [:append 6 6] [:append 7 7] [:append 8 8] [:append 9 9] [:append 10 10] [:append 11 11] [:append 12 12] [:append 13 13] [:append 14 14] [:append 15 15] [:append 16 16] [:append 17 17] [:append 18 18] [:append 19 19] [:append 20 20] [:append 21 21] [:append 22 22] [:append 23 23] [:append 24 24] [:append 1025 25] [:append 1026 26] [:append 1027 27] [:append 1028 28] [:append 1029 29] [:append 1030 30] [:append 1031 31] [:append 1032 32] [:append 1033 33] [:append 1034 34] [:append 1035 35] [:append 1036 36] [:append 1037 37] [:append 1038 38] [:append 1039 39] [:append 1040 40] [:append 1041 41] [:append 1042 42] [:append 1043 43] [:append 1044 44] [:append 1045 45] [:append 1046 46] [:append 1047 47] [:append 1048 48]], :process 0, :index 0}
+{:type :ok, :f :txn, :value [[:append 1 1] [:append 2 2] [:append 3 3] [:append 4 4] [:append 5 5] [:append 6 6] [:append 7 7] [:append 8 8] [:append 9 9] [:append 10 10] [:append 11 11] [:append 12 12] [:append 13 13] [:append 14 14] [:append 15 15] [:append 16 16] [:append 17 17] [:append 18 18] [:append 19 19] [:append 20 20] [:append 21 21] [:append 22 22] [:append 23 23] [:append 24 24] [:append 1025 25] [:append 1026 26] [:append 1027 27] [:append 1028 28] [:append 1029 29] [:append 1030 30] [:append 1031 31] [:append 1032 32] [:append 1033 33] [:append 1034 34] [:append 1035 35] [:append 1036 36] [:append 1037 37] [:append 1038 38] [:append 1039 39] [:append 1040 40] [:append 1041 41] [:append 1042 42] [:append 1043 43] [:append 1044 44] [:append 1045 45] [:append 1046 46] [:append 1047 47] [:append 1048 48]], :process 0, :index 1}
+{:type :invoke, :f :txn, :value [[:append 4 59] [:append 5 60]], :process 4, :index 2}
+{:type :invoke, :f :txn, :value [[:append 1026 61] [:append 5 62]], :process 5, :index 3}
+{:type :invoke, :f :txn, :value [[:append 1026 53] [:append 1025 54]], :process 1, :index 4}
+{:type :invoke, :f :txn, :value [[:append 1028 49] [:append 4 50] [:append 3 51] [:append 1025 52]], :process 0, :index 5}
+{:type :ok, :f :txn, :value [[:append 4 59] [:append 5 60]], :process 4, :index 6}
+{:type :invoke, :f :txn, :value [[:append 1027 55] [:append 3 56]], :process 2, :index 7}
+{:type :invoke, :f :txn, :value [], :process 3, :index 8}
+{:type :ok, :f :txn, :value [[:append 1026 61] [:append 5 62]], :process 5, :index 9}
+{:type :ok, :f :txn, :value [], :process 3, :index 10}
+{:type :invoke, :f :txn, :value [[:append 1 66]], :process 5, :index 11}
+{:type :invoke, :f :txn, :value [[:append 1030 67] [:append 1 68]], :process 3, :index 12}
+{:type :fail, :f :txn, :value [[:append 1 66]], :process 5, :index 13}
+{:type :ok, :f :txn, :value [[:append 1026 53] [:append 1025 54]], :process 1, :index 14}
+{:type :ok, :f :txn, :value [[:append 1030 67] [:append 1 68]], :process 3, :index 15}
+{:type :invoke, :f :txn, :value [[:append 1030 72] [:append 1026 74]], :process 3, :index 16}
+{:type :ok, :f :txn, :value [[:append 1028 49] [:append 4 50] [:append 3 51] [:append 1025 52]], :process 0, :index 17}
+{:type :invoke, :f :txn, :value [[:append 4 63] [:append 1026 64]], :process 4, :index 18}
+{:type :invoke, :f :txn, :value [], :process 0, :index 19}
+{:type :invoke, :f :txn, :value [[:append 1 69]], :process 5, :index 20}
+{:type :fail, :f :txn, :value [[:append 1027 55] [:append 3 56]], :process 2, :index 21}
+{:type :ok, :f :txn, :value [[:append 1 69]], :process 5, :index 22}
+{:type :ok, :f :txn, :value [], :process 0, :index 23}

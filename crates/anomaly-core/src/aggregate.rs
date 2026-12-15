@@ -1,11 +1,12 @@
 //! Aggregates (H6) and `internal-predicate`.
 //!
-//! `SUM(w)` with distinct powers of two names the exact set of matching
-//! rows; `COUNT` does when it is 0 or equals the number of rows that can
-//! match. Both assume the history records every row of the table (every
-//! insert is in the history), as the brute-force oracle does.
+//! `SUM(w)` over a predicate with `grp = g` names the exact set of
+//! matching rows of group g when the group's weights are distinct powers
+//! of two (`weights.rs`, ADR 0013); `COUNT` does when it is 0 or equals
+//! the number of rows that can match. Both assume the history records
+//! every row of the table (every insert is in the history), as the
+//! brute-force oracle does.
 
-use crate::bits::Bits;
 use crate::ctx::Ctx;
 use crate::item::writes_row;
 use crate::pindex::{Index, relevant};
@@ -13,13 +14,14 @@ use crate::predicate::{matched, unmatched};
 use crate::store::{NONE, WKind};
 use crate::text::pred_text;
 use crate::txn::Txn;
+use crate::weights::{Group, SUM_LIMIT, Weights, ones, parse_int};
 use anomaly_history::{AggFn, Mop, NonCycle, Pred, RuleId};
 use rustc_hash::FxHashMap;
 use std::rc::Rc;
 
 /// H6 edges and `aggregate-mismatch` for every committed aggregate.
 pub(crate) fn run(c: &mut Ctx<'_>, idx: &mut Index) {
-    let wbits = wbit_map(c);
+    let wbits = Weights::build(&c.s);
     let broken = broken_rows(c);
     let mut rel = Relevant::default();
     for t in 0..c.txns.len() {
@@ -62,8 +64,7 @@ pub(crate) fn run(c: &mut Ctx<'_>, idx: &mut Index) {
     }
 }
 
-/// Relevant rows (H2) per `(table, predicate)`, ascending, and whether
-/// one of them has an unknown weight. Relevance does not depend on the
+/// Relevant rows (H2) per `(table, predicate)`, ascending. Relevance does not depend on the
 /// reader, and a long history repeats predicates, so each distinct
 /// predicate is evaluated once instead of once per aggregate: rows a long
 /// history has deleted stay relevant (an aggregate may have read them
@@ -75,7 +76,6 @@ struct Relevant {
 
 struct Rel {
     rows: Vec<u32>,
-    unknown_weight: bool,
 }
 
 impl Relevant {
@@ -86,11 +86,7 @@ impl Relevant {
                 .into_iter()
                 .filter(|&r| relevant(&c.s, &c.s.rows[r as usize], p))
                 .collect();
-            let unknown_weight = rows.iter().any(|&r| c.s.rows[r as usize].wbit.is_none());
-            Rc::new(Rel {
-                rows,
-                unknown_weight,
-            })
+            Rc::new(Rel { rows })
         }))
     }
 }
@@ -102,18 +98,6 @@ struct Agg<'a> {
     mops: &'a [Mop],
     /// Rows of the table with a broken version order.
     broken: &'a [u32],
-}
-
-/// (table, wbit) to row; `NONE` when two rows share a weight.
-fn wbit_map(c: &Ctx<'_>) -> FxHashMap<(u16, u32), u32> {
-    let mut m = FxHashMap::default();
-    for (ri, r) in c.s.rows.iter().enumerate() {
-        if let Some(b) = r.wbit {
-            let ri = u32::try_from(ri).unwrap_or(NONE);
-            m.entry((r.tbl, b)).and_modify(|e| *e = NONE).or_insert(ri);
-        }
-    }
-    m
 }
 
 /// Report an impossible aggregate. When writes of transactions that failed
@@ -138,20 +122,16 @@ fn mismatch(c: &mut Ctx<'_>, a: &Agg<'_>, v: &str, why: &str, dirty: bool) {
     c.f.add(which, vec![a.t], detail);
 }
 
-/// Writes of table `tbl` by transactions that failed or may have aborted:
-/// rows they could make match `p`, and the weights of rows they insert.
-fn dirty_writes(c: &Ctx<'_>, tbl: u16, p: &Pred) -> (Vec<u32>, Vec<u32>) {
+/// Rows of table `tbl` that writes of transactions that failed or may
+/// have aborted could make match `p`.
+fn dirty_rows(c: &Ctx<'_>, tbl: u16, p: &Pred) -> Vec<u32> {
     let mut rows = Vec::new();
-    let mut wbits = Vec::new();
     for w in &c.s.writes {
         let r = &c.s.rows[w.row as usize];
         if r.tbl != tbl || c.txns.get(w.txn as usize).is_none_or(Txn::committed) {
             continue;
         }
         let creates = matches!(w.kind, WKind::Ins | WKind::Ups);
-        if creates {
-            wbits.push(w.wbit);
-        }
         // The row's group may be unknown (inserted only by a failed
         // transaction): then any group may explain the result.
         let grp = if creates { Some(w.grp) } else { r.grp };
@@ -163,7 +143,7 @@ fn dirty_writes(c: &Ctx<'_>, tbl: u16, p: &Pred) -> (Vec<u32>, Vec<u32>) {
     }
     rows.sort_unstable();
     rows.dedup();
-    (rows, wbits)
+    rows
 }
 
 fn edges_for(c: &mut Ctx<'_>, idx: &mut Index, a: &Agg<'_>, row: u32, is_member: bool) {
@@ -193,37 +173,36 @@ fn broken_rows(c: &Ctx<'_>) -> FxHashMap<u16, Vec<u32>> {
     m
 }
 
-fn sum(
-    c: &mut Ctx<'_>,
-    idx: &mut Index,
-    wbits: &FxHashMap<(u16, u32), u32>,
-    a: &Agg<'_>,
-    rel: &Rel,
-    v: &str,
-) {
-    let Some(bits) = Bits::parse_decimal(v) else {
+/// `SUM(w)` over group g (SPEC 4.3). Without `grp` (format 1) or over a
+/// group that is not clean the sum names no set and gives nothing.
+fn sum(c: &mut Ctx<'_>, idx: &mut Index, wts: &Weights, a: &Agg<'_>, rel: &Rel, v: &str) {
+    let Some(g) = a.pred.grp else {
         return;
     };
-    let broken = a.broken;
-    let unknown_weight =
-        rel.unknown_weight || broken.iter().any(|&r| c.s.rows[r as usize].wbit.is_none());
+    let group = wts.group(a.tbl, g);
+    if group.is_some_and(|gr| !gr.clean()) {
+        return;
+    }
+    let Some(total) = parse_int(v).filter(|&n| n < SUM_LIMIT) else {
+        let why = "that is not a non-negative integer below 2^63";
+        return mismatch(c, a, v, why, false);
+    };
     let mut members = Vec::new();
-    for b in bits.ones() {
-        match wbits.get(&(a.tbl, b)) {
-            Some(&NONE) => return,
-            Some(&row) if broken.contains(&row) => {}
-            Some(&row) => members.push(row),
-            None if !unknown_weight => {
-                let dirty = dirty_writes(c, a.tbl, &a.pred).1.contains(&b);
-                return mismatch(c, a, v, &format!("no row has weight 2^{b}"), dirty);
+    for b in ones(total) {
+        match group.and_then(|gr| gr.row(b)) {
+            None => {
+                let why = format!("no row of group {g} has weight 2^{b}");
+                return mismatch(c, a, v, &why, false);
             }
-            None => {}
+            // A broken row may have been counted with any version.
+            Some(row) if c.s.rows[row as usize].broken => {}
+            Some(row) => members.push(row),
         }
     }
     for &row in &members {
         if !relevant(&c.s, &c.s.rows[row as usize], &a.pred) {
             let id = c.s.rows[row as usize].id;
-            let dirty = dirty_writes(c, a.tbl, &a.pred).0.contains(&row);
+            let dirty = dirty_rows(c, a.tbl, &a.pred).contains(&row);
             return mismatch(c, a, v, &format!("row {id} never matches"), dirty);
         }
     }
@@ -232,23 +211,22 @@ fn sum(
     }
     // Unmatched rows give H4 edges only if they can take one at all.
     for row in idx.h4_rows(a.tbl, &a.pred) {
-        let w = c.s.rows[row as usize].wbit;
-        if w.is_some_and(|w| !bits.get(w)) && rel.rows.binary_search(&row).is_ok() {
+        let unset = wts.wbit(row).is_some_and(|w| total >> w & 1 == 0);
+        if unset && rel.rows.binary_search(&row).is_ok() {
             edges_for(c, idx, a, row, false);
         }
     }
 }
 
 fn count(c: &mut Ctx<'_>, idx: &mut Index, a: &Agg<'_>, rel: &[u32], v: &str) {
-    let Ok(n) = v.trim().parse::<u64>() else {
-        return;
+    let Some(n) = parse_int(v) else {
+        return mismatch(c, a, v, "that is not a non-negative integer", false);
     };
     let total = rel.len() as u64;
     let maybe = a.broken.len() as u64;
     if n > total + maybe {
         let why = format!("only {total} rows can match");
-        let extra = dirty_writes(c, a.tbl, &a.pred)
-            .0
+        let extra = dirty_rows(c, a.tbl, &a.pred)
             .iter()
             .filter(|r| !rel.contains(r))
             .count() as u64;
@@ -279,7 +257,7 @@ struct Seen {
     pred: Pred,
     count: Option<u64>,
     ids: Option<Vec<u64>>,
-    bits: Option<Bits>,
+    bits: Option<u64>,
 }
 
 impl Seen {
@@ -302,6 +280,7 @@ fn same<T: PartialEq>(a: Option<&T>, b: Option<&T>) -> bool {
 /// predicate in one transaction, with no own write to the table between
 /// them, that disagree.
 pub(crate) fn internal_predicate(c: &mut Ctx<'_>) {
+    let wts = Weights::build(&c.s);
     for t in 0..c.txns.len() {
         if !c.txns[t].committed() {
             continue;
@@ -314,7 +293,7 @@ pub(crate) fn internal_predicate(c: &mut Ctx<'_>) {
                 seen.retain(|s| s.tbl != m.tbl());
                 continue;
             }
-            let Some(now) = summary(c, m) else {
+            let Some(now) = summary(c, &wts, m) else {
                 continue;
             };
             let clash = seen
@@ -336,7 +315,7 @@ pub(crate) fn internal_predicate(c: &mut Ctx<'_>) {
     }
 }
 
-fn summary(c: &Ctx<'_>, m: &Mop) -> Option<Seen> {
+fn summary(c: &Ctx<'_>, wts: &Weights, m: &Mop) -> Option<Seen> {
     match m {
         Mop::Pr {
             tbl,
@@ -346,13 +325,11 @@ fn summary(c: &Ctx<'_>, m: &Mop) -> Option<Seen> {
         } => {
             let mut ids: Vec<u64> = rows.iter().map(|r| r.id).collect();
             ids.sort_unstable();
-            let mut bits = Some(Bits::default());
+            let mut bits = Some(0u64);
             for r in rows {
-                let w =
-                    c.s.row_of(*tbl, r.id)
-                        .and_then(|x| c.s.rows[x as usize].wbit);
+                let w = c.s.row_of(*tbl, r.id).and_then(|x| wts.wbit(x));
                 match (w, bits.as_mut()) {
-                    (Some(w), Some(b)) if !b.get(w) => b.set(w),
+                    (Some(w), Some(b)) if w < 64 && *b >> w & 1 == 0 => *b |= 1 << w,
                     _ => bits = None,
                 }
             }
@@ -371,10 +348,14 @@ fn summary(c: &Ctx<'_>, m: &Mop) -> Option<Seen> {
             out: Some(v),
         } => {
             let (count, bits) = match func {
-                AggFn::Count => (Some(v.trim().parse::<u64>().ok()?), None),
+                AggFn::Count => (Some(parse_int(v)?), None),
+                // Only a sum over a clean group names a set of rows.
                 AggFn::Sum => {
-                    let b = Bits::parse_decimal(v)?;
-                    (Some(b.count()), Some(b))
+                    let clean = pred
+                        .grp
+                        .is_some_and(|g| wts.group(*tbl, g).is_none_or(Group::clean));
+                    let b = parse_int(v).filter(|_| clean);
+                    (b.map(|b| u64::from(b.count_ones())), b)
                 }
             };
             Some(Seen {

@@ -110,9 +110,11 @@ pub fn random_history(seed: u64, params: &RandomParams) -> History {
     }
 }
 
-/// Wbit and grp are fixed per row: derived from the id.
+/// Wbit and grp are fixed per row: derived from the id. Weights are
+/// distinct within a group for ids up to 125 (format 2: `wbit` at most
+/// `MAX_WBIT`).
 fn row_wbit(id: u64) -> u32 {
-    u32::try_from(id % 64).unwrap_or(0)
+    u32::try_from(id % u64::from(anomaly_history::MAX_WBIT + 1)).unwrap_or(0)
 }
 
 fn row_grp(id: u64) -> i16 {
@@ -125,11 +127,12 @@ impl Gen<'_> {
         i64::try_from(self.rng.below(span)).unwrap_or(0)
     }
 
-    fn pick_pred(&mut self) -> Pred {
+    /// A predicate; aggregates (`in_grp`) always name a group (format 2).
+    fn pick_pred(&mut self, in_grp: bool) -> Pred {
         let a = self.pick_attr();
         let b = self.pick_attr();
         let (lo, hi) = (a.min(b), a.max(b));
-        let grp = self.rng.chance(1, 4).then(|| row_grp(self.rng.below(2)));
+        let grp = (in_grp || self.rng.chance(1, 4)).then(|| row_grp(self.rng.below(2)));
         match self.rng.below(3) {
             0 => Pred {
                 lo: Some(a),
@@ -322,7 +325,7 @@ impl Gen<'_> {
     }
 
     fn pred_read(&mut self, ws: &BTreeMap<(u16, u64), Row>, tbl: u16) -> Mop {
-        let pred = self.pick_pred();
+        let pred = self.pick_pred(false);
         let lock = self.rng.chance(1, 4);
         let mut rows: Vec<PredRow> = Self::matching(ws, tbl, &pred)
             .into_iter()
@@ -368,7 +371,7 @@ impl Gen<'_> {
     }
 
     fn agg(&mut self, ws: &BTreeMap<(u16, u64), Row>, tbl: u16) -> Mop {
-        let pred = self.pick_pred();
+        let pred = self.pick_pred(true);
         let m = Self::matching(ws, tbl, &pred);
         let count = self.rng.chance(1, 2);
         let mut value: u128 = if count {
@@ -413,6 +416,16 @@ mod tests {
             toks.dedup();
             assert_eq!(n, toks.len(), "tokens unique");
             assert!(a.ops.windows(2).all(|w| w[0].time <= w[1].time));
+            // Format 2: every aggregate names a group, weights fit.
+            for m in a.ops.iter().flat_map(|o| &o.txn) {
+                match m {
+                    Mop::Agg { pred, .. } => assert!(pred.grp.is_some()),
+                    Mop::Ins { wbit, .. } | Mop::Ups { wbit, .. } => {
+                        assert!(*wbit <= anomaly_history::MAX_WBIT);
+                    }
+                    _ => {}
+                }
+            }
         }
     }
 }

@@ -88,13 +88,18 @@ impl Bounds {
     }
 
     /// Two transactions over two rows, items and predicates, `info` outcomes.
+    /// The predicate names group 0, which holds every row, so a predicate
+    /// read and a `COUNT` of it read the same predicate (format 2).
     pub fn small() -> Bounds {
         Bounds {
             txns: 2,
             rows: 2,
             max_mops: 2,
             attrs: vec![0, 1],
-            preds: vec![crate::build::ge(1)],
+            preds: vec![Pred {
+                grp: Some(0),
+                ..crate::build::ge(1)
+            }],
             ops: vec![
                 OpKind::R,
                 OpKind::Mv,

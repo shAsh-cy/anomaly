@@ -1,7 +1,11 @@
-//! Aggregate results. `SUM(w)` over rows whose `w` is `2^wbit` can exceed
-//! 64 bits, so the recorded decimal string is converted to binary digits and
-//! compared with the sum of the matched weights, computed with carries (two
-//! matched rows with the same `wbit` are not assumed away).
+//! Aggregate results. `SUM(w)` is the sum of `2^wbit` over the matched
+//! rows, computed with carries in arbitrary precision: the oracle does not
+//! assume the weights of a group are distinct or that the sum fits 64 bits
+//! (format 2, ADR 0013, makes a correct sum below 2^63 only when they
+//! are). The group restriction needs no code here: an aggregate's
+//! predicate carries `grp = g`, and a row matches only if its `grp`, fixed
+//! by the create at the head of its chain, is g. The recorded decimal
+//! string is converted to binary digits and compared.
 
 /// Longest decimal string the oracle converts. Longer results are treated
 /// as unexplainable (no generator produces them; this bounds the work).
@@ -119,6 +123,9 @@ mod tests {
         assert!(!Expected::Invalid.fits(&[]));
         assert!(Expected::Unknown.fits(&[4]));
         assert!(!parse_expected(false, "1").fits(&[u32::MAX]));
+        // Two rows of one group at wbit 62 carry past 2^63.
+        assert!(parse_expected(false, "9223372036854775808").fits(&[62, 62]));
+        assert!(!parse_expected(false, "+4").fits(&[2]));
         assert_eq!(
             parse_expected(false, &"9".repeat(MAX_DIGITS + 1)),
             Expected::Invalid

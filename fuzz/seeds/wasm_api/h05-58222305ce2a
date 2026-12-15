@@ -1,0 +1,5 @@
+{"v":2,"workload":"a","tables":["t0"],"indexed":["t0"],"target":"fixture","seed":0}
+{"index":0,"process":0,"session":0,"type":"invoke","time":1000,"txn":[{"f":"pr","tbl":0,"pred":{"lo":3},"out":null},{"f":"ins","tbl":0,"id":8,"tok":21,"attr":4,"wbit":1,"grp":0}]}
+{"index":1,"process":1,"session":1,"type":"invoke","time":1200,"txn":[{"f":"pr","tbl":0,"pred":{"lo":3},"out":null},{"f":"ins","tbl":0,"id":7,"tok":20,"attr":5,"wbit":0,"grp":0}]}
+{"index":2,"process":0,"session":0,"type":"ok","time":3000,"txn":[{"f":"pr","tbl":0,"pred":{"lo":3},"out":[]},{"f":"ins","tbl":0,"id":8,"tok":21,"attr":4,"wbit":1,"grp":0}]}
+{"index":3,"process":1,"session":1,"type":"ok","time":3300,"txn":[{"f":"pr","tbl":0,"pred":{"lo":3},"out":[]},{"f":"ins","tbl":0,"id":7,"tok":20,"attr":5,"wbit":0,"grp":0}]}

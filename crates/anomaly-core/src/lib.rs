@@ -6,7 +6,6 @@
 #![forbid(unsafe_code)]
 
 mod aggregate;
-mod bits;
 mod budget;
 pub mod check;
 mod classify;
@@ -30,6 +29,7 @@ mod store;
 mod text;
 mod txn;
 mod versions;
+mod weights;
 mod witness;
 
 pub use budget::Clock;
