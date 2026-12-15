@@ -26,8 +26,9 @@ local PostgreSQL; the hosted TLS paths are unexercised.
 ## Finding versus documented behaviour
 
 Stale reads from the asynchronous replica are documented behaviour. A long
-fork on replicas (G-nonadjacent across sessions reading replicas), as Jepsen
-reported for Amazon RDS for PostgreSQL 17.4 in 2025, would be a finding, as
+fork on replicas (G-nonadjacent across sessions reading replicas), as Jepsen reportedly
+found for Amazon RDS for PostgreSQL 17.4 in 2025 (source not confirmed in
+this build; owner to verify before citing), would be a finding, as
 would any anomaly forbidden by the requested level on the primary or
 pooler.
 

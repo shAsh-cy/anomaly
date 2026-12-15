@@ -75,7 +75,9 @@ polynomial, search-free inference of predicate dependencies for a designed
 relational workload, with a written soundness argument validated by
 exhaustive small-scope enumeration; it distinguishes levels that differ
 only on predicates (for example G2 versus G2-item), does not read whole
-tables to recover version sets, and runs at Elle scale.
+tables to recover version sets, and checks item histories in time close
+to parsing them (measured against adya; Elle was not run, and the
+predicate stage grows faster than linearly in the measured range).
 
 - Key-value checkers cannot see an anomaly that exists only through a
   predicate read when given the item projection of a relational history.
@@ -87,8 +89,8 @@ tables to recover version sets, and runs at Elle scale.
   bounded ranges are sound but incomplete. Troubadour has a completeness
   theorem that Anomaly does not.
 - Emme and Enne need white-box version certificates. Anomaly is black-box
-  and works through proxies and hosted services that expose only SQL
-  results.
+  and needs only SQL results, so it is designed to work through proxies and
+  hosted services; this build ran it only on local targets.
 
 ## Novelty risk
 

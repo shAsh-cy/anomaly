@@ -7,6 +7,15 @@ Updated at every gate so an interrupted session can resume from here.
 Phase 2 integration complete (2026-12-15): every workstream is on
 `main`, followed by the evidence, the generated tables, the README, the
 design document and the paper draft.
+Phase 3 hardening in progress: fuzzing, UI review rounds, a 2-hour soak
+and a fresh-clone `make full`.
+
+Test counts, coverage percentages, sizes and timings in this section and
+in the review notes were read from command output during integration
+(`cargo test`, `cargo llvm-cov`, `npx vitest run --coverage`,
+`web/scripts/build-wasm.sh`, `scripts/gate/*.sh`) and are not saved
+files; re-run the command to reproduce them. Evidence numbers (C1 to C3)
+come from `evidence/`.
 
 - W5 Cloudflare Worker: integrated. 139 unit tests, 100% line coverage, 36
   of 36 wrangler dev integration cases.
