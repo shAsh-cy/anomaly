@@ -71,3 +71,19 @@ commits. Started by the first build.
   violations; only a review against the literature found them. The gate
   checks the checker against the oracle, not the oracle against the
   definitions.
+- **The C2 headline is narrower than planned.** The plan expected
+  predicate G2 at PostgreSQL REPEATABLE READ that item-level checkers
+  cannot see. Measured: adya rules out serializable in 26 of 40 such runs
+  from item edges alone; Anomaly adds a predicate-only detection in 5 of
+  40.
+- **Planted-bug predictions.** B4 and P6 are never detected at the level
+  they were planted for, and P3 and P5 never fire the predicted class.
+- **The item projection kept writes that did not apply.** Exported to
+  adya, it produced false positives on all 13 controls; the first fix
+  also dropped unobserved inserts and hid a real G2-item.
+- **Quadratic inputs.** The first bench generator, and the workload's
+  aggregate weights (decimal 2^wbit summed over all rows), grow faster
+  than the history; family A and C were not measured at 1,000,000 ops.
+- **Predicate inference is superlinear.** Measured exponents 1.70 and
+  2.22 between 10,000 and 100,000 operations, against a near-linear
+  design target.
