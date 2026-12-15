@@ -92,39 +92,55 @@ Installed after preflight: wasm-bindgen-cli 0.2.130 (matching the
 
 ## Evidence (2026-12-15, commands in docs/PLANTED_BUGS.md, FIELD_STUDY.md, ORACLES.md, BENCHMARKS.md)
 
+- C1 (`docs/theory/ENUMERATION.md`): 0 violations against the
+  brute-force oracle over 2,400,354 enumerated and random histories, at
+  all eight models, after the fuzzing fix. Completeness (share of
+  oracle-inconsistent verdicts the checker also reports): tiny 90.7%,
+  small 88.3%, wide 98.1%, random 50.2%.
 - C2 planted bugs (`anomaly plant --seeds 20 --budget 200`, reference
   engine): 0 false positives in unmutated controls from Anomaly and from
   adya; Elle not run. Detected at the claimed model by Anomaly / adya:
-  B1 80/80 / 80/80, B2 100/100 / 100/100, B3 90/100 / 89/100, B4 0/100 /
-  0/100, B5 65/80 / 61/80, B6 100/100 / 100/100, B7 1/40 / 1/40, P1 79/80
-  / 77/80, P2 39/60 / 37/60, P3 10/20 / 0/20, P4 22/80 / 0/80, P5 58/60 /
-  58/60, P6 0/40 / 0/40, P7 7/40 / 0/40. Missed targets: B4 and P6 are
-  never detected at the claimed model (they violate other models in
-  every run); B7 is detected in 1 of 40 runs; most predicted classes are
-  only partly right (P3 and P5 never fire the predicted class).
+  B1 80/80 / 80/80, B2 100/100 / 100/100, B3 92/100 / 89/100, B4 0/100 /
+  0/100, B5 66/80 / 61/80, B6 100/100 / 100/100, B7 1/40 / 1/40, P1 79/80
+  / 77/80, P2 41/60 / 37/60, P3 10/20 / 10/20, P4 22/80 / 0/80, P5 58/60 /
+  58/60, P6 0/40 / 0/40, P7 7/40 / 0/40. No run is detected by adya
+  alone. Missed targets: B4 and P6 are never detected at the claimed
+  model (they violate other models in every run); B7 is detected in 1 of
+  40 runs; most predicted classes are only partly right (P3 and P5 never
+  fire the predicted class).
 - C2 headline on local PostgreSQL 19.0 (`anomaly experiment c2 --seeds
   10 --duration 30s --max-txns 100`, 120 runs): no violation of the
   claimed level from either checker; nothing at SERIALIZABLE. At
-  REPEATABLE READ Anomaly rules out serializable in 31 of 40 runs, adya
-  in 26; in 5 of 40 Anomaly reports predicate G2 while adya judges the
+  REPEATABLE READ Anomaly rules out serializable in 28 of 40 runs, adya
+  in 26; in 2 of 40 Anomaly reports predicate G2 while adya judges the
   item projection serializable (one hand-checked: write skew through a
-  SUM and a FOR UPDATE predicate read). The index on `attr` makes no
-  visible difference. The headline holds in a minority of runs, not in
-  general.
+  SUM and a predicate read). The index on `attr` makes no visible
+  difference. The headline holds in a minority of runs, not in general,
+  and runs are not deterministic (an earlier run of the same command
+  gave 31 of 40 and 5 headline runs).
 - Differential, family D (`anomaly differential --seeds 20 --budget
-  100`): 860 of 872 verdicts agree; 0 Anomaly-only; 12 adya-only (11 are
-  the ADR 0011 definition of empty point reads at repeatable read; 1 is
-  an Anomaly completeness gap, a read after the transaction's own
-  unapplied write, which also explains all 5 planted runs where only adya
-  detects). The gap is open: no checker change yet.
+  100`): 861 of 872 verdicts agree; 0 Anomaly-only; 11 adya-only, all
+  the ADR 0011 definition of empty point reads at repeatable read (each
+  of the 11 histories has a G2 that Anomaly reports at serializable).
 - C3 (`anomaly bench`, loaded host, median of 5): item checking (family
-  D) is 1.74 to 1.90 times the parse floor from 1,000 to 1,000,000
-  operations; adya takes 1.6 to 2.7 times as long as Anomaly (1M ops:
-  41.0 s versus 17.9 s); 1,185 bytes peak per operation at 1M. Missed:
-  the predicate stage is superlinear (families A and C: 4.55 and 9.56
-  times the floor at 100,000 ops; exponent 1.70 and 2.22 between 10k and
-  100k). A and C were not run at 1M because aggregate sums grow with the
-  history. Open: no checker change yet.
+  D) is 1.68 to 1.94 times the parse floor from 1,000 to 1,000,000
+  operations (1M: 26.7 s; adya 30.2 s, 1.13 times as long); 1,185 bytes
+  peak per operation at 1M. Families A and C at about 114,000 ops: 1.98
+  and 2.07 times the floor, predicate stage 0.22 and 0.21 times; growth
+  exponents of the predicate stage 1.06 to 1.23. Missed or open: the
+  total-time exponent for family D between 100,000 and 1,000,000 is
+  1.31 on a loaded host (the parse floor's is 1.15);
+  A and C were not run at 1M because aggregate sums grow with the
+  history.
+- Soak (`scripts/soak.sh 120`, local PostgreSQL, family A at
+  SERIALIZABLE, faults terminate, reset, delay and timeout): ran the full
+  2 hours, 450,535 transactions (146,627 ok, 265,828 fail, 38,080 info),
+  no runner or adapter error. The history is 18.7 GB, because family A's
+  predicate reads return every live row of a growing table, and could
+  not be checked whole on this 11 GiB host (out of memory). Its first
+  60,000 operations (30,002 transactions) are consistent under all eight
+  models (47 s, 0.9 GB). Missed: a full-history check of a 2-hour
+  family A run.
 
 ## Fuzzing P0 (2026-12-15, fixed)
 

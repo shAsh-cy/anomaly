@@ -76,8 +76,7 @@ relational workload, with a written soundness argument validated by
 exhaustive small-scope enumeration; it distinguishes levels that differ
 only on predicates (for example G2 versus G2-item), does not read whole
 tables to recover version sets, and checks item histories in time close
-to parsing them (measured against adya; Elle was not run, and the
-predicate stage grows faster than linearly in the measured range).
+to parsing them (measured against adya; Elle was not run).
 
 - Key-value checkers cannot see an anomaly that exists only through a
   predicate read when given the item projection of a relational history.

@@ -68,24 +68,17 @@ dependencies: the first planted run (`anomaly plant --seeds 1 --budget
 on all 13 unmutated controls, for example a committed `ap` on a row whose
 insert had not yet committed.
 
-The export used for every external checker (`convert_cmd::item_edn`)
-therefore drops each append whose token no read observed, except
-inserts, which always create their row. A delete becomes an append of
-its token, which no read can observe, so deletes are dropped too.
-Removing an append only removes
-constraints, so this can hide an anomaly from adya but cannot create one.
-After the change the controls have no adya detections (see
-`docs/PLANTED_BUGS.md`). A first version also dropped unobserved inserts;
-that hid a real G2-item from adya (reference engine, snapshot isolation,
-family D, seed 7), which is why inserts are kept. The projection itself
-belongs to `anomaly-history` and still emits the unsafe appends; it has
-not been changed.
-
-The cost of the drop is completeness on the adya side: when a
-transaction writes a row and then deletes it, a later read of the
-written version is an intermediate read (G1b) that adya cannot see,
-because the delete's append is gone. This is why adya misses all 10 P3
-runs in `docs/PLANTED_BUGS.md` that Anomaly reports as G1b.
+The projection (`crates/anomaly-history/src/project/item.rs`) therefore
+keeps a write only when it is known to have taken effect: an `ins`; a
+write whose token some read shows; or a write by a transaction that had
+already made the row live (an earlier own `ins`, `ups` or kept write,
+with no own delete since). Every other write is dropped. Removing an
+append only removes constraints, so this can hide an anomaly from adya
+but cannot create one. A delete becomes an append of its tombstone
+token, which no read shows. The export used for every external checker
+(`convert_cmd::item_edn`) is this projection, unchanged. With it the
+unmutated controls have no adya detections (see
+`docs/PLANTED_BUGS.md`).
 
 ## Differential result
 
@@ -105,44 +98,34 @@ history is checked by both tools against all eight models.
 | --- | --- | --- | --- | --- | --- |
 | reference engine, read uncommitted | 20 | 160 | 160 | 0 | 0 |
 | reference engine, read committed | 20 | 160 | 160 | 0 | 0 |
-| reference engine, snapshot isolation | 20 | 160 | 150 | 0 | 10 |
+| reference engine, snapshot isolation | 20 | 160 | 151 | 0 | 9 |
 | reference engine, SSI | 20 | 160 | 160 | 0 | 0 |
 | reference engine, strict 2PL | 20 | 160 | 160 | 0 | 0 |
 | PostgreSQL READ COMMITTED | 3 | 24 | 24 | 0 | 0 |
 | PostgreSQL REPEATABLE READ | 3 | 24 | 22 | 0 | 2 |
 | PostgreSQL SERIALIZABLE | 3 | 24 | 24 | 0 | 0 |
 
-860 of 872 comparisons agree. adya returned no `unknown` or `error`.
+861 of 872 comparisons agree. adya returned no `unknown` or `error`.
 There is no Anomaly-only disagreement. Elle: not run.
 
 ### Disagreements
 
-All 12 are adya-only (adya reports G2-item, Anomaly reports the history
-consistent). The reference-engine histories are kept under
+All 11 are adya-only, at `repeatable-read` (adya reports G2-item,
+Anomaly reports the history consistent): reference engine snapshot
+isolation seeds 1, 2, 3, 4, 5, 7, 9, 16 and 17, and PostgreSQL REPEATABLE
+READ seeds 0 and 2. The reference-engine histories are kept under
 `evidence/differential/histories/`; the PostgreSQL ones are the input
-files.
+files. Every cycle adya reports contains a read of a key's initial
+(empty) state. Anomaly treats an empty point read as a predicate read
+(ADR 0011), so the cycle is a predicate G2, which repeatable read
+allows; adya treats it as an item read, so the cycle is G2-item, which
+repeatable read forbids. Both tools see the cycle and classify the empty
+read differently (see Model mapping). Not a bug in either tool.
 
-1. `repeatable-read`, 11 histories: reference engine snapshot isolation
-   seeds 1, 2, 3, 4, 5, 7, 9, 16 and 17, and PostgreSQL REPEATABLE READ
-   seeds 0 and 2. Every cycle adya reports contains a read of a key's
-   initial (empty) state (checked for each file: all 18 cycles across
-   the 11 histories). Anomaly reports 10 of the 11 as G2 against
-   `serializable` (the eleventh, seed 3, is item 2), so both tools see
-   the cycle; they classify the empty
-   read differently (see Model mapping). Not a bug in either tool.
-2. `serializable`, 1 history: reference engine snapshot isolation seed 3
-   (`refdb-si-seed3.jsonl`). adya's cycle is T79 -rw-> T68 -ww-> T71
-   -wr-> T77 -rw-> T79. T77 first appends token 64 to row 7 and then
-   reads row 7 as empty, so the append did not apply, and T79 later
-   inserts row 7. adya is right: the cycle exists. Anomaly misses it
-   because it treats T77's read as internal (it follows T77's own write
-   to the same row) and adds no anti-dependency for it. Removing the
-   unapplied append from the history makes Anomaly report G2 at
-   `serializable`. This is a completeness gap in Anomaly, not a
-   soundness problem, and is still open.
-
-The same gap explains all 5 planted runs where adya detects the bug and
-Anomaly does not (`docs/PLANTED_BUGS.md`, Checker disagreements): in
-each, removing every write that a later read in the same transaction
-shows was not applied (point reads and predicate-read rows) makes
-Anomaly detect the claimed-model violation.
+An earlier run also had one `serializable` disagreement (reference
+engine snapshot isolation seed 3): a read after the transaction's own
+unapplied append was treated as internal, so Anomaly missed an
+anti-dependency. That completeness gap is fixed (reads after the
+transaction's own unapplied writes are now external), all 11 histories
+above contain a G2 that Anomaly reports against `serializable`, and no
+planted run is detected by adya alone.

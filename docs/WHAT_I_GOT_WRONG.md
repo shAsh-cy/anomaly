@@ -84,9 +84,15 @@ commits. Started by the first build.
 - **Quadratic inputs.** The first bench generator, and the workload's
   aggregate weights (decimal 2^wbit summed over all rows), grow faster
   than the history; family A and C were not measured at 1,000,000 ops.
-- **Predicate inference is superlinear.** Measured exponents 1.70 and
+- **Predicate inference was superlinear.** Measured exponents 1.70 and
   2.22 between 10,000 and 100,000 operations, against a near-linear
-  design target.
+  design target: every predicate read scanned every row the history had
+  held. Fixed with a per-table index of candidate rows and per-predicate
+  caches; the exponents are now 1.06 to 1.23.
+- **The soak history outgrew the host.** Family A's predicate reads
+  return every live row, so a 2-hour run wrote 18.7 GB and could not be
+  checked whole. `anomaly run` had also applied the untrusted-input size
+  cap to its own history and refused to check it; fixed.
 - **An uncommitted insert was assumed applied.** Outside the enumeration
   bounds, fuzzing against the oracle found a read-uncommitted history the
   checker called a `lifecycle-violation` under every model: the
