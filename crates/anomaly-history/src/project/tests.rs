@@ -278,3 +278,47 @@ fn register_projection_edge_cases() {
     );
     assert_eq!(write_register_text(&RegisterHistory::default()), "");
 }
+
+/// Updates that changed nothing are not projected as appends; inserts,
+/// observed writes and writes after the transaction made the row live are.
+#[test]
+fn item_projection_drops_writes_that_did_not_apply() {
+    let mv = |id, tok| Mop::Mv {
+        tbl: 0,
+        id,
+        tok,
+        attr: 0,
+    };
+    let ins = |id, tok| Mop::Ins {
+        tbl: 0,
+        id,
+        tok,
+        attr: 0,
+        wbit: 0,
+        grp: 0,
+    };
+    let del = |id, tok| Mop::Del { tbl: 0, id, tok };
+    let writes = vec![
+        ap(1, 1),  // row 1 absent, never observed: dropped
+        mv(2, 2),  // unobserved: dropped
+        ins(3, 3), // inserts always apply: kept
+        ap(3, 4),  // row 3 live in this transaction: kept
+        del(3, 5), // kept
+        ap(3, 6),  // after own delete, unobserved: dropped
+        ap(4, 7),  // observed below: kept
+        del(2, 8), // unobserved, row never live here: dropped
+    ];
+    let h = History {
+        header: header(&["t"]),
+        ops: vec![
+            op(0, 0, OpType::Invoke, writes.clone()),
+            op(1, 0, OpType::Ok, writes),
+            op(2, 1, OpType::Invoke, vec![r(0, 4, None)]),
+            op(3, 1, OpType::Ok, vec![r(0, 4, Some(vec![7]))]),
+        ],
+    };
+    let p = item_projection(&h).unwrap();
+    let kept = vec![ap(3, 3), ap(3, 4), ap(3, 5), ap(4, 7)];
+    assert_eq!(p.ops[0].txn, kept);
+    assert_eq!(p.ops[1].txn, kept);
+}

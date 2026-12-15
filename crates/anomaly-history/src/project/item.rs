@@ -4,9 +4,16 @@
 //! so op indices, processes, sessions, types, times, endpoints and errors
 //! are kept. Micro-operations map as follows:
 //!
-//! - `ins`, `ap`, `mv`, `del` become `ap` of their token. A delete's
-//!   tombstone token becomes an append no read will show, which is an
-//!   unobserved write and therefore sound.
+//! - `ins`, `ap`, `mv`, `del` become `ap` of their token, but only writes
+//!   known to have taken effect: an append always applies in list-append,
+//!   while an `ap`, `mv` or `del` of a missing row changes nothing. A write
+//!   is kept when it is an `ins`, when some read shows its token, or when
+//!   the same transaction already made the row live (an earlier `ins` or
+//!   `ups`, or an earlier kept `ap` or `mv`, with no own `del` since); the
+//!   row is then locked and the write applies. Other writes are dropped,
+//!   which can only hide anomalies. A delete's tombstone token becomes an
+//!   append no read will show, which is an unobserved write and therefore
+//!   sound.
 //! - `ups` becomes `ap` of its token, followed by `r` of the row with the
 //!   upsert's result when that result is known.
 //! - `r` stays `r` (without `lock`), except that `r` returning `[]` on a
@@ -26,13 +33,17 @@ use std::collections::BTreeSet;
 pub fn item_projection(h: &History) -> Result<History, ProjectError> {
     check_keys(h)?;
     let deleted = deleted_rows(h);
+    let seen = observed_tokens(h);
     let ops = h
         .ops
         .iter()
         .map(|op| {
             let mut txn = Vec::with_capacity(op.txn.len());
+            let mut live: BTreeSet<(u16, u64)> = BTreeSet::new();
             for m in &op.txn {
-                project_mop(m, &deleted, &mut txn);
+                if applies(m, &seen, &mut live) {
+                    project_mop(m, &deleted, &mut txn);
+                }
             }
             Op {
                 index: op.index,
@@ -52,6 +63,47 @@ pub fn item_projection(h: &History) -> Result<History, ProjectError> {
         ..elle::elle_header()
     };
     Ok(History { header, ops })
+}
+
+/// Tokens some read result shows.
+fn observed_tokens(h: &History) -> BTreeSet<u64> {
+    let mut seen = BTreeSet::new();
+    for m in h.ops.iter().flat_map(|o| &o.txn) {
+        match m {
+            Mop::R { out: Some(t), .. } | Mop::Ups { out: Some(t), .. } => seen.extend(t),
+            Mop::Pr {
+                out: Some(rows), ..
+            } => {
+                seen.extend(rows.iter().flat_map(|r| &r.trace));
+            }
+            _ => {}
+        }
+    }
+    seen
+}
+
+/// Whether `m` is kept: not a write, or a write known to take effect.
+/// `live` holds the rows the transaction has made live so far.
+fn applies(m: &Mop, seen: &BTreeSet<u64>, live: &mut BTreeSet<(u16, u64)>) -> bool {
+    match *m {
+        Mop::Ins { tbl, id, .. } | Mop::Ups { tbl, id, .. } => {
+            live.insert((tbl, id));
+            true
+        }
+        Mop::Ap { tbl, id, tok } | Mop::Mv { tbl, id, tok, .. } => {
+            let keep = seen.contains(&tok) || live.contains(&(tbl, id));
+            if keep {
+                live.insert((tbl, id));
+            }
+            keep
+        }
+        Mop::Del { tbl, id, tok } => {
+            let keep = seen.contains(&tok) || live.contains(&(tbl, id));
+            live.remove(&(tbl, id));
+            keep
+        }
+        Mop::R { .. } | Mop::Pr { .. } | Mop::Agg { .. } => true,
+    }
 }
 
 fn read(id: u64, out: Option<Trace>) -> Mop {
