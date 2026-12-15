@@ -36,9 +36,10 @@ transaction moves the row. A read that misses an own token is still
 
 Soundness gate with one million random histories: 0 violations at every
 model, oracle counts unchanged. Completeness falls where the old rule was
-the only finding: on the small preset from 867 to 856 per mille
-(read-uncommitted 188,470 to 184,744 of 231,110 oracle-inconsistent
-histories), and on random histories by 1 to 2 per mille per family.
+the only finding: on the small preset at strict serializable from 88.3%
+to 87.5% (223,570 to 221,526 of 253,176 oracle-inconsistent histories;
+at read-uncommitted 188,470 to 184,744 of 231,110), and on random
+histories by 0.1 to 0.2 points per family.
 tiny, deletes and wide are unchanged. The lost detections are real
 violations from read-committed up that `G1b` and the cycle search do not
 reach. Recovering them needs a variant of the strict rule that applies

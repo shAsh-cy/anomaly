@@ -32,12 +32,12 @@ come from `evidence/`.
   --include-ignored`, 8 and 100 seeds) now passes.
 - W1 oracle: integrated, including ADR 0010 (updates read the prior
   version).
-- C1 soundness gate (2026-12-15, after the fuzzing fix and the oracle
-  work budget; `ANOMALY_RANDOM_COUNT=1000000 cargo test --release -p
+- C1 soundness gate (2026-12-15, after both fuzzing fixes (ADR 0012) and
+  the oracle work budget; `ANOMALY_RANDOM_COUNT=1000000 cargo test --release -p
   anomaly-oracle-brute --test soundness_gate -- --ignored`): 0 violations
   at every model on tiny (17,685 histories), deletes (2,362), small (395,222), wide (985,085) and random (1,000,000).
   Checker inconsistent versus oracle inconsistent, read-uncommitted /
-  repeatable read / strict serializable: tiny 12,834 of 14,468 / 13,916 of 15,629 / 14,842 of 16,370; small 188,470 of 231,110 / 206,188 of 238,208 / 223,570 of 253,176; wide 907,443 of 926,073 / 925,031 of 960,369 / 958,528 of 977,573; random 47,732 of 99,685 / 49,222 of 101,515 / 53,389 of 106,458. The gap is
+  repeatable read / strict serializable: tiny 12,834 of 14,468 / 13,916 of 15,629 / 14,842 of 16,370; small 184,744 of 231,110 / 203,674 of 238,208 / 221,526 of 253,176; wide 907,443 of 926,073 / 925,031 of 960,369 / 958,528 of 977,573; random 47,564 of 99,685 / 49,055 of 101,515 / 53,224 of 106,458. The gap is
   incompleteness, reported in `docs/theory/ENUMERATION.md`. The oracle
   cannot judge one read-uncommitted shape (a dirty write applied, read,
   then rolled back); see `docs/theory/SOUNDNESS.md`.
@@ -89,9 +89,11 @@ Installed after preflight: wasm-bindgen-cli 0.2.130 (matching the
 
 - C1 (`docs/theory/ENUMERATION.md`): 0 violations against the
   brute-force oracle over 2,400,354 enumerated and random histories, at
-  all eight models, after the fuzzing fix. Completeness (share of
-  oracle-inconsistent verdicts the checker also reports): tiny 90.7%,
-  small 88.3%, wide 98.1%, random 50.2%.
+  all eight models, after both fuzzing fixes. Completeness at strict
+  serializable (share of oracle-inconsistent histories the checker also
+  reports): tiny 90.7%, deletes 98.0%, small 87.5%, wide 98.1%, random
+  49.2% to 50.4% by family. ADR 0012 cost 0.8 points on small and 0.1 to
+  0.2 points per family on random.
 - C2 planted bugs (`anomaly plant --seeds 20 --budget 200`, reference
   engine): 0 false positives in unmutated controls from Anomaly and from
   adya; Elle not run. Detected at the claimed model by Anomaly / adya:
@@ -106,13 +108,13 @@ Installed after preflight: wasm-bindgen-cli 0.2.130 (matching the
 - C2 headline on local PostgreSQL 19.0 (`anomaly experiment c2 --seeds
   10 --duration 30s --max-txns 100`, 120 runs): no violation of the
   claimed level from either checker; nothing at SERIALIZABLE. At
-  REPEATABLE READ Anomaly rules out serializable in 28 of 40 runs, adya
-  in 26; in 2 of 40 Anomaly reports predicate G2 while adya judges the
+  REPEATABLE READ Anomaly rules out serializable in 34 of 40 runs, adya
+  in 29; in 5 of 40 Anomaly reports predicate G2 while adya judges the
   item projection serializable (one hand-checked: write skew through a
-  SUM and a predicate read). The index on `attr` makes no visible
+  predicate read on each side). The index on `attr` makes no visible
   difference. The headline holds in a minority of runs, not in general,
   and runs are not deterministic (an earlier run of the same command
-  gave 31 of 40 and 5 headline runs).
+  gave 31 and 28 of 40, with 5 and 2 headline runs).
 - Differential, family D (`anomaly differential --seeds 20 --budget
   100`): 861 of 872 verdicts agree; 0 Anomaly-only; 11 adya-only, all
   the ADR 0011 definition of empty point reads at repeatable read (each
@@ -153,7 +155,7 @@ Installed after preflight: wasm-bindgen-cli 0.2.130 (matching the
   18.7 GB (predicate reads return every live row) and could not be checked
   whole; its first 60,000 operations were consistent.
 
-## Open P0 (fuzzing, 2026-12-15, second)
+## Fuzzing P0, second (2026-12-15, fixed)
 
 The fuzz smoke stage of the fresh-clone `make full` found a second
 false positive at read-uncommitted
@@ -163,7 +165,9 @@ with another committed transaction's token between its own two tokens.
 The checker reports `internal`, which rules out read-uncommitted; the
 oracle finds a legal read-uncommitted schedule (the other write lands
 between the two, and only the final writes are installed, so there is no
-G0). Being fixed in the checker. C1 is not met until it is.
+G0). Fixed (ADR 0012): `internal` now allows other transactions' tokens
+between and after the transaction's own; the completeness cost is in
+the C1 bullet above.
 
 ## Fuzzing P0 (2026-12-15, fixed)
 

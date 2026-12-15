@@ -105,3 +105,8 @@ commits. Started by the first build.
   produced the class until a regenerated one did; the fresh-clone
   `make full` caught it in Playwright. Closed sets in the validator are
   now checked for exhaustiveness at compile time.
+- **`internal` assumed nothing lands between own writes.** The second
+  fuzzing P0: at read-uncommitted another transaction's write may sit
+  between a transaction's own two writes to a row, but `internal` ruled
+  out every model when a read showed it. Fixed with a measured
+  completeness cost (ADR 0012).

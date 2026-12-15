@@ -116,7 +116,7 @@ runs `gate_tiny`, `gate_deletes`, `gate_small`, `gate_wide` and
 `scripts/gate/enumerate.sh random` sets 1,000,000 for `make full`).
 
 Current result, with ADR 0010 and ADR 0011 in both the checker and the
-oracle: 0 violations at every model on every set. The committed evidence
+oracle and ADR 0012 in the checker: 0 violations at every model on every set. The committed evidence
 is `evidence/enumeration/{tiny,deletes,small,wide,random}.json`, written
 by `anomaly enumerate --preset <set> --json` and `anomaly enumerate
 --random 1000000 --json`; each file lists, per model, the histories the
