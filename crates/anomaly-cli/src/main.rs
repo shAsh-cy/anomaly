@@ -30,7 +30,7 @@ fn runtime() -> anyhow::Result<tokio::runtime::Runtime> {
 }
 
 fn check(c: &cli::CheckArgs) -> anyhow::Result<i32> {
-    let r = check_cmd::check_file(&c.file, &c.models, c.budget_ms)?;
+    let r = check_cmd::check_file(&c.file, &c.models, c.budget_ms, c.no_size_limit)?;
     if c.json {
         println!("{}", serde_json::to_string_pretty(&r)?);
     } else {

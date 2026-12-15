@@ -39,11 +39,21 @@ pub fn read_capped(path: &Path) -> Result<String> {
     std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))
 }
 
-/// Check a history file and return the report.
-pub fn check_file(path: &Path, models: &[String], budget_ms: Option<u64>) -> Result<Report> {
-    let text = read_capped(path)?;
-    let h = read_history(&text, &Limits::default())
-        .with_context(|| format!("parsing {}", path.display()))?;
+/// Check a history file and return the report. With `unbounded`, the
+/// size limits for untrusted input are lifted (histories this tool wrote).
+pub fn check_file(
+    path: &Path,
+    models: &[String],
+    budget_ms: Option<u64>,
+    unbounded: bool,
+) -> Result<Report> {
+    let h = if unbounded {
+        crate::convert_cmd::load_unbounded(path)?
+    } else {
+        let text = read_capped(path)?;
+        read_history(&text, &Limits::default())
+            .with_context(|| format!("parsing {}", path.display()))?
+    };
     Ok(check(
         &h,
         &CheckOptions {

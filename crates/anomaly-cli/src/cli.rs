@@ -29,6 +29,10 @@ pub struct CheckArgs {
     /// Cycle-search budget in milliseconds.
     #[arg(long)]
     pub budget_ms: Option<u64>,
+    /// Read a file of any size and length. Only for histories you produced:
+    /// the default limits protect against untrusted input.
+    #[arg(long)]
+    pub no_size_limit: bool,
 }
 
 /// `anomaly run`.

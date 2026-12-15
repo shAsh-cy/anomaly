@@ -74,6 +74,9 @@ fn check_explain_and_placeholders() {
     // One committed append: consistent with every model.
     assert_eq!(code(&o), 0, "{}", text(&o));
     assert!(text(&o).contains("serializable"));
+    // Lifting the size limits for a trusted history gives the same verdict.
+    let o = anomaly(&d, &["check", "h.jsonl", "--no-size-limit"], &[]);
+    assert_eq!(code(&o), 0, "{}", text(&o));
     let o = anomaly(
         &d,
         &["check", "h.jsonl", "--json", "--budget-ms", "100"],

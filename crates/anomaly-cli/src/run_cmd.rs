@@ -246,7 +246,8 @@ fn report(s: &RunSummary, hosted: bool, root: &Path) -> Result<()> {
             u.rows_written, u.requests, u.milli_cu_hours, u.egress_bytes
         );
     }
-    let report = check_file(&s.history, &[], None)?;
+    // The runner wrote this history, so the untrusted-input limits do not apply.
+    let report = check_file(&s.history, &[], None, true)?;
     let text = serde_json::to_string_pretty(&report)?;
     std::fs::write(s.dir.join("report.json"), &text)?;
     if hosted {
