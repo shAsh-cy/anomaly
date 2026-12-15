@@ -3,6 +3,7 @@
 //! webpki roots with rustls.
 
 mod cluster;
+pub mod local;
 mod session;
 
 pub use cluster::PgCluster;

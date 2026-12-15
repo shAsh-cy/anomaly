@@ -18,7 +18,7 @@ cargo build --release --locked -q -p anomaly-cli
 bin="$PWD/${CARGO_TARGET_DIR:-target}/release/anomaly"
 base="$PWD/.local-data/soak"
 mkdir -p "$base"
-export ANOMALY_PG_DATA="$base/pg" ANOMALY_PG_SOCK="$base/sock" ANOMALY_PG_PORT=54339
+export ANOMALY_PG_DATA="$base/pg" ANOMALY_PG_SOCK="$base/sock"
 export XDG_STATE_HOME="$base/state"
 stop() { [ -d "$ANOMALY_PG_DATA" ] && "$ANOMALY_PG_BIN/pg_ctl" -D "$ANOMALY_PG_DATA" stop -m fast >/dev/null 2>&1 || true; }
 trap stop EXIT

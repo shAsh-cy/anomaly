@@ -29,7 +29,7 @@ pub fn default_schema() -> Result<Schema> {
 pub async fn init(target: &str, root: &Path) -> Result<()> {
     let schema = default_schema()?;
     if target == "postgres" && crate::dotenv::var("ANOMALY_PG_URL").is_none() {
-        targets::local_cluster(root)?.ensure_running().await?;
+        targets::local_cluster(root).await?.ensure_running().await?;
     }
     let built = targets::build(target, &schema, root, None).await?;
     built.target.init(schema.tables()).await?;
@@ -185,7 +185,7 @@ async fn infrastructure(
         );
     }
     let cluster = if args.target == "postgres" && crate::dotenv::var("ANOMALY_PG_URL").is_none() {
-        let c = targets::local_cluster(root)?;
+        let c = targets::local_cluster(root).await?;
         c.ensure_running().await?;
         Some(c)
     } else {

@@ -37,41 +37,28 @@ fn pg_bin() -> Option<PathBuf> {
     bin
 }
 
-fn port(var: &str, default: u16) -> u16 {
-    std::env::var(var)
-        .ok()
-        .and_then(|p| p.parse().ok())
-        .unwrap_or(default)
+/// The shared local cluster of this checkout (`.local-data/pg/main`, port
+/// allocated per checkout, ADR 0014), started if needed. `None` skips the
+/// test.
+pub async fn main_cluster() -> Option<PgCluster> {
+    own_cluster("main").await
 }
 
-/// The shared local cluster (`.local-data/pg/main`, port 54329 or
-/// `ANOMALY_PG_PORT`), started if needed. `None` skips the test.
-pub async fn main_cluster() -> Option<PgCluster> {
+/// Cluster `name` of this checkout, started if needed.
+pub async fn own_cluster(name: &str) -> Option<PgCluster> {
     let bin = pg_bin()?;
-    let pg = repo_root().join(".local-data/pg");
-    let c = PgCluster::new(
-        &bin,
-        &pg.join("main"),
-        &pg.join("sock"),
-        port("ANOMALY_PG_PORT", 54329),
-    );
+    let c = anomaly_adapters::pg::local::open_default(&bin, &repo_root(), name)
+        .await
+        .unwrap()
+        .cluster;
     c.ensure_running().await.unwrap();
     Some(c)
 }
 
 /// A second cluster for tests that restart the server
-/// (`.local-data/pg/fault`, port 54330 or `ANOMALY_PG_FAULT_PORT`).
+/// (`.local-data/pg/fault`).
 pub async fn fault_cluster() -> Option<PgCluster> {
-    let bin = pg_bin()?;
-    let pg = repo_root().join(".local-data/pg");
-    let c = PgCluster::new(
-        &bin,
-        &pg.join("fault"),
-        &pg.join("fs"),
-        port("ANOMALY_PG_FAULT_PORT", 54330),
-    );
-    c.ensure_running().await.unwrap();
-    Some(c)
+    own_cluster("fault").await
 }
 
 /// A local PostgreSQL target through `port` with `application_name` `app`.

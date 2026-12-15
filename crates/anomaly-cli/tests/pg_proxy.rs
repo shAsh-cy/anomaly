@@ -71,8 +71,10 @@ async fn proxy_reset_while_idle_and_during_commit() {
         eprintln!("skipping: ANOMALY_PG_BIN is not set");
         return;
     };
-    let pg = repo().join(".local-data/pg");
-    let c = PgCluster::new(&bin, &pg.join("fault"), &pg.join("fs"), 54330);
+    let c = anomaly_adapters::pg::local::open_default(&bin, &repo(), "fault")
+        .await
+        .unwrap()
+        .cluster;
     c.ensure_running().await.unwrap();
     let up = format!("127.0.0.1:{}", c.port()).parse().unwrap();
     let proxy = FaultProxy::start("127.0.0.1:0".parse().unwrap(), up, 7)

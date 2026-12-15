@@ -5,7 +5,7 @@ use crate::dotenv::var;
 use anomaly_adapters::Schema;
 use anomaly_adapters::budgets;
 use anomaly_adapters::libsql::LibsqlTarget;
-use anomaly_adapters::pg::{PgCluster, PgEndpoints, PgTarget};
+use anomaly_adapters::pg::{PgCluster, PgEndpoints, PgTarget, local};
 use anomaly_adapters::sqlite::SqliteTarget;
 use anomaly_adapters::turso::child::TursoChildTarget;
 use anomaly_adapters::turso::{TursoMode, TursoTarget};
@@ -31,9 +31,6 @@ pub const TARGETS: &[&str] = &[
     "do",
 ];
 
-/// Default port of the local PostgreSQL cluster.
-pub const LOCAL_PG_PORT: u16 = 54329;
-
 /// A built target and the concrete handles fault injection needs.
 pub struct Built {
     /// The target.
@@ -50,34 +47,31 @@ fn need(key: &str) -> Result<String> {
     var(key).with_context(|| format!("{key} is not set (see .env.example)"))
 }
 
-/// Local PostgreSQL port: `ANOMALY_PG_PORT` or 54329.
-pub fn local_pg_port() -> Result<u16> {
-    var("ANOMALY_PG_PORT").map_or(Ok(LOCAL_PG_PORT), |p| p.parse().context("ANOMALY_PG_PORT"))
-}
-
-/// The local cluster: data in `ANOMALY_PG_DATA` (default
+/// The local cluster of this checkout: data in `ANOMALY_PG_DATA` (default
 /// `<repo>/.local-data/pg/main`), socket in `ANOMALY_PG_SOCK` (default
-/// `<repo>/.local-data/pg/sock`).
-pub fn local_cluster(root: &Path) -> Result<PgCluster> {
+/// the data directory with extension `s`). Both must lie inside the
+/// checkout; the port is allocated per checkout (ADR 0014).
+pub async fn local_cluster(root: &Path) -> Result<PgCluster> {
     let bin = need("ANOMALY_PG_BIN")?;
     let pg = root.join(".local-data/pg");
     let data = var("ANOMALY_PG_DATA").map_or_else(|| pg.join("main"), PathBuf::from);
-    let sock = var("ANOMALY_PG_SOCK").map_or_else(|| pg.join("sock"), PathBuf::from);
-    Ok(PgCluster::new(
-        Path::new(&bin),
-        &data,
-        &sock,
-        local_pg_port()?,
-    ))
+    let sock = var("ANOMALY_PG_SOCK").map_or_else(|| data.with_extension("s"), PathBuf::from);
+    let name = data
+        .file_name()
+        .map_or_else(|| "main".into(), |n| n.to_string_lossy().into_owned());
+    Ok(local::open(Path::new(&bin), root, &name, &data, &sock)
+        .await?
+        .cluster)
 }
 
 /// `ANOMALY_PG_URL`, or the local cluster's URL with its generated
 /// password.
-fn local_pg_url(root: &Path, port: u16) -> Result<String> {
-    match var("ANOMALY_PG_URL") {
-        Some(u) => Ok(u),
-        None => Ok(local_cluster(root)?.url_via(port, "anomaly-run")),
+async fn local_pg_url(root: &Path, port: Option<u16>) -> Result<String> {
+    if let Some(u) = var("ANOMALY_PG_URL") {
+        return Ok(u);
     }
+    let c = local_cluster(root).await?;
+    Ok(c.url_via(port.unwrap_or(c.port()), "anomaly-run"))
 }
 
 fn hosted_cost(neon: bool) -> CostModel {
@@ -129,9 +123,8 @@ pub async fn build(
     let s = || schema.clone();
     Ok(match name {
         "postgres" => {
-            let port = pg_port.map_or_else(local_pg_port, Ok)?;
             let ep = PgEndpoints {
-                primary: local_pg_url(root, port)?,
+                primary: local_pg_url(root, pg_port).await?,
                 pooler: var("ANOMALY_PG_POOLER_URL"),
                 replica: var("ANOMALY_PG_REPLICA_URL"),
             };

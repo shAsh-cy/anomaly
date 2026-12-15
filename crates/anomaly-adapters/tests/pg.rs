@@ -263,7 +263,7 @@ async fn cluster_requires_its_password() {
         .await
     );
     assert!(connects(&c.url("anomaly-test-auth")).await);
-    let sock = support::repo_root().join(format!(".local-data/pg/sock/.s.PGSQL.{port}"));
+    let sock = support::repo_root().join(format!(".local-data/pg/main.s/.s.PGSQL.{port}"));
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -282,12 +282,14 @@ async fn trust_cluster_is_upgraded() {
     let Some(bin) = std::env::var_os("ANOMALY_PG_BIN").map(std::path::PathBuf::from) else {
         return;
     };
-    let port: u16 = std::env::var("ANOMALY_PG_LEGACY_PORT")
-        .ok()
-        .and_then(|p| p.parse().ok())
-        .unwrap_or(54331);
     let pg = support::repo_root().join(".local-data/pg");
     let (data, sock) = (pg.join("legacy"), pg.join("ls"));
+    let port =
+        anomaly_adapters::pg::local::open(&bin, &support::repo_root(), "legacy", &data, &sock)
+            .await
+            .unwrap()
+            .cluster
+            .port();
     let _ = std::fs::remove_dir_all(&data);
     let _ = std::fs::remove_file(data.with_extension("password"));
     std::fs::create_dir_all(&data).unwrap();

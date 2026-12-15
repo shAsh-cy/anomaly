@@ -3,7 +3,6 @@
 //! child process) and a PostgreSQL REPEATABLE READ smoke run with faults.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::missing_panics_doc)]
 
-use anomaly_adapters::pg::PgCluster;
 use anomaly_history::io::{Limits, read_history};
 use anomaly_history::{Anomaly, AnomalyClass, NonCycle, OpType, Report, TxnRef};
 use std::path::{Path, PathBuf};
@@ -366,27 +365,40 @@ fn turso_in_process_mvcc_and_child_with_kill() {
     );
 }
 
+/// Stops the cluster in a data directory when dropped, also when an
+/// assertion fails, so a failed test leaves nothing running.
+struct StopCluster(PathBuf, PathBuf);
+
+impl Drop for StopCluster {
+    fn drop(&mut self) {
+        if self.1.join("postmaster.pid").exists() {
+            let _ = Command::new(&self.0)
+                .args(["stop", "-m", "fast", "-D"])
+                .arg(&self.1)
+                .output();
+        }
+    }
+}
+
 #[test]
 fn postgres_repeatable_read_smoke_with_faults() {
     let Some(bin) = std::env::var_os("ANOMALY_PG_BIN") else {
         eprintln!("skipping: ANOMALY_PG_BIN is not set");
         return;
     };
-    // The fault cluster, so restarts never disturb other test binaries.
-    let pg = repo().join(".local-data/pg");
-    let c = PgCluster::new(Path::new(&bin), &pg.join("fault"), &pg.join("fs"), 54330);
+    // The scratch directory is its own checkout (it has a `.git`), so the
+    // CLI starts a cluster inside it (ADR 0014); restarts never disturb
+    // other test binaries. The test stops that cluster at the end.
     let rt = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .unwrap();
-    rt.block_on(c.ensure_running()).unwrap();
     let d = root("pg");
-    let (data, sock) = (pg.join("fault"), pg.join("fs"));
-    let env = [
-        ("ANOMALY_PG_DATA", data.to_str().unwrap()),
-        ("ANOMALY_PG_SOCK", sock.to_str().unwrap()),
-        ("ANOMALY_PG_PORT", "54330"),
-    ];
+    let _stop = StopCluster(
+        Path::new(&bin).join("pg_ctl"),
+        d.join(".local-data/pg/main"),
+    );
+    let env: [(&str, &str); 0] = [];
     assert_eq!(
         code(&anomaly(&d, &["init", "--target", "postgres"], &env)),
         0
@@ -439,5 +451,14 @@ fn postgres_repeatable_read_smoke_with_faults() {
     assert!(meta["faults"].as_array().unwrap().len() >= 2, "{meta}");
     let h = history_of(&run);
     assert!(h.ops.iter().any(|o| o.kind == OpType::Ok));
+    let c = rt
+        .block_on(anomaly_adapters::pg::local::open_default(
+            Path::new(&bin),
+            &d,
+            "main",
+        ))
+        .unwrap()
+        .cluster;
     assert!(rt.block_on(c.is_running()));
+    rt.block_on(c.stop()).unwrap();
 }

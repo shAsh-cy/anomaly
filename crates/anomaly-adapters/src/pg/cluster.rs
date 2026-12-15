@@ -141,6 +141,7 @@ impl PgCluster {
         if !self.is_running().await {
             self.start().await?;
         }
+        self.check_own_port()?;
         self.upgrade_trust().await?;
         self.create_db().await
     }
@@ -175,6 +176,27 @@ impl PgCluster {
         std::fs::write(&hba, HBA).map_err(|e| err("pg_hba.conf", &e.to_string()))?;
         let d = self.data_str();
         self.tool_ok("pg_ctl", &["reload", "-D", &d]).await
+    }
+
+    /// The postmaster of this data directory listens on `port`: connecting
+    /// to the port reaches this cluster and no other (ADR 0014).
+    fn check_own_port(&self) -> Result<(), TargetError> {
+        let pid = std::fs::read_to_string(self.data.join("postmaster.pid"))
+            .map_err(|e| err("postmaster.pid", &e.to_string()))?;
+        let port = pid.lines().nth(3).map(str::trim);
+        if port == Some(self.port.to_string().as_str()) {
+            Ok(())
+        } else {
+            Err(err(
+                "cluster",
+                &format!(
+                    "{} runs on port {}, not {}",
+                    self.data.display(),
+                    port.unwrap_or("?"),
+                    self.port
+                ),
+            ))
+        }
     }
 
     /// Start the postmaster and wait until it accepts connections.
@@ -328,10 +350,10 @@ fn random_hex(n: usize) -> Result<String, TargetError> {
 
 /// An exclusive lock held as a directory, removed on drop. A lock older
 /// than two minutes is taken over (its holder died).
-struct DirLock(PathBuf);
+pub(crate) struct DirLock(PathBuf);
 
 impl DirLock {
-    async fn acquire(path: PathBuf) -> Result<Self, TargetError> {
+    pub(crate) async fn acquire(path: PathBuf) -> Result<Self, TargetError> {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(|e| err("mkdir", &e.to_string()))?;
         }
