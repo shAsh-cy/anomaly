@@ -110,3 +110,14 @@ commits. Started by the first build.
   between a transaction's own two writes to a row, but `internal` ruled
   out every model when a read showed it. Fixed with a measured
   completeness cost (ADR 0012).
+
+## 2026-12-15
+
+- **The gate sets were all executions of one model.** Every exhaustive
+  preset left out `ups` or non-`ok` outcomes, and the random generator
+  applies each transaction whole, one at a time, so neither fuzzing P0
+  (an uncommitted insert that failed; a foreign upsert between two own
+  upserts) could occur in any set. Per set and bound in
+  `docs/theory/ENUMERATION.md`. The syntactic set now lists every
+  well-formed history at small bounds; with both fixes reverted its
+  `syn2x2` preset gives 2,988 violations.

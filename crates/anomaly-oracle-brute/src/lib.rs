@@ -33,6 +33,7 @@ pub mod random;
 mod search;
 mod sites;
 pub mod soundness;
+pub mod syntax;
 mod view;
 
 #[cfg(test)]

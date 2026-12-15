@@ -1,0 +1,5 @@
+{"v":2,"workload":"c","tables":["t"],"indexed":[],"target":"fuzz","seed":0}
+{"index":0,"process":1,"session":1,"type":"invoke","time":0,"txn":[{"f":"ups","tbl":0,"id":1,"tok":1,"attr":0,"wbit":1,"grp":0,"out":null}]}
+{"index":1,"process":1,"session":1,"type":"ok","time":1,"txn":[{"f":"ups","tbl":0,"id":1,"tok":1,"attr":0,"wbit":1,"grp":0,"out":[2,1]}]}
+{"index":2,"process":2,"session":2,"type":"invoke","time":2,"txn":[{"f":"ups","tbl":0,"id":1,"tok":2,"attr":0,"wbit":1,"grp":0,"out":null},{"f":"ups","tbl":0,"id":1,"tok":3,"attr":0,"wbit":1,"grp":0,"out":null}]}
+{"index":3,"process":2,"session":2,"type":"ok","time":3,"txn":[{"f":"ups","tbl":0,"id":1,"tok":2,"attr":0,"wbit":1,"grp":0,"out":[2]},{"f":"ups","tbl":0,"id":1,"tok":3,"attr":0,"wbit":1,"grp":0,"out":[2,1,3]}]}
