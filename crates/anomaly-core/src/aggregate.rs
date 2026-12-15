@@ -15,10 +15,13 @@ use crate::text::pred_text;
 use crate::txn::Txn;
 use anomaly_history::{AggFn, Mop, NonCycle, Pred, RuleId};
 use rustc_hash::FxHashMap;
+use std::rc::Rc;
 
 /// H6 edges and `aggregate-mismatch` for every committed aggregate.
 pub(crate) fn run(c: &mut Ctx<'_>, idx: &mut Index) {
     let wbits = wbit_map(c);
+    let broken = broken_rows(c);
+    let mut rel = Relevant::default();
     for t in 0..c.txns.len() {
         if !c.txns[t].committed() {
             continue;
@@ -48,12 +51,47 @@ pub(crate) fn run(c: &mut Ctx<'_>, idx: &mut Index) {
                 tbl: *tbl,
                 pred: *pred,
                 mops,
+                broken: broken.get(tbl).map_or(&[][..], Vec::as_slice),
             };
+            let rows = rel.get(c, idx, *tbl, pred);
             match func {
-                AggFn::Sum => sum(c, idx, &wbits, &a, v),
-                AggFn::Count => count(c, idx, &a, v),
+                AggFn::Sum => sum(c, idx, &wbits, &a, &rows, v),
+                AggFn::Count => count(c, idx, &a, &rows.rows, v),
             }
         }
+    }
+}
+
+/// Relevant rows (H2) per `(table, predicate)`, ascending, and whether
+/// one of them has an unknown weight. Relevance does not depend on the
+/// reader, and a long history repeats predicates, so each distinct
+/// predicate is evaluated once instead of once per aggregate: rows a long
+/// history has deleted stay relevant (an aggregate may have read them
+/// before the delete), so per-aggregate evaluation grows with the history.
+#[derive(Default)]
+struct Relevant {
+    cache: FxHashMap<(u16, Pred), Rc<Rel>>,
+}
+
+struct Rel {
+    rows: Vec<u32>,
+    unknown_weight: bool,
+}
+
+impl Relevant {
+    fn get(&mut self, c: &Ctx<'_>, idx: &mut Index, tbl: u16, p: &Pred) -> Rc<Rel> {
+        Rc::clone(self.cache.entry((tbl, *p)).or_insert_with(|| {
+            let rows: Vec<u32> = idx
+                .rows(tbl, p)
+                .into_iter()
+                .filter(|&r| relevant(&c.s, &c.s.rows[r as usize], p))
+                .collect();
+            let unknown_weight = rows.iter().any(|&r| c.s.rows[r as usize].wbit.is_none());
+            Rc::new(Rel {
+                rows,
+                unknown_weight,
+            })
+        }))
     }
 }
 
@@ -62,6 +100,8 @@ struct Agg<'a> {
     tbl: u16,
     pred: Pred,
     mops: &'a [Mop],
+    /// Rows of the table with a broken version order.
+    broken: &'a [u32],
 }
 
 /// (table, wbit) to row; `NONE` when two rows share a weight.
@@ -126,7 +166,7 @@ fn dirty_writes(c: &Ctx<'_>, tbl: u16, p: &Pred) -> (Vec<u32>, Vec<u32>) {
     (rows, wbits)
 }
 
-fn edges_for(c: &mut Ctx<'_>, a: &Agg<'_>, row: u32, is_member: bool) {
+fn edges_for(c: &mut Ctx<'_>, idx: &mut Index, a: &Agg<'_>, row: u32, is_member: bool) {
     let id = c.s.rows[row as usize].id;
     if writes_row(a.mops, a.tbl, id) {
         return;
@@ -134,34 +174,39 @@ fn edges_for(c: &mut Ctx<'_>, a: &Agg<'_>, row: u32, is_member: bool) {
     if is_member {
         matched(c, a.t, row, &a.pred);
     } else {
-        unmatched(c, a.t, row, &a.pred, RuleId::H6);
+        unmatched(c, idx, a.t, row, &a.pred, RuleId::H6);
     }
 }
 
-/// Rows of `tbl` whose version order is broken (they already carry their
-/// own finding). Their versions are unknown, so an aggregate may have
-/// counted any of them: they widen every bound and give no edges.
-fn broken_rows(c: &Ctx<'_>, tbl: u16) -> Vec<u32> {
-    (0..c.s.rows.len())
-        .filter(|&ri| c.s.rows[ri].tbl == tbl && c.s.rows[ri].broken)
-        .filter_map(|ri| u32::try_from(ri).ok())
-        .collect()
+/// Rows whose version order is broken (they already carry their own
+/// finding), per table. Their versions are unknown, so an aggregate may
+/// have counted any of them: they widen every bound and give no edges.
+fn broken_rows(c: &Ctx<'_>) -> FxHashMap<u16, Vec<u32>> {
+    let mut m: FxHashMap<u16, Vec<u32>> = FxHashMap::default();
+    for (ri, r) in c.s.rows.iter().enumerate() {
+        if r.broken {
+            m.entry(r.tbl)
+                .or_default()
+                .push(u32::try_from(ri).unwrap_or(NONE));
+        }
+    }
+    m
 }
 
-fn sum(c: &mut Ctx<'_>, idx: &mut Index, wbits: &FxHashMap<(u16, u32), u32>, a: &Agg<'_>, v: &str) {
+fn sum(
+    c: &mut Ctx<'_>,
+    idx: &mut Index,
+    wbits: &FxHashMap<(u16, u32), u32>,
+    a: &Agg<'_>,
+    rel: &Rel,
+    v: &str,
+) {
     let Some(bits) = Bits::parse_decimal(v) else {
         return;
     };
-    let rel: Vec<u32> = idx
-        .rows(a.tbl, &a.pred)
-        .into_iter()
-        .filter(|&r| relevant(&c.s, &c.s.rows[r as usize], &a.pred))
-        .collect();
-    let broken = broken_rows(c, a.tbl);
-    let unknown_weight = rel
-        .iter()
-        .chain(&broken)
-        .any(|&r| c.s.rows[r as usize].wbit.is_none());
+    let broken = a.broken;
+    let unknown_weight =
+        rel.unknown_weight || broken.iter().any(|&r| c.s.rows[r as usize].wbit.is_none());
     let mut members = Vec::new();
     for b in bits.ones() {
         match wbits.get(&(a.tbl, b)) {
@@ -183,27 +228,23 @@ fn sum(c: &mut Ctx<'_>, idx: &mut Index, wbits: &FxHashMap<(u16, u32), u32>, a: 
         }
     }
     for &row in &members {
-        edges_for(c, a, row, true);
+        edges_for(c, idx, a, row, true);
     }
-    for &row in &rel {
+    // Unmatched rows give H4 edges only if they can take one at all.
+    for row in idx.h4_rows(a.tbl, &a.pred) {
         let w = c.s.rows[row as usize].wbit;
-        if w.is_some_and(|w| !bits.get(w)) {
-            edges_for(c, a, row, false);
+        if w.is_some_and(|w| !bits.get(w)) && rel.rows.binary_search(&row).is_ok() {
+            edges_for(c, idx, a, row, false);
         }
     }
 }
 
-fn count(c: &mut Ctx<'_>, idx: &mut Index, a: &Agg<'_>, v: &str) {
+fn count(c: &mut Ctx<'_>, idx: &mut Index, a: &Agg<'_>, rel: &[u32], v: &str) {
     let Ok(n) = v.trim().parse::<u64>() else {
         return;
     };
-    let rel: Vec<u32> = idx
-        .rows(a.tbl, &a.pred)
-        .into_iter()
-        .filter(|&r| relevant(&c.s, &c.s.rows[r as usize], &a.pred))
-        .collect();
     let total = rel.len() as u64;
-    let maybe = broken_rows(c, a.tbl).len() as u64;
+    let maybe = a.broken.len() as u64;
     if n > total + maybe {
         let why = format!("only {total} rows can match");
         let extra = dirty_writes(c, a.tbl, &a.pred)
@@ -217,8 +258,17 @@ fn count(c: &mut Ctx<'_>, idx: &mut Index, a: &Agg<'_>, v: &str) {
     if n != 0 && (n != total || maybe > 0) {
         return;
     }
-    for &row in &rel {
-        edges_for(c, a, row, n != 0);
+    if n == 0 {
+        // Unmatched rows give H4 edges only if they can take one at all.
+        for row in idx.h4_rows(a.tbl, &a.pred) {
+            if rel.binary_search(&row).is_ok() {
+                edges_for(c, idx, a, row, false);
+            }
+        }
+    } else {
+        for &row in rel {
+            edges_for(c, idx, a, row, true);
+        }
     }
 }
 

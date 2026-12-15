@@ -23,9 +23,17 @@ impl Bits {
         if int.is_empty() || int.len() > MAX_DIGITS || !int.bytes().all(|b| b.is_ascii_digit()) {
             return None;
         }
+        // Nineteen digits per step: 10^19 fits a limb, and each step is one
+        // pass over the limbs, so decoding costs about 1/19 of digit-wise.
         let mut b = Bits::default();
-        for d in int.bytes() {
-            b.mul_add(10, u64::from(d - b'0'));
+        let head = int.len() % 19;
+        let (first, rest) = int.as_bytes().split_at(head);
+        let value = |ds: &[u8]| ds.iter().fold(0u64, |v, d| v * 10 + u64::from(d - b'0'));
+        if !first.is_empty() {
+            b.mul_add(10u64.pow(u32::try_from(head).unwrap_or(0)), value(first));
+        }
+        for chunk in rest.chunks(19) {
+            b.mul_add(10_000_000_000_000_000_000, value(chunk));
         }
         b.trim();
         Some(b)
@@ -113,5 +121,29 @@ mod tests {
         // 2^130 + 4 in decimal.
         let big = Bits::parse_decimal("1361129467683753853853498429727072845828").unwrap();
         assert_eq!(big, s);
+    }
+
+    /// Powers of two, written in decimal by repeated doubling, decode to a
+    /// single bit at every length modulo the 19-digit step.
+    #[test]
+    fn powers_of_two() {
+        let mut digits = vec![1u8];
+        for k in 0..400u32 {
+            let text: String = digits.iter().rev().map(|d| char::from(b'0' + d)).collect();
+            assert_eq!(
+                Bits::parse_decimal(&text).unwrap().ones(),
+                vec![k],
+                "{text}"
+            );
+            let mut carry = 0;
+            for d in &mut digits {
+                let v = *d * 2 + carry;
+                *d = v % 10;
+                carry = v / 10;
+            }
+            if carry > 0 {
+                digits.push(carry);
+            }
+        }
     }
 }

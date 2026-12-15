@@ -87,6 +87,13 @@ pub(crate) fn relevant(s: &Store, r: &Row, p: &Pred) -> bool {
 #[derive(Debug, Default)]
 pub(crate) struct Index {
     tables: FxHashMap<u16, TableIndex>,
+    /// Per table, `(attr, row)` of the last observed version of every row
+    /// that can take an H4 rw edge: not broken, never deleted, with a
+    /// known last `attr`. Deleted rows never qualify, so predicate reads
+    /// do not pay for the rows a long history has deleted.
+    live: FxHashMap<u16, Vec<(i64, u32)>>,
+    /// `last_unsat` answers per `(row, predicate)`.
+    unsat: FxHashMap<(u32, Pred), Option<usize>>,
     stamp: Vec<u32>,
     query: u32,
 }
@@ -109,6 +116,11 @@ impl Index {
                 continue;
             }
             let ri = u32::try_from(ri).unwrap_or(NONE);
+            if r.dels == 0
+                && let Some(Some(a)) = r.attrs.get(r.chain.len()).filter(|_| !r.chain.is_empty())
+            {
+                idx.live.entry(r.tbl).or_default().push((*a, ri));
+            }
             let t = idx.tables.entry(r.tbl).or_default();
             let (tv, _) = tail_attrs(s, r);
             let mut unknown = false;
@@ -126,7 +138,43 @@ impl Index {
             t.sorted.sort_unstable();
             t.sorted.dedup();
         }
+        for t in idx.live.values_mut() {
+            t.sort_unstable();
+        }
         idx
+    }
+
+    /// The last chain position `k` (0 is `absent`) whose version does not
+    /// certainly satisfy `p`. Cached: a long-lived row has a long chain,
+    /// and every predicate read of the same predicate asks the same.
+    pub(crate) fn last_unsat(&mut self, r: &Row, row: u32, p: &Pred) -> Option<usize> {
+        *self.unsat.entry((row, *p)).or_insert_with(|| {
+            (0..=r.chain.len())
+                .rev()
+                .find(|&k| sat(r, k, p) != Some(true))
+        })
+    }
+
+    /// Rows of `tbl` that may take an H4 rw edge for `p`: never deleted,
+    /// with a last observed version whose `attr` lies in `p`'s range,
+    /// ascending. A superset of the rows `predicate::unmatched` accepts.
+    pub(crate) fn h4_rows(&self, tbl: u16, p: &Pred) -> Vec<u32> {
+        let Some(t) = self.live.get(&tbl) else {
+            return Vec::new();
+        };
+        let lo = p.lo.unwrap_or(i64::MIN);
+        let hi = p.hi.unwrap_or(i64::MAX);
+        if lo > hi {
+            return Vec::new();
+        }
+        let start = t.partition_point(|&(a, _)| a < lo);
+        let mut out: Vec<u32> = t[start..]
+            .iter()
+            .take_while(|&&(a, _)| a <= hi)
+            .map(|&(_, r)| r)
+            .collect();
+        out.sort_unstable();
+        out
     }
 
     /// Rows of `tbl` with some version whose `attr` may lie in `p`'s

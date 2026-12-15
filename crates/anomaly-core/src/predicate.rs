@@ -104,12 +104,12 @@ pub(crate) fn bound_edges(c: &mut Ctx<'_>, idx: &mut Index) {
             else {
                 continue;
             };
-            for row in idx.rows(*tbl, pred) {
+            for row in idx.h4_rows(*tbl, pred) {
                 let id = c.s.rows[row as usize].id;
                 if rows.iter().any(|r| r.id == id) || writes_row(mops, *tbl, id) {
                     continue;
                 }
-                unmatched(c, tu, row, pred, RuleId::H4Hi);
+                unmatched(c, idx, tu, row, pred, RuleId::H4Hi);
             }
         }
     }
@@ -142,13 +142,19 @@ fn rw_condition(c: &Ctx<'_>, row: u32, pred: &Pred) -> bool {
 
 /// R did not see row `row` match `p`: it read a version that does not
 /// satisfy `p`. Derive `R =>rw writer(succ(hi))`.
-pub(crate) fn unmatched(c: &mut Ctx<'_>, txn: u32, row: u32, pred: &Pred, rule: RuleId) {
+pub(crate) fn unmatched(
+    c: &mut Ctx<'_>,
+    idx: &mut Index,
+    txn: u32,
+    row: u32,
+    pred: &Pred,
+    rule: RuleId,
+) {
     let info = &c.s.rows[row as usize];
     if info.broken || !rw_condition(c, row, pred) {
         return;
     }
-    let len = info.chain.len();
-    let Some(hi) = (0..=len).rev().find(|&k| sat(info, k, pred) != Some(true)) else {
+    let Some(hi) = idx.last_unsat(info, row, pred) else {
         return;
     };
     let cand = Some((0, u32::try_from(hi).unwrap_or(NONE)));
