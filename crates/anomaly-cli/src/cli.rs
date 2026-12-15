@@ -187,6 +187,9 @@ pub enum Cmd {
         /// Runs per measurement.
         #[arg(long, default_value_t = 5)]
         runs: usize,
+        /// Families, comma-separated, from a, c and d.
+        #[arg(long, value_delimiter = ',', default_value = "a,c,d")]
+        families: Vec<String>,
         /// History cache directory.
         #[arg(long, default_value = "bench/data")]
         data: PathBuf,

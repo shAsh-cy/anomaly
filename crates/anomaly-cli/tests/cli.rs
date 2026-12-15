@@ -212,6 +212,7 @@ fn refusals_and_secrets() {
             vec!["run", "--target", "sqlite", "--workload", "x"],
             "unknown workload",
         ),
+        (vec!["bench", "--families", "b"], "unknown bench family"),
         (
             vec![
                 "run",

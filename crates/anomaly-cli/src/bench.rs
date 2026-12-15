@@ -33,6 +33,8 @@ pub struct BenchArgs {
     pub sizes: Vec<u64>,
     /// Runs per measurement.
     pub runs: usize,
+    /// Families measured, from `a`, `c` and `d`.
+    pub families: Vec<String>,
     /// Where histories are cached.
     pub data: PathBuf,
     /// Output file (raw JSON).
@@ -43,7 +45,8 @@ pub struct BenchArgs {
     pub command: String,
 }
 
-const FAMILIES: [&str; 3] = ["a", "c", "d"];
+/// Families `anomaly bench` can measure.
+pub const FAMILIES: [&str; 3] = ["a", "c", "d"];
 
 /// Peak resident bytes of this process.
 pub fn vm_hwm() -> Option<u64> {
@@ -203,7 +206,10 @@ fn one(a: &BenchArgs, family: &'static str, size: u64) -> Result<Value> {
 pub fn bench(a: &BenchArgs) -> Result<i32> {
     let mut rows = Vec::new();
     for &size in &a.sizes {
-        for fam in FAMILIES {
+        for fam in FAMILIES
+            .into_iter()
+            .filter(|f| a.families.iter().any(|g| g == f))
+        {
             let v = one(a, fam, size)?;
             println!(
                 "{fam} {size}: floor {} s, total/floor {}, predicate/floor {}, adya {}",
@@ -249,6 +255,7 @@ mod tests {
         let a = BenchArgs {
             sizes: vec![200],
             runs: 1,
+            families: vec!["d".into()],
             data: dir.join("data"),
             out: dir.join("bench.json"),
             adya_timeout: Duration::from_secs(30),

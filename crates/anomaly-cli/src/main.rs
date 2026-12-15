@@ -119,20 +119,33 @@ fn evidence(cmd: Cmd, root: &std::path::Path) -> anyhow::Result<i32> {
         Cmd::Bench {
             sizes,
             runs,
+            families,
             data,
             out,
             adya_timeout,
         } => {
             let s: Vec<String> = sizes.iter().map(u64::to_string).collect();
+            if let Some(f) = families
+                .iter()
+                .find(|f| !bench::FAMILIES.contains(&f.as_str()))
+            {
+                anyhow::bail!("unknown bench family {f:?} (expected a, c or d)");
+            }
+            let fam = if families.len() == bench::FAMILIES.len() {
+                String::new()
+            } else {
+                format!(" --families {}", families.join(","))
+            };
             bench::bench(&bench::BenchArgs {
                 command: format!(
-                    "anomaly bench --sizes {} --runs {runs} --data {} --out {} --adya-timeout {adya_timeout}",
+                    "anomaly bench --sizes {} --runs {runs}{fam} --data {} --out {} --adya-timeout {adya_timeout}",
                     s.join(","),
                     data.display(),
                     out.display()
                 ),
                 sizes,
                 runs,
+                families,
                 data,
                 out,
                 adya_timeout: std::time::Duration::from_secs(adya_timeout),
