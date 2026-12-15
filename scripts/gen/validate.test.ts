@@ -7,7 +7,7 @@ import { pct, table } from "./lib.ts";
 
 const meta = { v: 1, generated_by: "x", generated_at: "2026-01-01T00:00:00Z" };
 
-test("accepts good shapes and rejects bad ones", () => {
+void test("accepts good shapes and rejects bad ones", () => {
   const planted = CHECKS["planted.json"];
   assert.ok(planted);
   planted({ ...meta, checkers: ["anomaly"], bugs: [{ id: "B1", description: "d", results: { anomaly: "detected" } }] }, "p");
@@ -22,7 +22,7 @@ test("accepts good shapes and rejects bad ones", () => {
   assert.throws(() => { scenarioCheck({ ...meta, id: "Bad Id" }, "s"); });
 });
 
-test("helpers", () => {
+void test("helpers", () => {
   assert.equal(base("G-single-realtime"), "G-single");
   assert.equal(base("G2"), "G2");
   assert.equal(pct(1, 4), "25.0%");
