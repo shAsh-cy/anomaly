@@ -55,8 +55,8 @@ cargo build --release -p anomaly-oracle-brute --example enumerate --locked
 ```
 
 The example decides every history against all eight models with
-`OracleLimits::default()` (2,000,000 completions, 12 transactions) and
-prints the number of histories, the wall time, and per model the number
+`OracleLimits::default()` (2,000,000 units of search work, 12
+transactions) and prints the number of histories, the wall time, and per model the number
 found consistent, inconsistent and too large. Measured on 2026-12-14, with
 the ADR 0010 and ADR 0011 semantics, on the 6-CPU host in `docs/STATUS.md`
 while other builds were running (load average about 16), so wall times are
@@ -129,6 +129,26 @@ ADR 0010, before ADR 0011) there was no violation on `deletes` and there
 were repeatable-read and strong-session violations elsewhere, all from
 ADR 0011 not yet in the checker (`SOUNDNESS.md`). Those were fixed by the
 ADR 0011 checker commits (94a2656, 56756d0).
+
+## Work budget
+
+`OracleLimits::max_completions` counts every unit of search work: each
+commit assignment of the `info` and unfinished transactions, each partial
+chain visited while ordering a row's unobserved writes (valid or not),
+each combination of chains, and each combination of read choices. Each
+unit costs work polynomial in the history's size, so the oracle returns
+`TooLarge` after a bounded amount of work. Before this, only valid chains
+and read combinations counted, and fuzzing found a history
+(`crates/anomaly-oracle-brute/tests/data/oracle-slow-read-uncommitted.jsonl`)
+that ran 266 s at read-uncommitted with a bound of 4,000. It now returns
+`TooLarge` within milliseconds at that bound under every model, and within
+4 s in a release build at the default bound (`TooLarge` at
+read-uncommitted, inconsistent under the other models). Test
+`budget_bounds_the_run_time_of_the_fuzz_regression`. Counting more work
+changed no verdict on the gate sets: with the new budget, the five gates
+(random with `ANOMALY_RANDOM_COUNT=1000000`) give per model exactly the
+counts in `evidence/enumeration/*.json`, with `too_large` 0 everywhere
+(345 s for the five gates, load average about 27).
 
 ## Gate wiring
 
