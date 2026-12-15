@@ -1,7 +1,7 @@
 {
   "v": 1,
   "generated_by": "anomaly bench --sizes 1000,10000,100000 --runs 5 --data bench/data --out evidence/bench/bench.json --adya-timeout 900; node scripts/gen/all.ts",
-  "generated_at": "2026-12-15T04:10:12Z",
+  "generated_at": "2026-12-15T06:44:35Z",
   "machine": "6 CPUs, 11 GiB RAM, shared host",
   "rows": [
     {

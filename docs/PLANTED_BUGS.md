@@ -198,21 +198,21 @@ Replay with `anomaly check <file>`.
 
 ## Checker time
 
-Wall time 47 s with 3 threads; load average 16.53 19.76 19.38 at the start and 17.37 19.69 19.38 at the end (shared host, so times are noisy).
+Wall time 40 s with 3 threads; load average 17.32 18.17 17.12 at the start and 20.46 18.82 17.38 at the end (shared host, so times are noisy).
 
 | Bug | Anomaly median ms per history (full check) | adya median ms per history (process) |
 | --- | --- | --- |
-| B1 | 2.75 | 27.62 |
-| B2 | 2.95 | 25.59 |
-| B3 | 1.68 | 17.78 |
-| B4 | 1.67 | 18.78 |
-| B5 | 1.07 | 16.39 |
-| B6 | 3.27 | 109.22 |
-| B7 | 1.48 | 20.14 |
-| P1 | 1.55 | 13.27 |
-| P2 | 1.68 | 15.50 |
-| P3 | 2.66 | 19.21 |
-| P4 | 1.78 | 21.09 |
-| P5 | 3.11 | 17.82 |
-| P6 | 3.05 | 14.04 |
-| P7 | 1.57 | 8.34 |
+| B1 | 2.59 | 14.42 |
+| B2 | 2.84 | 29.18 |
+| B3 | 1.66 | 15.78 |
+| B4 | 1.55 | 15.14 |
+| B5 | 1.04 | 16.03 |
+| B6 | 3.33 | 83.36 |
+| B7 | 1.50 | 11.35 |
+| P1 | 1.64 | 12.45 |
+| P2 | 1.83 | 14.56 |
+| P3 | 2.94 | 24.67 |
+| P4 | 1.73 | 11.12 |
+| P5 | 2.87 | 12.31 |
+| P6 | 2.97 | 13.05 |
+| P7 | 1.60 | 9.16 |

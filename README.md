@@ -31,7 +31,7 @@ commands; see [docs/STATUS.md](docs/STATUS.md) for every missed target.
 <!-- evidence:begin -->
 - C1 soundness: 0 violations against the brute-force oracle over 2,400,354 enumerated and random histories ([ENUMERATION](docs/theory/ENUMERATION.md)).
 - C2 planted bugs: Anomaly detects 12 of 14 at least once, adya 10 of 14; false positives in unmutated controls: Anomaly 0, adya 0 ([PLANTED_BUGS](docs/PLANTED_BUGS.md)).
-- C2 local PostgreSQL: at REPEATABLE READ, Anomaly reports a predicate G2 that adya does not see in 2 of 40 runs; 0 reports at SERIALIZABLE ([FIELD_STUDY](docs/FIELD_STUDY.md)).
+- C2 local PostgreSQL: at REPEATABLE READ, Anomaly reports a predicate G2 that adya does not see in 5 of 40 runs; 0 reports at SERIALIZABLE ([FIELD_STUDY](docs/FIELD_STUDY.md)).
 - C3 scale: 1,000,000 operations (family D, items only) take 26.7 s to read and check against eight models, 1.94 times the parse floor (median, loaded host); adya takes 30.2 s on the same history. On families A and C at 114,324 operations the whole check takes at most 2.07 times the parse floor and the predicate stage at most 0.22 times ([BENCHMARKS](docs/BENCHMARKS.md)).
 <!-- evidence:end -->
 

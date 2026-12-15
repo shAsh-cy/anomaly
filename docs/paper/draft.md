@@ -78,9 +78,9 @@ proofs. `docs/DESIGN.md`.
 | --- | --- | --- |
 | tiny | <!--n:enum.tiny.histories-->17,685<!--/n--> | <!--n:enum.tiny.completeness-->90.7%<!--/n--> |
 | deletes | <!--n:enum.deletes.histories-->2,362<!--/n--> | <!--n:enum.deletes.completeness-->98.0%<!--/n--> |
-| small | <!--n:enum.small.histories-->395,222<!--/n--> | <!--n:enum.small.completeness-->88.3%<!--/n--> |
+| small | <!--n:enum.small.histories-->395,222<!--/n--> | <!--n:enum.small.completeness-->87.5%<!--/n--> |
 | wide | <!--n:enum.wide.histories-->985,085<!--/n--> | <!--n:enum.wide.completeness-->98.1%<!--/n--> |
-| random | <!--n:enum.random.histories-->1,000,000<!--/n--> | <!--n:enum.random.completeness-->50.2%<!--/n--> |
+| random | <!--n:enum.random.histories-->1,000,000<!--/n--> | <!--n:enum.random.completeness-->50.0%<!--/n--> |
 
 Violations over all sets: <!--n:enum.violations-->0<!--/n-->. Completeness
 is the share of histories the oracle finds inconsistent with at least one
@@ -122,7 +122,7 @@ Families A and C, with and without the index, 10 seeds each.
 | Level | Runs | Not serializable (Anomaly) | Not serializable (adya) | Anomaly only (predicate G2) | Violations of the level |
 | --- | --- | --- | --- | --- | --- |
 | READ COMMITTED | <!--n:c2.rc.runs-->40<!--/n--> | <!--n:c2.rc.anomaly_ser-->40<!--/n--> | <!--n:c2.rc.adya_ser-->40<!--/n--> | <!--n:c2.rc.headline-->0<!--/n--> | <!--n:c2.rc.claimed-->0<!--/n--> |
-| REPEATABLE READ | <!--n:c2.rr.runs-->40<!--/n--> | <!--n:c2.rr.anomaly_ser-->28<!--/n--> | <!--n:c2.rr.adya_ser-->26<!--/n--> | <!--n:c2.rr.headline-->2<!--/n--> | <!--n:c2.rr.claimed-->0<!--/n--> |
+| REPEATABLE READ | <!--n:c2.rr.runs-->40<!--/n--> | <!--n:c2.rr.anomaly_ser-->34<!--/n--> | <!--n:c2.rr.adya_ser-->29<!--/n--> | <!--n:c2.rr.headline-->5<!--/n--> | <!--n:c2.rr.claimed-->0<!--/n--> |
 | SERIALIZABLE | <!--n:c2.ser.runs-->40<!--/n--> | <!--n:c2.ser.anomaly_ser-->0<!--/n--> | <!--n:c2.ser.adya_ser-->0<!--/n--> | <!--n:c2.ser.headline-->0<!--/n--> | <!--n:c2.ser.claimed-->0<!--/n--> |
 
 PostgreSQL REPEATABLE READ is snapshot isolation, which allows write skew;

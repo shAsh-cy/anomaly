@@ -1,12 +1,12 @@
 {
   "families": [
     {
-      "completeness": 0.8831,
+      "completeness": 0.875,
       "false_positives": 0,
       "family": "c",
       "histories": 395222,
       "oracle_inconsistent": 253176,
-      "reported": 223570
+      "reported": 221526
     }
   ],
   "generated_by": "anomaly enumerate --preset small --json",
@@ -14,64 +14,64 @@
   "kept_violations": [],
   "models": [
     {
-      "both_inconsistent": 188470,
-      "checker_inconsistent": 188470,
+      "both_inconsistent": 184744,
+      "checker_inconsistent": 184744,
       "model": "read-uncommitted",
       "oracle_inconsistent": 231110,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 206188,
-      "checker_inconsistent": 206188,
+      "both_inconsistent": 203674,
+      "checker_inconsistent": 203674,
       "model": "read-committed",
       "oracle_inconsistent": 236348,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 206188,
-      "checker_inconsistent": 206188,
+      "both_inconsistent": 203674,
+      "checker_inconsistent": 203674,
       "model": "repeatable-read",
       "oracle_inconsistent": 238208,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 213880,
-      "checker_inconsistent": 213880,
+      "both_inconsistent": 211438,
+      "checker_inconsistent": 211438,
       "model": "snapshot-isolation",
       "oracle_inconsistent": 244496,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 214060,
-      "checker_inconsistent": 214060,
+      "both_inconsistent": 211618,
+      "checker_inconsistent": 211618,
       "model": "serializable",
       "oracle_inconsistent": 244688,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 213880,
-      "checker_inconsistent": 213880,
+      "both_inconsistent": 211438,
+      "checker_inconsistent": 211438,
       "model": "strong-session-snapshot-isolation",
       "oracle_inconsistent": 244496,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 214060,
-      "checker_inconsistent": 214060,
+      "both_inconsistent": 211618,
+      "checker_inconsistent": 211618,
       "model": "strong-session-serializable",
       "oracle_inconsistent": 244688,
       "oracle_too_large": 0,
       "violations": 0
     },
     {
-      "both_inconsistent": 223570,
-      "checker_inconsistent": 223570,
+      "both_inconsistent": 221526,
+      "checker_inconsistent": 221526,
       "model": "strict-serializable",
       "oracle_inconsistent": 253176,
       "oracle_too_large": 0,
@@ -125,7 +125,7 @@
     "preset": "small"
   },
   "timing": {
-    "wall_seconds": 36.51
+    "wall_seconds": 14.201
   },
   "violations": 0
 }

@@ -18,7 +18,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 412,
+        "predicate_edges": 385,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -61,7 +61,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 327,
+        "predicate_edges": 346,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -104,7 +104,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 387,
+        "predicate_edges": 486,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -147,7 +147,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 1804,
+        "predicate_edges": 1406,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -190,7 +190,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 2010,
+        "predicate_edges": 1875,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -233,7 +233,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 1215,
+        "predicate_edges": 1737,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -276,7 +276,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 34,
+        "predicate_edges": 31,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -319,7 +319,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 36,
+        "predicate_edges": 43,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -405,7 +405,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 29,
+        "predicate_edges": 30,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -448,7 +448,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 35,
+        "predicate_edges": 43,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -534,7 +534,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 449,
+        "predicate_edges": 387,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -577,7 +577,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 300,
+        "predicate_edges": 293,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -620,7 +620,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 389,
+        "predicate_edges": 369,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -663,7 +663,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 1855,
+        "predicate_edges": 2098,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -706,7 +706,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 2068,
+        "predicate_edges": 2175,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -749,7 +749,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 2159,
+        "predicate_edges": 1954,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -835,7 +835,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 36,
+        "predicate_edges": 41,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -964,7 +964,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 43,
+        "predicate_edges": 44,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -1007,7 +1007,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 8,
+        "predicate_edges": 16,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -1050,7 +1050,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 588,
+        "predicate_edges": 636,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -1093,7 +1093,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 614,
+        "predicate_edges": 568,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -1127,18 +1127,24 @@
           "status": "valid"
         },
         "serializable": {
-          "anomalies": [],
+          "anomalies": [
+            "G2-item"
+          ],
           "note": "",
-          "status": "valid"
+          "status": "invalid"
         }
       },
       "anomaly": {
-        "all_classes": [],
+        "all_classes": [
+          "G2-item"
+        ],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 732,
-        "serializable_classes": [],
-        "serializable_violated": false
+        "predicate_edges": 710,
+        "serializable_classes": [
+          "G2-item"
+        ],
+        "serializable_violated": true
       },
       "claimed_model": "snapshot-isolation",
       "elle": {
@@ -1170,22 +1176,20 @@
           "status": "valid"
         },
         "serializable": {
-          "anomalies": [
-            "G2-item"
-          ],
+          "anomalies": [],
           "note": "",
-          "status": "invalid"
+          "status": "valid"
         }
       },
       "anomaly": {
         "all_classes": [
-          "G2-item"
+          "G2"
         ],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 724,
+        "predicate_edges": 653,
         "serializable_classes": [
-          "G2-item"
+          "G2"
         ],
         "serializable_violated": true
       },
@@ -1225,12 +1229,16 @@
         }
       },
       "anomaly": {
-        "all_classes": [],
+        "all_classes": [
+          "G2"
+        ],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 649,
-        "serializable_classes": [],
-        "serializable_violated": false
+        "predicate_edges": 759,
+        "serializable_classes": [
+          "G2"
+        ],
+        "serializable_violated": true
       },
       "claimed_model": "snapshot-isolation",
       "elle": {
@@ -1271,7 +1279,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 493,
+        "predicate_edges": 698,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -1318,7 +1326,7 @@
         ],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 26,
+        "predicate_edges": 6,
         "serializable_classes": [
           "G2"
         ],
@@ -1406,7 +1414,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 5,
+        "predicate_edges": 6,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -1449,7 +1457,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 1,
+        "predicate_edges": 2,
         "serializable_classes": [],
         "serializable_violated": false
       },
@@ -1535,7 +1543,7 @@
         "all_classes": [],
         "claimed_classes": [],
         "claimed_violated": false,
-        "predicate_edges": 3,
+        "predicate_edges": 2,
         "serializable_classes": [],
         "serializable_violated": false
       },

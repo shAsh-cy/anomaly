@@ -1,7 +1,7 @@
 {
   "v": 1,
   "generated_by": "anomaly enumerate --preset tiny --json > evidence/enumeration/tiny.json; anomaly enumerate --preset deletes --json > evidence/enumeration/deletes.json; anomaly enumerate --preset small --json > evidence/enumeration/small.json; anomaly enumerate --preset wide --json > evidence/enumeration/wide.json; anomaly enumerate --random 1000000 --json > evidence/enumeration/random.json; node scripts/gen/all.ts",
-  "generated_at": "2026-12-15T04:10:12Z",
+  "generated_at": "2026-12-15T06:44:35Z",
   "bounds": [
     {
       "name": "tiny: histories",
@@ -225,41 +225,41 @@
       "family": "a",
       "histories": 200481,
       "oracle_inconsistent": 21255,
-      "reported": 10654,
+      "reported": 10623,
       "false_positives": 0,
-      "completeness": 0.5012
+      "completeness": 0.4998
     },
     {
       "family": "b",
       "histories": 199720,
       "oracle_inconsistent": 21256,
-      "reported": 10753,
+      "reported": 10709,
       "false_positives": 0,
-      "completeness": 0.5059
+      "completeness": 0.5038
     },
     {
       "family": "c",
       "histories": 1600585,
       "oracle_inconsistent": 1269602,
-      "reported": 1208792,
+      "reported": 1206722,
       "false_positives": 0,
-      "completeness": 0.9521
+      "completeness": 0.9505
     },
     {
       "family": "d",
       "histories": 200038,
       "oracle_inconsistent": 21439,
-      "reported": 10835,
+      "reported": 10804,
       "false_positives": 0,
-      "completeness": 0.5054
+      "completeness": 0.5039
     },
     {
       "family": "e",
       "histories": 199530,
       "oracle_inconsistent": 21244,
-      "reported": 10490,
+      "reported": 10457,
       "false_positives": 0,
-      "completeness": 0.4938
+      "completeness": 0.4922
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "v": 1,
   "generated_by": "anomaly plant --seeds 20 --budget 200 --out evidence/planted; anomaly differential --seeds 20 --budget 100 --out evidence/differential evidence/differential/pg/pg-rc-d-seed0.jsonl evidence/differential/pg/pg-rc-d-seed1.jsonl evidence/differential/pg/pg-rc-d-seed2.jsonl evidence/differential/pg/pg-rr-d-seed0.jsonl evidence/differential/pg/pg-rr-d-seed1.jsonl evidence/differential/pg/pg-rr-d-seed2.jsonl evidence/differential/pg/pg-ser-d-seed0.jsonl evidence/differential/pg/pg-ser-d-seed1.jsonl evidence/differential/pg/pg-ser-d-seed2.jsonl; anomaly experiment c2 --seeds 10 --duration 30s --max-txns 100 --processes 4 --out evidence/c2; anomaly experiment local --targets sqlite,turso,turso-mvcc --workloads b,c,d,e-d --seeds 3 --duration 20s --max-txns 300 --out evidence/local; node scripts/gen/all.ts",
-  "generated_at": "2026-12-15T04:10:12Z",
+  "generated_at": "2026-12-15T06:44:35Z",
   "targets": [
     {
       "id": "refdb-ru",
@@ -824,7 +824,7 @@
       "target": "pg-rc",
       "class": "internal-predicate",
       "fault": "none",
-      "status": "not-detected",
+      "status": "detected",
       "runs": 40
     },
     {
