@@ -176,9 +176,9 @@ takeover works on Linux only.
 
 ## Gate stages not yet live
 
-Placeholder per ADR 0007, in `scripts/gate/`: fuzz. Live: integration,
-wasm, e2e, enumerate (bounded, wide, random), worker, coverage,
-differential, planted, bench, generated.
+Every stage in `scripts/gate/` is live (2026-12-15), including fuzz
+(`docs/FUZZING.md`). `make fuzz-smoke` can fail on the open P0 above until
+the checker fix lands.
 
 ## Boundary incidents
 
