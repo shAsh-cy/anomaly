@@ -149,7 +149,9 @@ struct Collected {
     controls: BTreeMap<Config, (Triple, Vec<Value>)>,
     first: BTreeMap<Mutation, Job>,
     false_positive_jobs: Vec<Job>,
-    /// Mutated runs where Anomaly and adya disagree on the claimed model.
+    /// Mutated runs where adya detects the bug and Anomaly does not, and
+    /// per bug and family with none kept yet, the first where only
+    /// Anomaly does.
     disagreement_jobs: Vec<Job>,
     runs: Vec<Value>,
     timings: Vec<Value>,
@@ -182,7 +184,14 @@ fn collect(all: &[Job], outs: &[Outcome]) -> Collected {
             if o.core.detected || o.adya.detected() || o.elle.detected() {
                 c.first.entry(m).or_insert(*j);
             }
-            if o.adya.verdict.status != ExtStatus::NotRun && o.core.detected != o.adya.detected() {
+            let ran = o.adya.verdict.status != ExtStatus::NotRun;
+            let first_core_only = !c
+                .disagreement_jobs
+                .iter()
+                .any(|k| k.bug == j.bug && k.cfg == j.cfg);
+            if ran && o.adya.detected() && !o.core.detected
+                || ran && o.core.detected && !o.adya.detected() && first_core_only
+            {
                 c.disagreement_jobs.push(*j);
             }
         } else {
