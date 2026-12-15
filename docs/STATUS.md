@@ -4,7 +4,9 @@ Updated at every gate so an interrupted session can resume from here.
 
 ## Current phase
 
-Phase 2 integration in progress (2026-12-14).
+Phase 2 integration complete (2026-12-15): every workstream is on
+`main`, followed by the evidence, the generated tables, the README, the
+design document and the paper draft.
 
 - W5 Cloudflare Worker: integrated. 139 unit tests, 100% line coverage, 36
   of 36 wrangler dev integration cases.
@@ -73,11 +75,11 @@ succeeded.
 Pending preflight items:
 
 - elle-cli: not built. Cloning and building it was refused by the session's
-  permission policy; the owner must approve it or run
-  `tools/oracles/install-elle.sh` once that script exists.
-- wasm-bindgen-cli: installed when the `anomaly-wasm` crate pins its
-  `wasm-bindgen` version (the two must match).
-- Playwright Chromium: installed with the UI workstream.
+  permission policy; the owner runs `tools/oracles/install-elle.sh`.
+  Every Elle column says "not run" until then.
+
+Installed after preflight: wasm-bindgen-cli 0.2.130 (matching the
+`wasm-bindgen` pin in `Cargo.toml`) and Playwright Chromium.
 
 ## Evidence (2026-12-15, commands in docs/PLANTED_BUGS.md, FIELD_STUDY.md, ORACLES.md, BENCHMARKS.md)
 
@@ -88,7 +90,7 @@ Pending preflight items:
   0/100, B5 65/80 / 61/80, B6 100/100 / 100/100, B7 1/40 / 1/40, P1 79/80
   / 77/80, P2 39/60 / 37/60, P3 10/20 / 0/20, P4 22/80 / 0/80, P5 58/60 /
   58/60, P6 0/40 / 0/40, P7 7/40 / 0/40. Missed targets: B4 and P6 are
-  never detected at the claimed model (they violate stronger models in
+  never detected at the claimed model (they violate other models in
   every run); B7 is detected in 1 of 40 runs; most predicted classes are
   only partly right (P3 and P5 never fire the predicted class).
 - C2 headline on local PostgreSQL 19.0 (`anomaly experiment c2 --seeds
@@ -105,7 +107,7 @@ Pending preflight items:
   the ADR 0011 definition of empty point reads at repeatable read; 1 is
   an Anomaly completeness gap, a read after the transaction's own
   unapplied write, which also explains all 5 planted runs where only adya
-  detects). Gap sent to the checker workstream.
+  detects). The gap is open: no checker change yet.
 - C3 (`anomaly bench`, loaded host, median of 5): item checking (family
   D) is 1.74 to 1.90 times the parse floor from 1,000 to 1,000,000
   operations; adya takes 1.6 to 2.7 times as long as Anomaly (1M ops:
@@ -113,7 +115,7 @@ Pending preflight items:
   the predicate stage is superlinear (families A and C: 4.55 and 9.56
   times the floor at 100,000 ops; exponent 1.70 and 2.22 between 10k and
   100k). A and C were not run at 1M because aggregate sums grow with the
-  history. Sent to the checker workstream.
+  history. Open: no checker change yet.
 
 ## Soundness review (independent, 2026-12-14)
 
@@ -197,4 +199,5 @@ Emme and Enne, AWDIT) could not be read in full; see
 
 ## Unfinished P1 and P2 items
 
-All; Phase 1 has not started.
+All P1 and P2 items are unfinished, among them the PolySI (P1), AWDIT
+and Plume (P2) comparisons listed in `docs/ORACLES.md`.
