@@ -98,6 +98,11 @@ impl<S: TxnSource> Ctx<S> {
             self.halt("duration reached");
             return true;
         }
+        // One run may not outgrow the retention cap on its own.
+        if self.rec.bytes() >= self.cfg.retention.max_bytes {
+            self.halt("history size cap reached");
+            return true;
+        }
         false
     }
 

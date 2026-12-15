@@ -1,5 +1,6 @@
 //! Run directory retention: keep at most the last N runs and a total size
-//! cap, enforced when a run starts.
+//! cap, enforced when a run starts. A run also stops once its own history
+//! reaches the size cap (`worker.rs`).
 
 use crate::error::RunnerError;
 use std::path::{Path, PathBuf};

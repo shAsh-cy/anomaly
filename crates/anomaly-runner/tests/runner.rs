@@ -206,6 +206,23 @@ async fn records_a_parseable_history_and_metadata() {
 }
 
 #[tokio::test]
+async fn history_size_cap_stops_the_run() {
+    let dir = tmp("sizecap");
+    let (_, t) = target(Fake::new());
+    let mut c = config(&dir);
+    c.max_txns = None;
+    c.duration = Duration::from_secs(30);
+    c.retention.max_bytes = 4096;
+    let s = run(t, src(), c, None).await.unwrap();
+    assert_eq!(s.stop_reason, "history size cap reached");
+    let len = std::fs::metadata(&s.history).unwrap().len();
+    // Each process may finish the transaction it is in after the cap.
+    assert!((4096..16 * 1024).contains(&len), "history is {len} bytes");
+    let h = history(&s.history);
+    assert_ne!(h.ops.len(), 0);
+}
+
+#[tokio::test]
 async fn refusals() {
     let dir = tmp("refuse");
     let (_, t) = target(Fake {

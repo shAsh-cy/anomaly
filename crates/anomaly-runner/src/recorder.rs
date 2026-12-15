@@ -29,6 +29,7 @@ pub struct OpCounts {
 struct Inner {
     out: BufWriter<File>,
     next: u64,
+    bytes: u64,
     counts: OpCounts,
     error: Option<String>,
 }
@@ -77,6 +78,7 @@ impl Recorder {
             inner: Mutex::new(Inner {
                 out,
                 next: 0,
+                bytes: line.len() as u64 + 1,
                 counts: OpCounts::default(),
                 error: None,
             }),
@@ -111,10 +113,16 @@ impl Recorder {
             OpType::Info => g.counts.info += 1,
         }
         let line = serde_json::to_string(&op).unwrap_or_default();
+        g.bytes += line.len() as u64 + 1;
         if let Err(err) = writeln!(g.out, "{line}") {
             g.error.get_or_insert(err.to_string());
         }
         op.index
+    }
+
+    /// Bytes of history written so far, header included.
+    pub fn bytes(&self) -> u64 {
+        self.inner.lock().map_or(0, |g| g.bytes)
     }
 
     /// Counts so far.
