@@ -202,7 +202,7 @@
           ]
         },
         {
-          "description": "Insert a row whose trace is `[tok]`; `w` is `2^wbit`.",
+          "description": "Insert a row whose trace is `[tok]`; `w` is `2^wbit`, distinct within\nthe row's table and `grp`, with `wbit` at most [`MAX_WBIT`].",
           "type": "object",
           "properties": {
             "attr": {
@@ -333,7 +333,7 @@
           ]
         },
         {
-          "description": "Aggregate under a predicate. The value is a decimal string because\n`SUM(w)` over powers of two can exceed 64 bits.",
+          "description": "Aggregate under a predicate, which must carry `grp` (ADR 0013). The\nvalue is a decimal string; a correct `SUM(w)` is below 2^63.",
           "type": "object",
           "properties": {
             "f": {

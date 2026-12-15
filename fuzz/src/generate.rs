@@ -85,6 +85,7 @@ pub fn history(u: &mut Unstructured<'_>) -> Result<History> {
             indexed,
             target: "fuzz".into(),
             seed: 0,
+            profile: None,
         },
         ops,
     })

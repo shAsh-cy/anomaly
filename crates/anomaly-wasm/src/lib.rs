@@ -165,7 +165,7 @@ mod tests {
     use super::*;
 
     const HEADER: &str =
-        r#"{"v":1,"workload":"d","tables":["t"],"indexed":[],"target":"x","seed":1}"#;
+        r#"{"v":2,"workload":"d","tables":["t"],"indexed":[],"target":"x","seed":1}"#;
     const OP: &str = r#"{"index":0,"process":0,"session":0,"type":"invoke","time":1,"txn":[{"f":"ap","tbl":0,"id":1,"tok":5}]}"#;
 
     fn kind(out: &str) -> Option<String> {

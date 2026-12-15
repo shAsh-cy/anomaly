@@ -1,4 +1,4 @@
-{"v":1,"workload":"d","tables":["anomaly_d0"],"indexed":[],"target":"refdb-si","seed":4}
+{"v":2,"workload":"d","tables":["anomaly_d0"],"indexed":[],"target":"refdb-si","seed":4}
 {"index":0,"process":4,"session":4,"type":"invoke","time":2,"txn":[{"f":"r","tbl":0,"id":1,"out":null}]}
 {"index":1,"process":4,"session":4,"type":"ok","time":5,"txn":[{"f":"r","tbl":0,"id":1,"out":[]}]}
 {"index":2,"process":1,"session":1,"type":"invoke","time":6,"txn":[{"f":"ap","tbl":0,"id":2,"tok":4},{"f":"r","tbl":0,"id":3,"out":null},{"f":"ap","tbl":0,"id":2,"tok":5},{"f":"ap","tbl":0,"id":3,"tok":6},{"f":"r","tbl":0,"id":2,"out":null}]}

@@ -10,6 +10,11 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+/// Largest weight exponent: weights are distinct powers of two within one
+/// `(table, grp)`, so a group holds at most 63 rows and every sum fits in a
+/// signed 64-bit integer (ADR 0013).
+pub const MAX_WBIT: u32 = 62;
+
 /// A globally unique write token. Every write to a row appends one.
 pub type Token = u64;
 
@@ -100,7 +105,8 @@ pub enum Mop {
         #[ts(type = "number")]
         attr: i64,
     },
-    /// Insert a row whose trace is `[tok]`; `w` is `2^wbit`.
+    /// Insert a row whose trace is `[tok]`; `w` is `2^wbit`, distinct within
+    /// the row's table and `grp`, with `wbit` at most [`MAX_WBIT`].
     Ins {
         /// Table index.
         tbl: u16,
@@ -142,8 +148,8 @@ pub enum Mop {
         /// Rows returned, or null if unknown.
         out: Option<Vec<PredRow>>,
     },
-    /// Aggregate under a predicate. The value is a decimal string because
-    /// `SUM(w)` over powers of two can exceed 64 bits.
+    /// Aggregate under a predicate, which must carry `grp` (ADR 0013). The
+    /// value is a decimal string; a correct `SUM(w)` is below 2^63.
     Agg {
         /// Table index.
         tbl: u16,

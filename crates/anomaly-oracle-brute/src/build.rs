@@ -23,6 +23,7 @@ impl HistoryBuilder {
                 indexed: vec![],
                 target: "synthetic".into(),
                 seed: 0,
+                profile: None,
             },
             ops: Vec::new(),
         }

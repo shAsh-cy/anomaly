@@ -1,4 +1,4 @@
-{"v":1,"workload":"c","tables":["t0","t1"],"indexed":[],"target":"fuzz","seed":0}
+{"v":2,"workload":"c","tables":["t0","t1"],"indexed":[],"target":"fuzz","seed":0}
 {"index":0,"process":1,"session":1,"type":"invoke","time":0,"txn":[{"f":"ups","tbl":0,"id":3,"tok":2,"attr":3,"wbit":3,"grp":1,"out":null},{"f":"ins","tbl":0,"id":1,"tok":4,"attr":3,"wbit":1,"grp":1}]}
 {"index":1,"process":2,"session":0,"type":"invoke","time":20,"txn":[{"f":"ups","tbl":0,"id":1,"tok":8,"attr":3,"wbit":1,"grp":1,"out":null},{"f":"r","tbl":0,"id":3,"lock":true,"out":null}]}
 {"index":2,"process":2,"session":0,"type":"ok","time":35,"txn":[{"f":"ups","tbl":0,"id":1,"tok":8,"attr":3,"wbit":1,"grp":1,"out":[8]},{"f":"r","tbl":0,"id":3,"lock":true,"out":[2]}]}

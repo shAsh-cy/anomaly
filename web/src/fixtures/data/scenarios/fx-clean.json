@@ -5,7 +5,7 @@
  "id": "fx-clean",
  "title": "Fixture: a history with no anomalies",
  "description": "Fake data for tests. One append, nothing to report.",
- "history": "{\"v\":1,\"workload\":\"d\",\"tables\":[\"t0\"],\"indexed\":[],\"target\":\"fixture\",\"seed\":0}\n{\"index\":0,\"process\":0,\"session\":0,\"type\":\"invoke\",\"time\":10,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":1}]}\n{\"index\":1,\"process\":0,\"session\":0,\"type\":\"ok\",\"time\":20,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":1}]}\n",
+ "history": "{\"v\":2,\"workload\":\"d\",\"tables\":[\"t0\"],\"indexed\":[],\"target\":\"fixture\",\"seed\":0}\n{\"index\":0,\"process\":0,\"session\":0,\"type\":\"invoke\",\"time\":10,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":1}]}\n{\"index\":1,\"process\":0,\"session\":0,\"type\":\"ok\",\"time\":20,\"txn\":[{\"f\":\"ap\",\"tbl\":0,\"id\":1,\"tok\":1}]}\n",
  "report": {
   "v": 1,
   "models": [

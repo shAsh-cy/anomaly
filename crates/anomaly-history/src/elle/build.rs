@@ -90,6 +90,7 @@ pub(crate) fn elle_header() -> Header {
         indexed: Vec::new(),
         target: "elle".into(),
         seed: 0,
+        profile: None,
     }
 }
 

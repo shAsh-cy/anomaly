@@ -12,6 +12,7 @@ pub fn header() -> Header {
         indexed: vec!["t0_ix".into()],
         target: "unset".into(),
         seed: 0,
+        profile: None,
     }
 }
 

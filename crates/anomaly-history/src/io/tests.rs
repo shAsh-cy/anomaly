@@ -1,6 +1,6 @@
 use super::*;
 
-const HEADER: &str = r#"{"v":1,"workload":"d","tables":["t"],"indexed":[],"target":"x","seed":1}"#;
+const HEADER: &str = r#"{"v":2,"workload":"d","tables":["t"],"indexed":[],"target":"x","seed":1}"#;
 const OP: &str = r#"{"index":0,"process":0,"session":0,"type":"invoke","time":1,"txn":[{"f":"ap","tbl":0,"id":1,"tok":5}]}"#;
 
 fn doc(lines: &[&str]) -> String {
@@ -91,10 +91,41 @@ fn file_size_limit_names_crossing_line() {
 
 #[test]
 fn header_version_checked() {
-    let h2 = HEADER.replace("\"v\":1", "\"v\":2");
-    let text = doc(&[&h2, OP]);
-    let e = err(&text, &Limits::default());
-    assert!(matches!(e, ParseError::Malformed { line: 1, .. }), "{e}");
+    // Version 1 (table-wide weights, ADR 0013) and unknown versions.
+    for v in ["\"v\":1", "\"v\":3"] {
+        let h = HEADER.replace("\"v\":2", v);
+        let text = doc(&[&h, OP]);
+        let e = err(&text, &Limits::default());
+        assert!(matches!(e, ParseError::Malformed { line: 1, .. }), "{e}");
+    }
+}
+
+#[test]
+fn version_two_bounds_weights_and_needs_grp_on_aggregates() {
+    let op = |mop: &str| {
+        format!(r#"{{"index":0,"process":0,"session":0,"type":"invoke","time":1,"txn":[{mop}]}}"#)
+    };
+    let ok = [
+        r#"{"f":"ins","tbl":0,"id":1,"tok":1,"attr":0,"wbit":62,"grp":3}"#,
+        r#"{"f":"agg","tbl":0,"pred":{"lo":1,"grp":3},"func":"sum","out":null}"#,
+    ];
+    for m in ok {
+        let text = doc(&[HEADER, &op(m)]);
+        assert!(read_history(&text, &Limits::default()).is_ok(), "{m}");
+    }
+    let bad = [
+        r#"{"f":"ins","tbl":0,"id":1,"tok":1,"attr":0,"wbit":63,"grp":0}"#,
+        r#"{"f":"ups","tbl":0,"id":1,"tok":1,"attr":0,"wbit":99,"grp":0,"out":null}"#,
+        r#"{"f":"agg","tbl":0,"pred":{"lo":1},"func":"count","out":null}"#,
+    ];
+    for m in bad {
+        let text = doc(&[HEADER, &op(m)]);
+        let e = err(&text, &Limits::default());
+        assert!(
+            matches!(e, ParseError::Malformed { line: 2, .. }),
+            "{m}: {e}"
+        );
+    }
 }
 
 #[test]

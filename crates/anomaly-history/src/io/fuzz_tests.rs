@@ -4,11 +4,11 @@ use super::*;
 use crate::rng::SplitMix64;
 
 const VALID: &str = concat!(
-    r#"{"v":1,"workload":"a","tables":["t","u"],"indexed":["t"],"target":"x","seed":1}"#,
+    r#"{"v":2,"workload":"a","tables":["t","u"],"indexed":["t"],"target":"x","seed":1}"#,
     "\n",
     r#"{"index":0,"process":0,"session":0,"type":"invoke","time":1,"txn":[{"f":"ins","tbl":0,"id":1,"tok":1,"attr":0,"wbit":0,"grp":0},{"f":"r","tbl":1,"id":2,"out":null}]}"#,
     "\n",
-    r#"{"index":1,"process":0,"session":0,"type":"ok","time":2,"txn":[{"f":"pr","tbl":0,"pred":{"lo":0},"out":[{"id":1,"trace":[1],"attr":0}]},{"f":"agg","tbl":0,"pred":{},"func":"sum","out":"1"}]}"#,
+    r#"{"index":1,"process":0,"session":0,"type":"ok","time":2,"txn":[{"f":"pr","tbl":0,"pred":{"lo":0},"out":[{"id":1,"trace":[1],"attr":0}]},{"f":"agg","tbl":0,"pred":{"grp":0},"func":"sum","out":"1"}]}"#,
     "\n",
 );
 

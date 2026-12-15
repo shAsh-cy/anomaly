@@ -304,6 +304,7 @@ pub(super) fn lay_out(
             indexed: vec![],
             target: "enumerated".into(),
             seed: 0,
+            profile: None,
         },
         ops,
     }

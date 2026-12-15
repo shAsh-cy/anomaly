@@ -38,7 +38,7 @@ fn consistent_only_at_ru(rep: &anomaly_history::Report) {
 /// lifecycle violation.
 #[test]
 fn uncommitted_insert_that_failed_on_an_existing_row() {
-    let text = r#"{"v":1,"workload":"c","tables":["t0","t1"],"indexed":[],"target":"fuzz","seed":0}
+    let text = r#"{"v":2,"workload":"c","tables":["t0","t1"],"indexed":[],"target":"fuzz","seed":0}
 {"index":0,"process":1,"session":1,"type":"invoke","time":0,"txn":[{"f":"ups","tbl":0,"id":3,"tok":2,"attr":3,"wbit":3,"grp":1,"out":null},{"f":"ins","tbl":0,"id":1,"tok":4,"attr":3,"wbit":1,"grp":1}]}
 {"index":1,"process":2,"session":0,"type":"invoke","time":20,"txn":[{"f":"ups","tbl":0,"id":1,"tok":8,"attr":3,"wbit":1,"grp":1,"out":null},{"f":"r","tbl":0,"id":3,"lock":true,"out":null}]}
 {"index":2,"process":2,"session":0,"type":"ok","time":35,"txn":[{"f":"ups","tbl":0,"id":1,"tok":8,"attr":3,"wbit":1,"grp":1,"out":[8]},{"f":"r","tbl":0,"id":3,"lock":true,"out":[2]}]}
@@ -51,7 +51,7 @@ fn uncommitted_insert_that_failed_on_an_existing_row() {
 /// aborted and the read of row 4 as [1, 2] is dirty.
 #[test]
 fn info_insert_that_failed_on_an_existing_row() {
-    let text = r#"{"v":1,"workload":"d","tables":["t0","t1"],"indexed":["t0"],"target":"fuzz","seed":0}
+    let text = r#"{"v":2,"workload":"d","tables":["t0","t1"],"indexed":["t0"],"target":"fuzz","seed":0}
 {"index":0,"process":0,"session":0,"type":"invoke","time":0,"txn":[{"f":"ins","tbl":0,"id":4,"tok":1,"attr":2,"wbit":4,"grp":0},{"f":"mv","tbl":0,"id":4,"tok":2,"attr":0},{"f":"ins","tbl":0,"id":1,"tok":3,"attr":0,"wbit":1,"grp":1}]}
 {"index":1,"process":0,"session":0,"type":"info","time":35,"txn":[{"f":"ins","tbl":0,"id":4,"tok":1,"attr":2,"wbit":4,"grp":0},{"f":"mv","tbl":0,"id":4,"tok":2,"attr":0},{"f":"ins","tbl":0,"id":1,"tok":3,"attr":0,"wbit":1,"grp":1}]}
 {"index":2,"process":1,"session":0,"type":"invoke","time":70,"txn":[{"f":"ups","tbl":0,"id":1,"tok":8,"attr":0,"wbit":1,"grp":1,"out":null},{"f":"r","tbl":0,"id":1,"out":null}]}
@@ -66,7 +66,7 @@ fn info_insert_that_failed_on_an_existing_row() {
 /// lifecycle violation.
 #[test]
 fn committed_insert_not_first_is_a_lifecycle_violation() {
-    let text = r#"{"v":1,"workload":"c","tables":["t0"],"indexed":[],"target":"fuzz","seed":0}
+    let text = r#"{"v":2,"workload":"c","tables":["t0"],"indexed":[],"target":"fuzz","seed":0}
 {"index":0,"process":1,"session":1,"type":"invoke","time":0,"txn":[{"f":"ins","tbl":0,"id":1,"tok":4,"attr":3,"wbit":1,"grp":1}]}
 {"index":1,"process":1,"session":1,"type":"ok","time":5,"txn":[{"f":"ins","tbl":0,"id":1,"tok":4,"attr":3,"wbit":1,"grp":1}]}
 {"index":2,"process":2,"session":0,"type":"invoke","time":20,"txn":[{"f":"ups","tbl":0,"id":1,"tok":8,"attr":3,"wbit":1,"grp":1,"out":null}]}

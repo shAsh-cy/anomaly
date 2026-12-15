@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Header",
-  "description": "History header: `{\"v\":1,\"workload\":...,\"tables\":[...],\"indexed\":[...],\"target\":...,\"seed\":...}`.",
+  "description": "History header: `{\"v\":2,\"workload\":...,\"tables\":[...],\"indexed\":[...],\"target\":...,\"seed\":...}`,\nwith an optional `\"profile\"`.",
   "type": "object",
   "properties": {
     "indexed": {
@@ -10,6 +10,13 @@
       "items": {
         "type": "string"
       }
+    },
+    "profile": {
+      "description": "Workload profile within the family, for example `skew` (`A-skew`);\nabsent for the family's default mix.",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "seed": {
       "description": "Generator seed.",
@@ -29,7 +36,7 @@
       "type": "string"
     },
     "v": {
-      "description": "Format version, currently 1.",
+      "description": "Format version, currently 2 (ADR 0013: per-group weights).",
       "type": "integer",
       "format": "uint32",
       "minimum": 0

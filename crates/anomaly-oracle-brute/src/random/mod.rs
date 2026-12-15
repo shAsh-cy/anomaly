@@ -104,6 +104,7 @@ pub fn random_history(seed: u64, params: &RandomParams) -> History {
             indexed: vec![],
             target: "random".into(),
             seed,
+            profile: None,
         },
         ops: layout(&mut g.rng, params, txns),
     }

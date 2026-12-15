@@ -18,7 +18,7 @@ pub mod rng;
 
 pub use class::{AnomalyClass, CycleBase, NonCycle, OrderTag};
 pub use header::{Family, HISTORY_VERSION, Header};
-pub use op::{AggFn, Mop, Op, OpType, PredRow, Token, Trace};
+pub use op::{AggFn, MAX_WBIT, Mop, Op, OpType, PredRow, Token, Trace};
 pub use pred::Pred;
 pub use proof::{EdgeKind, EdgeSource, Justification, RuleId, VersionInfo};
 pub use report::{

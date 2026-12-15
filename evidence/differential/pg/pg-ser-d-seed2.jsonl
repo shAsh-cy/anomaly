@@ -1,4 +1,4 @@
-{"v":1,"workload":"d","tables":["anomaly_d0"],"indexed":[],"target":"postgres-ser","seed":2}
+{"v":2,"workload":"d","tables":["anomaly_d0"],"indexed":[],"target":"postgres-ser","seed":2}
 {"index":0,"process":2,"session":2,"type":"invoke","time":19344890,"txn":[{"f":"ap","tbl":0,"id":2,"tok":7}],"endpoint":"primary"}
 {"index":1,"process":2,"session":2,"type":"fail","time":31272071,"txn":[{"f":"ap","tbl":0,"id":2,"tok":7}],"endpoint":"primary","error":"row-missing"}
 {"index":2,"process":2,"session":2,"type":"invoke","time":31283166,"txn":[{"f":"r","tbl":0,"id":1,"out":null},{"f":"r","tbl":0,"id":1,"out":null},{"f":"r","tbl":0,"id":1,"out":null}],"endpoint":"primary"}

@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 /// Current history format version.
-pub const HISTORY_VERSION: u32 = 1;
+pub const HISTORY_VERSION: u32 = 2;
 
 /// Workload family (SPEC section 3.6).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema, TS)]
@@ -23,10 +23,11 @@ pub enum Family {
     E,
 }
 
-/// History header: `{"v":1,"workload":...,"tables":[...],"indexed":[...],"target":...,"seed":...}`.
+/// History header: `{"v":2,"workload":...,"tables":[...],"indexed":[...],"target":...,"seed":...}`,
+/// with an optional `"profile"`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 pub struct Header {
-    /// Format version, currently 1.
+    /// Format version, currently 2 (ADR 0013: per-group weights).
     pub v: u32,
     /// Workload family that produced the history.
     pub workload: Family,
@@ -39,4 +40,9 @@ pub struct Header {
     /// Generator seed.
     #[ts(type = "number")]
     pub seed: u64,
+    /// Workload profile within the family, for example `skew` (`A-skew`);
+    /// absent for the family's default mix.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub profile: Option<String>,
 }

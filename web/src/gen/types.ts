@@ -4,7 +4,7 @@ export type Family = "a" | "b" | "c" | "d" | "e";
 
 export type Header = { 
 /**
- * Format version, currently 1.
+ * Format version, currently 2 (ADR 0013: per-group weights).
  */
 v: number, 
 /**
@@ -26,7 +26,12 @@ target: string,
 /**
  * Generator seed.
  */
-seed: number, };
+seed: number, 
+/**
+ * Workload profile within the family, for example `skew` (`A-skew`);
+ * absent for the family's default mix.
+ */
+profile?: string, };
 
 export type Pred = { 
 /**

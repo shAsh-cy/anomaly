@@ -14,9 +14,12 @@ Each workload table has these columns:
   Every write to a row appends exactly one globally unique token. The trace
   observed by a read identifies the exact version read.
 - `attr BIGINT NOT NULL`: the predicate attribute. Writes may change it.
-- `w NUMERIC NOT NULL`: a weight, a distinct power of two per row within a
-  table, fixed at insert, used to make aggregates recoverable. Histories
-  record the exponent `wbit`, so `w = 2^wbit`.
+- `w BIGINT NOT NULL`: a weight, a distinct power of two per row within one
+  `grp` of a table, fixed at insert, used to make aggregates recoverable.
+  Histories record the exponent `wbit`, 0 to 62, so `w = 2^wbit` and a
+  group holds at most 63 rows (ADR 0013; format version 2). Until ADR
+  0013 the weights were distinct across a whole table and stored as
+  `NUMERIC`.
 - `grp SMALLINT NOT NULL`: partition label used to keep predicate ranges
   small. Fixed at insert.
 
@@ -44,7 +47,8 @@ header's `tables`.
 | `fu(tbl, P or id)` | `r` or `pr` with `"lock": true` | as `r` or `pr` |
 
 P is `attr >= a`, `attr <= b` or `attr BETWEEN a AND b`, optionally conjoined
-with `grp = g`; on the wire `{"lo":a,"hi":b,"grp":g}` with absent bounds
+with `grp = g`; an aggregate (`agg`) must be conjoined with `grp = g`
+(ADR 0013); on the wire `{"lo":a,"hi":b,"grp":g}` with absent bounds
 omitted. Bounds are inclusive.
 
 An empty trace `[]` from `r` means the row was not visible: its version was
@@ -186,6 +190,18 @@ original text above is kept as the record of the hypotheses.
   forbid from read-committed up. An own `attr` is compared with a
   returned `attr`, or requires the row in a matching predicate result,
   only when no other transaction moves (`mv`) the row.
+
+### 4.3 Per-group weights (ADR 0013)
+
+- **H6 (per group).** Every aggregate carries `grp = g`. `SUM(w)` is a
+  non-negative integer below 2^63; its bits name rows of group g by their
+  `wbit`. A sum that is not such an integer, or has a bit set for no row
+  of the group, or for a row that could not match (over the H3 set), is
+  `aggregate-mismatch`, with the section 4.1 exceptions (broken version
+  orders widen the bound; writes of `fail` or `info` transactions make it
+  `G1a-predicate`). Rows of one group that share a `wbit` count as rows
+  of unknown weight. Membership and H4 edges are unchanged, restricted to
+  the group.
 
 ### 4.2 Empty point reads and session order (ADR 0011)
 

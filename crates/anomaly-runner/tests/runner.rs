@@ -139,12 +139,13 @@ fn tmp(name: &str) -> PathBuf {
 fn config(dir: &Path) -> RunConfig {
     RunConfig {
         header: Header {
-            v: 1,
+            v: anomaly_history::HISTORY_VERSION,
             workload: Family::D,
             tables: vec!["anomaly_t0".into()],
             indexed: vec![],
             target: "fake-ser".into(),
             seed: 3,
+            profile: None,
         },
         level: Isolation::Serializable,
         processes: 3,

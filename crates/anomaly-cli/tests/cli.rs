@@ -57,7 +57,7 @@ fn text(o: &Output) -> String {
 }
 
 const HISTORY: &str = concat!(
-    r#"{"v":1,"workload":"d","tables":["anomaly_t0"],"indexed":[],"target":"x","seed":1}"#,
+    r#"{"v":2,"workload":"d","tables":["anomaly_t0"],"indexed":[],"target":"x","seed":1}"#,
     "\n",
     r#"{"index":0,"process":0,"session":0,"type":"invoke","time":1,"txn":[{"f":"ap","tbl":0,"id":1,"tok":5}]}"#,
     "\n",

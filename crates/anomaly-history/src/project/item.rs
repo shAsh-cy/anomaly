@@ -60,6 +60,7 @@ pub fn item_projection(h: &History) -> Result<History, ProjectError> {
     let header = Header {
         target: h.header.target.clone(),
         seed: h.header.seed,
+        profile: h.header.profile.clone(),
         ..elle::elle_header()
     };
     Ok(History { header, ops })

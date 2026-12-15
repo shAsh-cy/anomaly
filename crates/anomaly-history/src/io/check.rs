@@ -2,7 +2,7 @@
 
 use super::{Limits, ParseError};
 use crate::header::Header;
-use crate::op::{Mop, Op};
+use crate::op::{MAX_WBIT, Mop, Op};
 
 const LIST: &str = "list length";
 
@@ -43,6 +43,7 @@ pub(super) fn check_op(
                 ),
             });
         }
+        check_v2(line, mop)?;
         match mop {
             Mop::R { out: Some(t), .. } | Mop::Ups { out: Some(t), .. } => {
                 list_ok(line, t.len(), limits)?;
@@ -59,4 +60,19 @@ pub(super) fn check_op(
         }
     }
     Ok(())
+}
+
+/// Format version 2 (ADR 0013): weight exponents at most [`MAX_WBIT`] and
+/// every aggregate restricted to one `grp`.
+fn check_v2(line: u64, mop: &Mop) -> Result<(), ParseError> {
+    let bad = |msg: String| Err(ParseError::Malformed { line, msg });
+    match mop {
+        Mop::Ins { wbit, .. } | Mop::Ups { wbit, .. } if *wbit > MAX_WBIT => {
+            bad(format!("wbit {wbit} is above {MAX_WBIT}"))
+        }
+        Mop::Agg { pred, .. } if pred.grp.is_none() => {
+            bad("aggregate without grp (format version 2 needs grp = g)".into())
+        }
+        _ => Ok(()),
+    }
 }

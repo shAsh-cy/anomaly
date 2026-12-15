@@ -17,6 +17,7 @@ fn header(tables: &[&str]) -> Header {
         indexed: vec![tables[0].to_string()],
         target: "refdb-si".into(),
         seed: 9,
+        profile: None,
     }
 }
 

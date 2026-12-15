@@ -67,12 +67,13 @@ impl B {
     pub fn history(&self) -> History {
         History {
             header: Header {
-                v: 1,
+                v: anomaly_history::HISTORY_VERSION,
                 workload: self.family,
                 tables: self.tables.clone(),
                 indexed: vec![],
                 target: "test".into(),
                 seed: 0,
+                profile: None,
             },
             ops: self.ops.clone(),
         }
@@ -348,12 +349,13 @@ pub fn random_history(seed: u64, txns: usize, stale: bool, observe_end: bool) ->
         .collect();
     History {
         header: Header {
-            v: 1,
+            v: anomaly_history::HISTORY_VERSION,
             workload: Family::A,
             tables: vec!["t".into()],
             indexed: vec![],
             target: "toy".into(),
             seed,
+            profile: None,
         },
         ops,
     }

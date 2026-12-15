@@ -1,4 +1,4 @@
-{"v":1,"workload":"c","tables":["t0","t1"],"indexed":[],"target":"fuzz","seed":0}
+{"v":2,"workload":"c","tables":["t0","t1"],"indexed":[],"target":"fuzz","seed":0}
 {"index":0,"process":0,"session":0,"type":"invoke","time":0,"txn":[{"f":"mv","tbl":0,"id":3,"tok":1,"attr":2},{"f":"ups","tbl":1,"id":4,"tok":2,"attr":0,"wbit":4,"grp":0,"out":null},{"f":"r","tbl":0,"id":1,"lock":true,"out":null}]}
 {"index":1,"process":0,"session":0,"type":"ok","time":5,"txn":[{"f":"mv","tbl":0,"id":3,"tok":1,"attr":2},{"f":"ups","tbl":1,"id":4,"tok":2,"attr":0,"wbit":4,"grp":0,"out":null},{"f":"r","tbl":0,"id":1,"lock":true,"out":null}]}
 {"index":2,"process":0,"session":0,"type":"invoke","time":10,"txn":[{"f":"ups","tbl":1,"id":4,"tok":3,"attr":3,"wbit":4,"grp":0,"out":null},{"f":"r","tbl":1,"id":4,"out":null},{"f":"ups","tbl":1,"id":4,"tok":4,"attr":3,"wbit":4,"grp":0,"out":null},{"f":"ups","tbl":0,"id":4,"tok":5,"attr":3,"wbit":4,"grp":0,"out":null}]}

@@ -1,4 +1,4 @@
-{"v":1,"workload":"d","tables":["anomaly_d0"],"indexed":[],"target":"postgres-rr","seed":1}
+{"v":2,"workload":"d","tables":["anomaly_d0"],"indexed":[],"target":"postgres-rr","seed":1}
 {"index":0,"process":0,"session":0,"type":"invoke","time":15338241,"txn":[{"f":"r","tbl":0,"id":4,"out":null},{"f":"ins","tbl":0,"id":2,"tok":1,"attr":0,"wbit":1,"grp":0},{"f":"ins","tbl":0,"id":3,"tok":2,"attr":0,"wbit":2,"grp":0},{"f":"r","tbl":0,"id":4,"out":null},{"f":"r","tbl":0,"id":1,"out":null},{"f":"r","tbl":0,"id":2,"out":null}],"endpoint":"primary"}
 {"index":1,"process":2,"session":2,"type":"invoke","time":31372631,"txn":[{"f":"ap","tbl":0,"id":2,"tok":3},{"f":"ins","tbl":0,"id":4,"tok":4,"attr":0,"wbit":3,"grp":0},{"f":"r","tbl":0,"id":3,"out":null}],"endpoint":"primary"}
 {"index":2,"process":1,"session":1,"type":"invoke","time":31516124,"txn":[{"f":"r","tbl":0,"id":2,"out":null},{"f":"r","tbl":0,"id":3,"out":null},{"f":"r","tbl":0,"id":2,"out":null}],"endpoint":"primary"}

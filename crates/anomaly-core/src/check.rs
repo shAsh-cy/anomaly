@@ -162,12 +162,13 @@ mod tests {
         let obs = vec![r(1, &[1, 3]), r(2, &[2, 4])];
         History {
             header: Header {
-                v: 1,
+                v: anomaly_history::HISTORY_VERSION,
                 workload: Family::D,
                 tables: vec!["t".into()],
                 indexed: vec![],
                 target: "x".into(),
                 seed: 0,
+                profile: None,
             },
             ops: vec![
                 op(0, 0, OpType::Invoke, seed.clone()),
