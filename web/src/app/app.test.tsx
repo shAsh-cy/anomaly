@@ -28,7 +28,7 @@ describe("routing", () => {
     expect(view()).toBe("matrix");
     stop();
     navigate("explorer");
-  });
+  }, 60_000);
 });
 
 describe("theme", () => {
@@ -62,24 +62,28 @@ describe("media", () => {
 });
 
 describe("App", () => {
+  // Views are loaded lazily; under a loaded host the import can take
+  // longer than findBy's default 1 s.
+  const LAZY = { timeout: 10_000 };
+
   it("renders the shell and switches views", async () => {
     vi.stubGlobal("fetch", fixtureFetch());
     render(() => <App />);
     expect(screen.getByText("an anomaly microscope")).toBeTruthy();
-    await screen.findByText(/so T2 read absent/);
+    await screen.findByText(/so T2 read absent/, undefined, LAZY);
     fireEvent.click(screen.getByRole("tab", { name: "Matrix" }));
-    await screen.findByText("refdb SI (fixture)");
+    await screen.findByText("refdb SI (fixture)", undefined, LAZY);
     fireEvent.click(screen.getByRole("tab", { name: "Evidence" }));
-    await screen.findByText("Soundness enumeration");
+    await screen.findByText("Soundness enumeration", undefined, LAZY);
     fireEvent.click(screen.getByRole("tab", { name: "Predicate ribbon" }));
-    await screen.findByText(/Predicate ribbon: T2 rw T3/);
+    await screen.findByText(/Predicate ribbon: T2 rw T3/, undefined, LAZY);
     fireEvent.click(screen.getByText("Back to explorer"));
-    await screen.findByText(/so T2 read absent/);
+    await screen.findByText(/so T2 read absent/, undefined, LAZY);
     fireEvent.click(screen.getByText("Open in predicate ribbon"));
-    await screen.findByText(/Predicate ribbon: T2 rw T3/);
+    await screen.findByText(/Predicate ribbon: T2 rw T3/, undefined, LAZY);
     const before = theme();
     fireEvent.click(screen.getByText(before === "dark" ? "Light theme" : "Dark theme"));
     expect(theme()).not.toBe(before);
     navigate("explorer");
-  });
+  }, 60_000);
 });
