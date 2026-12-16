@@ -86,6 +86,8 @@ struct Walk<'a> {
     txn: u32,
     check: bool,
     rows: Vec<RowState>,
+    /// Tokens of the transaction's writes after the current one.
+    later: Vec<Token>,
 }
 
 /// Run the pass over every included transaction.
@@ -100,8 +102,15 @@ pub(crate) fn run(ops: &[Op], txns: &[Txn], s: &mut Store, f: &mut Findings) {
             txn: u32::try_from(ti).unwrap_or(NONE),
             check: t.committed(),
             rows: Vec::new(),
+            later: Vec::new(),
         };
-        for (mi, m) in t.mops(ops).iter().enumerate() {
+        let mops = t.mops(ops);
+        for (mi, m) in mops.iter().enumerate() {
+            w.later = mops
+                .iter()
+                .skip(mi + 1)
+                .filter_map(Mop::written_token)
+                .collect();
             w.mop(m, u16::try_from(mi).unwrap_or(u16::MAX));
         }
     }
@@ -129,6 +138,15 @@ impl Walk<'_> {
     }
 
     fn read(&mut self, tbl: u16, id: u64, t: &[Token]) {
+        // A token the transaction writes only later in program order: no
+        // execution under any model lets a read see it (a future read).
+        if self.check
+            && let Some(tok) = t.iter().find(|x| self.later.contains(x))
+        {
+            let why = format!("holding token {tok}, which it writes only later");
+            self.report(tbl, id, &show_trace(t), &why);
+            return;
+        }
         let Some(i) = self.state(tbl, id) else {
             return;
         };

@@ -28,38 +28,38 @@ Share of oracle-inconsistent pairs the checker also rules out, and the number mi
 
 | Set | Source | Histories | RU | RC | RR | SI | SER | SS-SI | SS-SER | strict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| tiny | synthetic | 17685 | 88.7% (1634) | 94.7% (783) | 90.7% (1454) | 91.9% (1284) | 91.9% (1284) | 91.9% (1284) | 91.9% (1284) | 92.1% (1298) |
+| tiny | synthetic | 17685 | 95.0% (730) | 98.4% (240) | 94.1% (923) | 94.9% (810) | 94.9% (810) | 94.9% (810) | 94.9% (810) | 94.7% (867) |
 | deletes | synthetic | 2362 | 98.4% (12) | 100.0% (0) | 100.0% (0) | 100.0% (0) | 100.0% (0) | 100.0% (0) | 100.0% (0) | 98.0% (24) |
-| small | synthetic | 395222 | 79.9% (46366) | 87.0% (30832) | 86.3% (32692) | 87.2% (31288) | 87.2% (31300) | 87.2% (31288) | 87.2% (31300) | 88.1% (30218) |
-| wide | synthetic | 985085 | 98.0% (18630) | 98.0% (18630) | 96.3% (35338) | 97.5% (24506) | 97.5% (24506) | 97.5% (24506) | 97.5% (24506) | 98.1% (19045) |
+| small | synthetic | 395222 | 85.6% (33364) | 90.3% (23029) | 89.6% (24889) | 90.3% (23761) | 90.3% (23806) | 90.3% (23761) | 90.3% (23806) | 90.6% (23784) |
+| wide | synthetic | 985085 | 99.0% (9129) | 99.0% (9129) | 97.2% (26735) | 98.2% (17713) | 98.2% (17713) | 98.2% (17713) | 98.2% (17713) | 98.5% (14573) |
 | random | synthetic | 20000 | 52.0% (940) | 52.7% (932) | 52.3% (946) | 53.1% (956) | 53.1% (956) | 53.4% (965) | 53.4% (965) | 53.6% (969) |
-| syn2x2s | synthetic | 1677819 | 66.1% (221800) | 76.3% (189162) | 74.8% (206063) | 74.9% (221097) | 74.9% (221237) | 77.1% (216717) | 77.2% (216793) | 79.1% (212349) |
+| syn2x2s | synthetic | 1677819 | 77.0% (150851) | 81.9% (144162) | 80.3% (161063) | 79.8% (177864) | 79.8% (178277) | 81.1% (179520) | 81.1% (179749) | 82.2% (181221) |
 | syn3x1s | synthetic | 691170 | 89.2% (6108) | 96.6% (3400) | 96.6% (3400) | 96.6% (3400) | 96.6% (3400) | 91.8% (12938) | 91.8% (12938) | 88.6% (25944) |
 | refdb | refdb | 21508 | n/a | 97.2% (96) | 88.7% (435) | 96.7% (226) | 96.2% (473) | 96.7% (226) | 96.2% (473) | 96.2% (480) |
 | all refdb | refdb | 21508 | n/a | 97.2% (96) | 88.7% (435) | 96.7% (226) | 96.2% (473) | 96.7% (226) | 96.2% (473) | 96.2% (480) |
-| all synthetic | synthetic | 3789343 | 84.3% (295490) | 88.3% (243739) | 86.9% (279893) | 87.2% (282531) | 87.2% (282683) | 87.7% (287698) | 87.7% (287786) | 88.4% (289847) |
+| all synthetic | synthetic | 3789343 | 89.3% (201134) | 91.3% (180892) | 89.8% (217956) | 89.8% (224504) | 89.8% (224962) | 89.9% (235707) | 89.9% (235981) | 90.1% (247382) |
 
 ## Misses by cause
 
 | Set | unrealisable | info-transaction | strict-internal | h4-range | unobserved-write | other |
 | --- | --- | --- | --- | --- | --- | --- |
-| tiny | 6038 | 0 | 79 | 1322 | 2866 | 0 |
+| tiny | 1733 | 0 | 79 | 1322 | 2866 | 0 |
 | deletes | 12 | 0 | 0 | 14 | 10 | 0 |
-| small | 244957 | 2806 | 1452 | 10773 | 5168 | 128 |
-| wide | 100363 | 0 | 3066 | 49248 | 36990 | 0 |
+| small | 179873 | 2806 | 1452 | 10773 | 5168 | 128 |
+| wide | 41114 | 0 | 3066 | 49248 | 36990 | 0 |
 | random | 7439 | 3 | 0 | 168 | 19 | 0 |
-| syn2x2s | 1230886 | 36152 | 6506 | 367437 | 29642 | 34595 |
+| syn2x2s | 878375 | 36152 | 6506 | 367437 | 29642 | 34595 |
 | syn3x1s | 16636 | 14732 | 0 | 39380 | 700 | 80 |
 | refdb | 0 | 0 | 0 | 1589 | 820 | 0 |
 | all refdb | 0 | 0 | 0 | 1589 | 820 | 0 |
-| all synthetic | 1606331 | 53693 | 11103 | 468342 | 75395 | 34803 |
+| all synthetic | 1125182 | 53693 | 11103 | 468342 | 75395 | 34803 |
 
 ## Witness classes
 
 | Witness | all refdb: oracle pairs | all synthetic: oracle pairs | all refdb: missed | all synthetic: missed |
 | --- | --- | --- | --- | --- |
-| no-completion | 0 | 2363920 | 0 | 1606331 |
-| G0 | 0 | 12725552 | 0 | 0 |
+| no-completion | 0 | 1609072 | 0 | 1125182 |
+| G0 | 0 | 13480400 | 0 | 0 |
 | G1 | 23800 | 1408344 | 248 | 224163 |
 | G2-item | 2266 | 270006 | 1484 | 198619 |
 | G-SI | 15800 | 395295 | 670 | 95082 |
@@ -76,7 +76,7 @@ Share of oracle-inconsistent pairs the checker also rules out, and the number mi
 | all refdb | h4-range | G-SI | 670 |
 | all refdb | h4-range | G-realtime | 7 |
 | all refdb | unobserved-write | G2-item | 820 |
-| all synthetic | unrealisable | no-completion | 1606331 |
+| all synthetic | unrealisable | no-completion | 1125182 |
 | all synthetic | info-transaction | G1 | 19274 |
 | all synthetic | info-transaction | G2-item | 1632 |
 | all synthetic | info-transaction | G-SI | 11744 |
@@ -109,8 +109,8 @@ Share of oracle-inconsistent pairs the checker also rules out, and the number mi
 | all refdb | h4-range | `agg ap del ins mv pr \| ok` | 642 |
 | all refdb | unobserved-write | `ap ins r \| ok` | 820 |
 | all synthetic | unrealisable | `agg ins mv \| ok` | 52970 |
-| all synthetic | unrealisable | `ins mv pr r \| ok` | 45305 |
 | all synthetic | unrealisable | `agg ins ups \| ok` | 43195 |
+| all synthetic | unrealisable | `agg mv ups \| ok` | 41444 |
 | all synthetic | info-transaction | `agg ins \| info ok` | 4491 |
 | all synthetic | info-transaction | `agg ins \| ok open` | 3843 |
 | all synthetic | info-transaction | `agg ins r \| info ok` | 3676 |

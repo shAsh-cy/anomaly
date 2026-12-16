@@ -209,3 +209,17 @@ fn foreign_version_without_own_tokens_keeps_its_edges() {
     let rep = run(&b.history());
     assert_eq!(verdict(&rep, "read-uncommitted"), Verdict::Consistent);
 }
+
+/// A future read: T reads `[1, 2]` and appends token 2 afterwards. No
+/// model lets a read see a later write of its own transaction, so it is
+/// `internal`; the oracle agrees (`fuzz/tests/known_violations.rs`).
+#[test]
+fn future_read_is_internal() {
+    let rep = check_text(include_str!("../../../fuzz/regressions/future-read.jsonl"));
+    assert!(
+        names(&rep).iter().any(|n| n == "internal"),
+        "{:?}",
+        names(&rep)
+    );
+    assert_eq!(verdict(&rep, "read-uncommitted"), Verdict::Inconsistent);
+}

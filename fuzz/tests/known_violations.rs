@@ -187,3 +187,17 @@ fn dirty_insert_is_matched_by_its_own_group() {
         assert_eq!(checker, want, "{}", m.name());
     }
 }
+
+/// A future read (Elle's term, reported by the comparison with Elle): T
+/// reads row 1 as [1, 2] and only then appends token 2. No execution
+/// under any model lets a read see a later write of its own transaction:
+/// the oracle rules out every model, and the checker reports `internal`.
+#[test]
+fn future_read_is_internal_at_every_model() {
+    let (v, names) = both(include_str!("../regressions/future-read.jsonl"));
+    assert!(names.iter().any(|n| n == "internal"), "{names:?}");
+    for (m, (oracle, checker)) in Model::ALL.iter().zip(v) {
+        assert_eq!(oracle, OracleVerdict::Inconsistent, "{}", m.name());
+        assert_eq!(checker, Verdict::Inconsistent, "{}", m.name());
+    }
+}

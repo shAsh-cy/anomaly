@@ -418,6 +418,12 @@ chosen by it:
   is a `G1c` cycle with the foreign writer, whose update read the own
   version (ADR 0010), so read-uncommitted stays consistent. Test
   `foreign_version_past_own_writes_is_g1c_from_read_committed`.
+- A future read, a committed read whose trace holds a token its own
+  transaction writes only later in program order, is `internal` under
+  every model: sound, since the oracle lets a read choose only versions
+  older than its transaction's later writes (`Ctx::allowed`), so no
+  completion explains it. Test `future_read_is_internal_at_every_model`
+  (`fuzz/tests/known_violations.rs`, checker and oracle).
 
 ## Soundness gate results against `anomaly-core`
 
