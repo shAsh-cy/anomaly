@@ -42,8 +42,8 @@ if run differential; then
   "$B" elle-reference --timeout 20 --out evidence/oracles/elle-reference.json
 fi
 if run bench; then
-  "$B" bench --sizes 1000,10000,100000 --runs 5 --data bench/data --out evidence/bench/bench.json --adya-timeout 900
-  "$B" bench --sizes 1000000 --runs 5 --families d --data bench/data --out evidence/bench/bench-1m.json --adya-timeout 900
+  # Waits for a quiet host before every run (ADR 0031).
+  scripts/gate/bench.sh full
 fi
 if run scenarios; then
   pg=$(ls evidence/c2/histories/pg-rr-*.jsonl | head -1)
