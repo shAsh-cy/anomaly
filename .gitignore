@@ -17,3 +17,4 @@ coverage/
 /runs/
 /.local-data/
 /.cache/
+/evidence/differential/.scratch/

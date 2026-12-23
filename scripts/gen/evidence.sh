@@ -32,12 +32,14 @@ if run local; then
   "$B" experiment local --seeds 3 --duration 20s --max-txns 300 --out evidence/local
 fi
 if run c2; then
-  "$B" experiment c2 --seeds 10 --duration 30s --max-txns 100 --out evidence/c2
+  "$B" experiment c2 --seeds 20 --profile random,skew --duration 30s --max-txns 100 --processes 4 --skew-processes 12 --out evidence/c2
 fi
 if run differential; then
   # The PostgreSQL inputs are committed files; regenerate them only on
   # purpose with `anomaly run --target postgres --workload d ...`.
-  "$B" differential --seeds 20 --budget 100 --out evidence/differential evidence/differential/pg/*.jsonl
+  "$B" differential --count 500 --min-ops 10 --max-ops 1000 --jobs 3 --elle-skip refdb-ru --elle-timeout 300 --elle-heap 1g --elle-cycle-search-ms 1000 --elle-crosscheck 10 \
+    --out evidence/differential --name results.json evidence/differential/pg/*.jsonl
+  "$B" elle-reference --timeout 20 --out evidence/oracles/elle-reference.json
 fi
 if run bench; then
   "$B" bench --sizes 1000,10000,100000 --runs 5 --data bench/data --out evidence/bench/bench.json --adya-timeout 900

@@ -106,13 +106,16 @@ function c2(out: Map<string, string>): void {
 function differential(out: Map<string, string>): void {
   const d = must("evidence/differential/results.json");
   let agree = 0;
+  let elleAgree = 0;
   let total = 0;
   for (const r of a(d["rows"], "rows")) {
     const x = o(r, "row");
-    agree += n(x["agree"], "agree");
+    agree += n(o(x["adya"], "adya")["agree"], "agree");
+    elleAgree += n(o(x["elle"], "elle")["agree"], "agree");
     total += n(x["histories"], "histories");
   }
   out.set("diff.agree", int(agree));
+  out.set("diff.elle_agree", int(elleAgree));
   out.set("diff.total", int(total));
   out.set("diff.disagreements", int(a(d["disagreements"], "disagreements").length));
 }
