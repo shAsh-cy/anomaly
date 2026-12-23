@@ -16,8 +16,8 @@ const ops = new Map<number, Op>([
 describe("timeline layout", () => {
   it("builds bars from transactions and operations", () => {
     expect(barsFrom(txns, ops)).toEqual([
-      { txn: 1, process: 0, session: 5, start: 1000, end: 3000, outcome: "info" },
-      { txn: 2, process: 1, session: 5, start: 1500, end: null, outcome: null },
+      { id: 0, txn: 1, process: 0, session: 5, start: 1000, end: 3000, outcome: "info" },
+      { id: 1, txn: 2, process: 1, session: 5, start: 1500, end: null, outcome: null },
     ]);
   });
 
@@ -71,10 +71,10 @@ describe("timeline layout", () => {
 
   it("handles empty input and a single instant", () => {
     expect(layoutTimeline([], [], { width: 100, height: 100, laneMode: "process" }).bars).toEqual([]);
-    const one: TimelineBarInput[] = [{ txn: 0, process: 0, session: 0, start: 5, end: 5, outcome: "ok" }];
+    const one: TimelineBarInput[] = [{ id: 0, txn: 0, process: 0, session: 0, start: 5, end: 5, outcome: "ok" }];
     const l = layoutTimeline(one, [], { width: 300, height: 100, laneMode: "process" });
     expect(l.bars[0]?.x1).toBeGreaterThan(l.bars[0]?.x0 ?? 0);
-    const unknown: TimelineBarInput[] = [{ txn: 0, process: 0, session: 0, start: null, end: 5, outcome: "ok" }];
+    const unknown: TimelineBarInput[] = [{ id: 0, txn: 0, process: 0, session: 0, start: null, end: 5, outcome: "ok" }];
     expect(layoutTimeline(unknown, [], { width: 300, height: 100, laneMode: "process" }).bars).toEqual([]);
   });
 

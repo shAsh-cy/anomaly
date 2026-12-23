@@ -14,6 +14,7 @@ function fakeContext(): CanvasRenderingContext2D & FakeContext {
   return new Proxy(target, {
     get(obj, key: string) {
       if (key in obj) return obj[key];
+      if (key === "measureText") return (text: string) => ({ width: text.length * 6 });
       return (...args: unknown[]) => {
         calls.push(`${key}(${args.map(String).join(",")})`);
       };
@@ -36,6 +37,30 @@ if (typeof HTMLCanvasElement !== "undefined") Object.defineProperty(HTMLCanvasEl
     return ctx;
   },
 });
+
+/** jsdom has no Path2D: a stand-in that records rectangles. */
+class FakePath2D {
+  rects: number[][] = [];
+  rect(...args: number[]): void {
+    this.rects.push(args);
+  }
+  toString(): string {
+    return `path(${this.rects.length})`;
+  }
+}
+if (typeof globalThis.Path2D === "undefined") Object.defineProperty(globalThis, "Path2D", { configurable: true, value: FakePath2D });
+
+/** jsdom has no PointerEvent: a mouse event with a pointer id. */
+if (typeof window !== "undefined" && typeof window.PointerEvent === "undefined") {
+  class FakePointerEvent extends MouseEvent {
+    readonly pointerId: number;
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 0;
+    }
+  }
+  Object.defineProperty(window, "PointerEvent", { configurable: true, value: FakePointerEvent });
+}
 
 export function canvasCalls(canvas: HTMLCanvasElement): string[] {
   return contexts.get(canvas)?.calls ?? [];

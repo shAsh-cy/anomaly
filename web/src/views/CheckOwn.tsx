@@ -12,9 +12,11 @@ import { toast } from "../components/Toast";
 import { Tooltip } from "../components/Tooltip";
 import { Verdicts } from "../components/Verdicts";
 import { className, CycleViewer } from "../explorer/CycleViewer";
-import { CheckClient, type ClientEvent, type WorkerFactory } from "../worker/client";
+import { HistoryTimeline } from "../explorer/HistoryTimeline";
+import { CheckClient, type ClientEvent, sharedChecker, type WorkerFactory } from "../worker/client";
 import { type CheckResult, DEFAULT_MAX_BYTES } from "../worker/protocol";
 import { BUSY, type CheckEvent, type CheckState, reduce } from "./checkState";
+import { CheckerStatus, TimingLine } from "./CheckTiming";
 
 export const BUDGETS: readonly { label: string; value: number | null }[] = [
   { label: "100,000 steps", value: 100_000 },
@@ -32,7 +34,7 @@ export interface CheckOwnProps {
   maxBytes?: number;
 }
 
-function Anomalies(props: { result: CheckResult }): JSX.Element {
+function Anomalies(props: { result: CheckResult; source: Blob | null }): JSX.Element {
   const [pick, setPick] = createSignal(0);
   const [edge, setEdge] = createSignal(0);
   const ops = createMemo(() => new Map<number, Op>(props.result.ops.map((o) => [o.index, o])));
@@ -63,6 +65,7 @@ function Anomalies(props: { result: CheckResult }): JSX.Element {
             ops={ops()}
             selected={edge()}
             onSelect={setEdge}
+            history={props.source}
             head={
               <div class="scenario-title-row">
                 <h2 class="scenario-title">Anomaly {pick() + 1}</h2>
@@ -117,6 +120,8 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
   const [budget, setBudget] = createSignal<number | null>(1_000_000);
   const [dragging, setDragging] = createSignal(false);
   const [workerReady, setWorkerReady] = createSignal(false);
+  const [startup, setStartup] = createSignal<Extract<ClientEvent, { type: "ready" }> | null>(null);
+  const [file, setFile] = createSignal<Blob | null>(null);
   const send = (e: CheckEvent): void => {
     setState((s) => reduce(s, e));
   };
@@ -127,6 +132,7 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
     switch (e.type) {
       case "ready":
         setWorkerReady(true);
+        setStartup(e);
         return;
       case "wasm-unavailable":
         send({ type: "wasm-unavailable", message: e.message });
@@ -147,21 +153,29 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
     }
   };
 
+  // Tests pass their own worker factory; the app shares one checker, started at idle time.
+  const own = props.workerFactory !== undefined;
+  let unsubscribe: (() => void) | undefined;
   onMount(() => {
-    client = new CheckClient(onEvent, props.workerFactory);
+    client = own ? new CheckClient(props.workerFactory) : sharedChecker();
+    unsubscribe = client.subscribe(onEvent);
   });
   onCleanup(() => {
-    client?.dispose();
+    unsubscribe?.();
+    if (own) client?.dispose();
+    else if (client?.busy === true) client.cancel();
   });
 
   const start = (file: File): void => {
     send({ type: "select", name: file.name, size: file.size, cap: cap() });
     if (state().kind !== "loading") return;
+    setFile(file);
     client?.check(file, { maxBytes: cap(), stepBudget: budget() });
   };
   const cancel = (): void => {
-    client?.cancel();
     setWorkerReady(false);
+    setStartup(null);
+    client?.cancel();
     send({ type: "cancel" });
     toast("Check cancelled");
   };
@@ -230,6 +244,7 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
                   <For each={BUDGETS}>{(b) => <option value={String(b.value)}>{b.label}</option>}</For>
                 </select>
               </label>
+              <CheckerStatus ready={startup()} />
               <Show when={busy()}>
                 <Button variant="secondary" onClick={cancel}>
                   Cancel
@@ -299,7 +314,11 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
                       checker could not decide.
                     </p>
                   </EmptyState>
+                  <TimingLine timing={s().result.timing} report={s().result.report} />
                   <Verdicts report={s().result.report} />
+                  <div class="history-panel">
+                    <HistoryTimeline source={file()} txns={[]} ops={new Map()} edge={undefined} />
+                  </div>
                 </div>
               )}
             </Match>
@@ -327,9 +346,10 @@ export default function CheckOwnView(props: CheckOwnProps): JSX.Element {
                       </Show>
                     </p>
                   </Show>
+                  <TimingLine timing={s().result.timing} report={s().result.report} />
                   <Verdicts report={s().result.report} />
                   <Show when={s().result.report.anomalies.length > 0}>
-                    <Anomalies result={s().result} />
+                    <Anomalies result={s().result} source={file()} />
                   </Show>
                 </div>
               )}

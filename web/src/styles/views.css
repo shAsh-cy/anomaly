@@ -77,7 +77,7 @@
 .viewer {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
-  grid-template-rows: minmax(0, 1fr) 180px;
+  grid-template-rows: minmax(0, 1fr) 272px;
   grid-template-areas: "ring narration" "timeline narration";
   gap: var(--space-3);
   min-height: 0;
@@ -139,6 +139,39 @@
 .arrow-wr { fill: var(--edge-wr); }
 .arrow-rw { fill: var(--edge-rw); }
 .arrow-order { fill: var(--edge-order); }
+
+/* Timeline panel: whole-history overview strip above the detailed timeline. */
+.history-timeline { display: flex; flex-direction: column; gap: var(--space-2); height: 100%; min-height: 0; }
+.history-detail { flex: 1; min-height: 0; }
+.overview { display: flex; flex-direction: column; gap: var(--space-1); }
+.overview-head { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.overview-title { font-size: var(--text-sm); font-weight: 650; white-space: nowrap; }
+.overview-caption { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.overview-actions { display: flex; gap: var(--space-3); white-space: nowrap; }
+.overview-plot { position: relative; height: 64px; touch-action: none; cursor: crosshair; user-select: none; }
+.overview-plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.overview-plot.is-pending {
+  border-radius: var(--radius-sm);
+  background: repeating-linear-gradient(90deg, var(--surface-2) 0 6px, var(--surface-1) 6px 12px);
+}
+.overview-empty { position: absolute; inset: 0; display: grid; place-items: center; }
+.overview-shade { position: absolute; top: 0; bottom: 16px; background: var(--surface-1); opacity: 0.6; pointer-events: none; }
+.overview-brush {
+  position: absolute;
+  top: 0;
+  bottom: 16px;
+  min-width: 2px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  cursor: grab;
+}
+.overview-brush:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: 2px; }
+.overview-handle { position: absolute; top: 50%; width: 6px; height: 20px; margin-top: -10px; border-radius: 2px; background: var(--accent); }
+.overview-handle.is-lo { left: -4px; }
+.overview-handle.is-hi { right: -4px; }
+.timeline-caption { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 120px; }
+.history-panel { height: 300px; padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-1); }
 
 .timeline { display: flex; flex-direction: column; height: 100%; }
 .timeline .panel-head { margin-bottom: var(--space-1); }
@@ -320,7 +353,10 @@
   .viewer-ring { min-height: 0; }
   .ring { flex: none; }
   .ring-svg { height: auto; max-height: 75vh; }
-  .viewer-timeline { height: 200px; }
+  .viewer-timeline { height: 330px; }
+  .overview-head { flex-wrap: wrap; row-gap: 0; }
+  .overview-caption { order: 3; flex-basis: 100%; }
+  .overview-actions { margin-left: auto; }
   .viewer-narration { overflow: visible; }
   .own-controls { grid-template-columns: 1fr; }
   .own-anomalies .viewer { height: auto; }
@@ -330,3 +366,6 @@
 @media (max-width: 480px) {
   .data-table.verdicts th[scope="row"] { white-space: normal; }
 }
+
+/* Benchmark page (src/bench/overview.tsx): the panel at its desktop size. */
+.bench-panel { width: 760px; height: 272px; }

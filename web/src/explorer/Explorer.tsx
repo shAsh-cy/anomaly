@@ -6,6 +6,7 @@ import { Verdicts } from "../components/Verdicts";
 import type { ExplorerState } from "../app/scenarios";
 import type { Scenario } from "../data/schemas";
 import { className, CycleViewer } from "./CycleViewer";
+import { HistoryTimeline } from "./HistoryTimeline";
 
 export interface ExplorerProps {
   state: ExplorerState;
@@ -130,6 +131,9 @@ function Stage(props: ExplorerProps): JSX.Element {
               <p>There is no witness cycle to show. The checker's verdict per model:</p>
               <Verdicts report={sc().report} />
             </EmptyState>
+            <div class="history-panel">
+              <HistoryTimeline source={sc().history} txns={[]} ops={new Map()} edge={undefined} />
+            </div>
           </div>
         )}
       </Match>
@@ -148,6 +152,7 @@ function Stage(props: ExplorerProps): JSX.Element {
                   props.onOpenRibbon();
                 }}
                 head={<ScenarioHead scenario={sc()} state={s} />}
+                history={sc().history}
               />
             )}
           </Show>

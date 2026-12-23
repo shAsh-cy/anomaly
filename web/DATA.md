@@ -64,10 +64,13 @@ entry is the default scenario shown on load. Curate 6 to 8.
 ```
 
 `anomaly` is the id of the anomaly to feature, or `null` for the first.
-The UI reads only the header and the operations the featured anomaly
-refers to (`TxnRef.invoke`, `TxnRef.complete` and `Justification.ops`),
-so the history can be the full run. Keep curated histories small (under
-about 200 KB) because they are parsed on the main thread.
+The main thread reads only the header and the operations the featured
+anomaly refers to (`TxnRef.invoke`, `TxnRef.complete` and
+`Justification.ops`). The timeline worker reads every operation's
+`index`, `process`, `session`, `type` and `time` for the whole-history
+overview strip (ADR 0030), so the history can be the full run. Keep
+curated histories small (under about 200 KB): the scenario file is
+fetched and validated on the main thread before the first render.
 
 ## `matrix.json`
 

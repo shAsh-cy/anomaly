@@ -1,104 +1,51 @@
 /**
- * Canvas timeline of the cycle's transactions: one lane per process or
- * session, invoke-to-completion bars, and tick marks for the operations the
- * selected edge's proof cites. A visually hidden list mirrors the canvas
- * for screen readers.
+ * Canvas timeline: one lane per process or session, invoke-to-completion
+ * bars, and tick marks for the operations the selected edge's proof cites.
+ * With a history model it draws the transactions in the window brushed on
+ * the overview strip (aggregated per pixel column when the window holds
+ * more than the cap); without one, or until the history is indexed, the
+ * anomaly's transactions. A visually hidden list mirrors the canvas for
+ * screen readers.
  */
 import { createEffect, createMemo, createSignal, For, type JSX, onCleanup, onMount, Show } from "solid-js";
 import type { Op, TxnRef, WitnessEdge } from "../gen/types";
 import { theme } from "../app/theme";
 import { formatNanos } from "../lib/format";
 import { Chip } from "../components/Chip";
-import { barsFrom, hitBar, type LaneMode, layoutTimeline, marksFrom, type TimelineLayout } from "./timeline";
+import { offset } from "../overview/brush";
+import { GUTTER, type HistoryModel, MAX_BARS, RIGHT_PAD } from "../overview/model";
+import type { WindowTxns } from "../overview/aggregate";
+import { barsFrom, hitBar, type LaneMode, layoutTimeline, marksFrom, type TimelineBarInput } from "./timeline";
+import { drawBars, drawBinned, readPalette } from "./timelineDraw";
 import { txnName } from "./narrate";
 
 export interface TimelineProps {
   txns: readonly TxnRef[];
   ops: ReadonlyMap<number, Op>;
   edge: WitnessEdge | undefined;
+  /** The whole history, when the overview strip is shown. */
+  model?: HistoryModel;
 }
 
-interface Palette {
-  ink: string;
-  ink2: string;
-  line: string;
-  bar: string;
-  barDim: string;
-  focus: string;
-  mark: string;
-  surface: string;
-}
+const AXIS = 22;
+const MIN_LANE = 12;
+const OUTCOMES: readonly (Op["type"] | null)[] = [null, "ok", "fail", "info"];
 
-function readPalette(el: Element): Palette {
-  const css = getComputedStyle(el);
-  const v = (name: string, fallback: string): string => css.getPropertyValue(name).trim() || fallback;
-  return {
-    ink: v("--ink-1", "#191919"),
-    ink2: v("--ink-2", "#555555"),
-    line: v("--line", "#d6d6d2"),
-    bar: v("--accent", "#1b64be"),
-    barDim: v("--surface-3", "#e5e5e1"),
-    focus: v("--focus", "#1b64be"),
-    mark: v("--edge-rw", "#e35f1b"),
-    surface: v("--surface-1", "#ffffff"),
-  };
-}
-
-function draw(ctx: CanvasRenderingContext2D, layout: TimelineLayout, involved: ReadonlySet<number>, p: Palette, w: number, h: number): void {
-  ctx.clearRect(0, 0, w, h);
-  ctx.font = "12px 'Inter Variable', system-ui, sans-serif";
-  ctx.textBaseline = "middle";
-  for (const lane of layout.lanes) {
-    ctx.fillStyle = p.ink2;
-    ctx.fillText(lane.label, 4, lane.y + lane.h / 2);
-    ctx.strokeStyle = p.line;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(84, Math.round(lane.y + lane.h) + 0.5);
-    ctx.lineTo(w - 4, Math.round(lane.y + lane.h) + 0.5);
-    ctx.stroke();
-  }
-  const axisY = layout.lanes.length === 0 ? 0 : (layout.lanes.at(-1)?.y ?? 0) + (layout.lanes.at(-1)?.h ?? 0);
-  ctx.fillStyle = p.ink2;
-  ctx.textAlign = "center";
-  for (const t of layout.ticks) {
-    ctx.fillText(t.label, Math.min(w - 30, Math.max(110, t.x)), axisY + 11);
-  }
-  ctx.textAlign = "left";
-  for (const b of layout.bars) {
-    const on = involved.has(b.txn);
-    ctx.fillStyle = on ? p.bar : p.barDim;
-    const width = Math.max(3, b.x1 - b.x0);
-    ctx.beginPath();
-    ctx.roundRect(b.x0, b.y, width, b.h, 4);
-    ctx.fill();
-    if (b.open) {
-      // Unknown completion: a dashed outline marks the open end.
-      ctx.setLineDash([4, 3]);
-      ctx.strokeStyle = p.ink2;
-      ctx.strokeRect(b.x1 - 12, b.y, 12, b.h);
-      ctx.setLineDash([]);
-    }
-    ctx.fillStyle = on ? p.surface : p.ink;
-    const label = `${txnName(b.txn)}${b.outcome !== null && b.outcome !== "ok" ? ` ${b.outcome}` : ""}`;
-    if (width > 36) ctx.fillText(label, b.x0 + 6, b.y + b.h / 2);
-    else ctx.fillText(label, b.x1 + 4, b.y + b.h / 2);
-  }
-  for (const m of layout.marks) {
-    ctx.strokeStyle = p.mark;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(m.x, m.y0);
-    ctx.lineTo(m.x, m.y1);
-    ctx.stroke();
-    ctx.fillStyle = p.mark;
-    ctx.beginPath();
-    ctx.moveTo(m.x - 5, m.y0);
-    ctx.lineTo(m.x + 5, m.y0);
-    ctx.lineTo(m.x, m.y0 + 6);
-    ctx.closePath();
-    ctx.fill();
-  }
+/** Window transactions as bar inputs; the anomaly's are named. Bounded by `MAX_BARS`. */
+export function windowBars(w: WindowTxns, byInvoke: ReadonlyMap<number, number>): TimelineBarInput[] {
+  return Array.from({ length: w.n }, (_, i) => {
+    const end = w.end[i] ?? NaN;
+    const id = w.invoke[i] ?? 0;
+    return {
+      id,
+      txn: byInvoke.get(id) ?? null,
+      process: w.process[i] ?? 0,
+      session: w.session[i] ?? 0,
+      start: w.start[i] ?? 0,
+      end: Number.isNaN(end) ? null : end,
+      outcome: OUTCOMES[w.outcome[i] ?? 0] ?? null,
+    };
+  });
 }
 
 export function Timeline(props: TimelineProps): JSX.Element {
@@ -108,14 +55,26 @@ export function Timeline(props: TimelineProps): JSX.Element {
   const [mode, setMode] = createSignal<LaneMode>("process");
   const [hover, setHover] = createSignal<{ x: number; y: number; text: string } | null>(null);
 
-  const bars = createMemo(() => barsFrom(props.txns, props.ops));
-  const layout = createMemo(() =>
-    layoutTimeline(bars(), marksFrom(props.edge?.proof.ops ?? [], props.txns, props.ops), {
+  const byInvoke = createMemo(() => new Map(props.txns.map((t) => [t.invoke, t.txn])));
+  const win = createMemo(() => props.model?.window() ?? null);
+  const origin = createMemo(() => props.model?.domain()?.lo);
+  const bars = createMemo(() => {
+    const w = win();
+    return w?.txns != null ? windowBars(w.txns, byInvoke()) : barsFrom(props.txns, props.ops);
+  });
+  const layout = createMemo(() => {
+    const w = win();
+    return layoutTimeline(w?.grid != null ? [] : bars(), marksFrom(props.edge?.proof.ops ?? [], props.txns, props.ops), {
       width: size().w,
       height: size().h,
       laneMode: mode(),
-    }),
-  );
+      domain: w === null ? undefined : [w.t0, w.t1],
+      origin: origin(),
+      axis: AXIS,
+      gutter: GUTTER,
+      minLane: MIN_LANE,
+    });
+  });
   const involved = createMemo(() => new Set(props.edge === undefined ? [] : [props.edge.from, props.edge.to]));
 
   onMount(() => {
@@ -131,36 +90,72 @@ export function Timeline(props: TimelineProps): JSX.Element {
   });
 
   createEffect(() => {
+    const { w, h } = size();
+    props.model?.setDetail({ bins: Math.max(1, w - GUTTER - RIGHT_PAD), maxLanes: Math.floor((h - AXIS) / MIN_LANE), by: mode() });
+  });
+
+  createEffect(() => {
     const l = layout();
     const inv = involved();
+    const w = win();
     theme();
-    const { w, h } = size();
+    const { w: cw, h } = size();
     if (canvas === undefined) return;
     const ctx = canvas.getContext("2d");
     if (ctx === null) return;
     const dpr = typeof devicePixelRatio === "number" ? devicePixelRatio : 1;
-    canvas.width = Math.round(w * dpr);
+    canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw(ctx, l, inv, readPalette(canvas), w, h);
+    ctx.clearRect(0, 0, cw, h);
+    const meta = props.model?.state();
+    if (w?.grid != null && meta?.kind === "ready") {
+      const ids = mode() === "process" ? meta.meta.processIds : meta.meta.sessionIds;
+      const x = (t: number): number => GUTTER + ((t - w.t0) / (w.t1 - w.t0)) * (cw - GUTTER - RIGHT_PAD);
+      const marks = witness().flatMap((b) =>
+        b.start !== null && b.txn !== null && b.start >= w.t0 && b.start <= w.t1 ? [{ x: x(b.start), txn: b.txn }] : [],
+      );
+      drawBinned(ctx, { grid: w.grid, mode: mode(), ids, layout: l, witness: marks }, canvas, cw, h, AXIS);
+      return;
+    }
+    drawBars(ctx, l, inv, readPalette(canvas), cw);
   });
 
-  const describe = (txn: number): string => {
-    const b = bars().find((x) => x.txn === txn);
-    if (b === undefined) return txnName(txn);
-    const lane = mode() === "process" ? `process ${b.process}` : `session ${b.session}`;
-    const start = b.start === null ? "unknown" : formatNanos(b.start);
-    const end = b.end === null ? "no completion recorded" : `${b.outcome ?? "done"} at ${formatNanos(b.end)}`;
-    return `${txnName(txn)} on ${lane}: invoked at ${start}, ${end}`;
+  const witness = createMemo(() => barsFrom(props.txns, props.ops));
+  const describe = (id: number): string => {
+    const b = bars().find((x) => x.id === id) ?? witness().find((x) => x.id === id);
+    if (b === undefined) return "transaction";
+    const name = b.txn === null ? `Transaction invoked at operation ${b.id}` : txnName(b.txn);
+    const lane = `process ${b.process}, session ${b.session}`;
+    const at = (t: number): string => (origin() === undefined ? formatNanos(t) : offset(t, origin() ?? 0));
+    const start = b.start === null ? "unknown" : at(b.start);
+    const end = b.end === null ? "no completion recorded" : `${b.outcome ?? "done"} at ${at(b.end)}`;
+    return `${name} on ${lane}: invoked at ${start}, ${end}`;
+  };
+
+  const caption = (): string => {
+    const w = win();
+    if (w === null) return "the anomaly's transactions, invoke to completion";
+    const range = `${offset(w.t0, origin() ?? w.t0)} to ${offset(w.t1, origin() ?? w.t0)}`;
+    return w.txns !== null
+      ? `${range}: ${w.txns.n.toLocaleString("en-US")} transactions`
+      : `${range}: over ${MAX_BARS.toLocaleString("en-US")} transactions, shown as operations per column; narrow the window to see each one`;
   };
 
   return (
-    <section class="timeline" aria-labelledby="timeline-title">
+    <section
+      class="timeline"
+      aria-labelledby="timeline-title"
+      data-window-ms={win()?.ms}
+      data-window={win() === null ? "none" : win()?.txns != null ? "transactions" : "aggregated"}
+    >
       <header class="panel-head">
         <h2 id="timeline-title" class="panel-title">
           Timeline
         </h2>
-        <span class="muted small">invoke to completion, client time</span>
+        <span class="muted small timeline-caption" aria-live="polite">
+          {caption()}
+        </span>
         <div class="panel-actions" role="group" aria-label="Lanes">
           <Chip pressed={mode() === "process"} onClick={() => setMode("process")}>
             by process
@@ -175,17 +170,17 @@ export function Timeline(props: TimelineProps): JSX.Element {
         ref={box}
         onMouseMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
-          const bar = hitBar(layout(), e.clientX - r.left, e.clientY - r.top);
-          setHover(bar === null ? null : { x: e.clientX - r.left, y: e.clientY - r.top, text: describe(bar.txn) });
+          const bar = win()?.grid != null ? null : hitBar(layout(), e.clientX - r.left, e.clientY - r.top);
+          setHover(bar === null ? null : { x: e.clientX - r.left, y: e.clientY - r.top, text: describe(bar.id) });
         }}
         onMouseLeave={() => setHover(null)}
       >
         <canvas
           ref={canvas}
           role="img"
-          aria-label={`Timeline of ${props.txns.length} transactions; highlighted: ${
-            props.edge === undefined ? "none" : `${txnName(props.edge.from)} and ${txnName(props.edge.to)}`
-          }`}
+          aria-label={`Timeline of ${win() === null ? props.txns.length : (win()?.txns?.n ?? "many")} transactions${
+            win() === null ? "" : " in the window"
+          }; highlighted: ${props.edge === undefined ? "none" : `${txnName(props.edge.from)} and ${txnName(props.edge.to)}`}`}
         />
         <Show when={hover()}>
           {(h) => (
@@ -196,7 +191,7 @@ export function Timeline(props: TimelineProps): JSX.Element {
         </Show>
       </div>
       <ul class="sr-only">
-        <For each={props.txns}>{(t) => <li>{describe(t.txn)}</li>}</For>
+        <For each={props.txns}>{(t) => <li>{describe(t.invoke)}</li>}</For>
       </ul>
     </section>
   );

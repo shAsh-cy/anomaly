@@ -43,7 +43,7 @@ describe("Explorer", () => {
       "T2 rw T3, predicate, rule H4-hi, dotted line",
     );
     expect(screen.getByText(/so T2 read absent, 11 or 12 and precedes T3/, { selector: ".step-text" })).toBeTruthy();
-    const canvas = container.querySelector("canvas");
+    const canvas = container.querySelector<HTMLCanvasElement>(".timeline-canvas canvas");
     if (canvas === null) throw new Error("no canvas");
     await waitFor(() => {
       expect(canvasCalls(canvas).some((c) => c.startsWith("fillText(T2"))).toBe(true);

@@ -2,17 +2,25 @@ import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import CheckOwnView, { mb, progressInfo } from "./CheckOwn";
 import type { WorkerLike } from "../worker/client";
-import type { FromWorker, ToWorker } from "../worker/protocol";
+import type { CheckRequest, FromWorker, StartRequest, ToWorker } from "../worker/protocol";
 import { SCENARIOS } from "../test/fixtures";
 import { currentToasts } from "../components/Toast";
 
+const READY: FromWorker = {
+  type: "ready",
+  startup: { compileMs: 30, instantiateMs: 5, totalMs: 35, compiled: true },
+  module: {},
+};
+
 class FakeWorker implements WorkerLike {
-  sent: ToWorker[] = [];
+  sent: CheckRequest[] = [];
+  starts: StartRequest[] = [];
   terminated = false;
   onmessage: ((event: MessageEvent<FromWorker>) => void) | null = null;
   onerror: ((event: ErrorEvent) => void) | null = null;
   postMessage(msg: ToWorker): void {
-    this.sent.push(msg);
+    if (msg.type === "check") this.sent.push(msg);
+    else this.starts.push(msg);
   }
   terminate(): void {
     this.terminated = true;
@@ -51,6 +59,7 @@ function mount(maxBytes = 1000) {
 
 const result = (over: Partial<typeof SCENARIOS.miss.report> = {}) => ({
   report: { ...SCENARIOS.miss.report, ...over },
+  timing: { checkMs: 12.5, checkNumber: 1 },
   tables: ["t0"],
   ops: [],
 });
@@ -64,7 +73,10 @@ describe("Check your own view", () => {
 
   it("walks loading, reading progress, checking and anomalies found", () => {
     const v = mount();
-    v.worker().emit({ type: "ready" });
+    expect(screen.getByText("Starting the checker")).toBeTruthy();
+    expect(v.worker().starts).toEqual([{ type: "start", module: null }]);
+    v.worker().emit(READY);
+    expect(screen.getByText(/Checker ready: compiled and started in 35 ms/)).toBeTruthy();
     v.choose("h.jsonl", 10);
     expect(v.state()).toBe("loading");
     const req = v.worker().sent[0];
@@ -78,6 +90,9 @@ describe("Check your own view", () => {
     v.worker().emit({ type: "result", id: req.id, result: result() });
     expect(v.state()).toBe("anomalies");
     expect(screen.getByText(/1 anomaly found in h\.jsonl/)).toBeTruthy();
+    const timing = v.container.querySelector(".own-timing");
+    expect(timing?.textContent).toBe("Checked in 13 ms in this tab (first check since the checker started).");
+    expect(timing?.getAttribute("data-check-ms")).toBe("12.5");
     expect(v.container.querySelectorAll(".ring-edge")).toHaveLength(2);
     fireEvent.click(screen.getByText("1. G-single-predicate"));
     expect(screen.getAllByText("snapshot-isolation", { selector: ".mono" }).length).toBeGreaterThan(0);
@@ -141,7 +156,7 @@ describe("Check your own view", () => {
 
   it("reports a crash during a check as an error", () => {
     const v = mount();
-    v.worker().emit({ type: "ready" });
+    v.worker().emit(READY);
     v.choose("a.jsonl", 1);
     v.worker().onerror?.(new ErrorEvent("error", { message: "out of memory" }));
     expect(screen.getByText("out of memory")).toBeTruthy();

@@ -55,6 +55,12 @@ function devCsp(): Plugin {
   };
 }
 
+/**
+ * The benchmark page (bench/overview.html) is built only for `make
+ * bench-ui`, which sets ANOMALY_BENCH_PAGES=1.
+ */
+const benchPages = process.env.ANOMALY_BENCH_PAGES === "1";
+
 export default defineConfig({
   plugins: [solid(), fixtureData(), devCsp()],
   appType: "mpa",
@@ -64,5 +70,11 @@ export default defineConfig({
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
     sourcemap: false,
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, "index.html"),
+        ...(benchPages ? { overview: resolve(__dirname, "bench/overview.html") } : {}),
+      },
+    },
   },
 });
