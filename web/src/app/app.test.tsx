@@ -45,6 +45,7 @@ describe("theme", () => {
 
 describe("media", () => {
   it("follows a media query and is false without matchMedia", () => {
+    vi.stubGlobal("matchMedia", undefined);
     expect(mediaSignal("(min-width: 1px)")()).toBe(false);
     let listener: ((e: { matches: boolean }) => void) | undefined;
     vi.stubGlobal("matchMedia", () => ({

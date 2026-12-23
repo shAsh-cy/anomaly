@@ -11,6 +11,7 @@
   },
   "devDependencies": {
     "wrangler": "^4",
-    "@cloudflare/workers-types": "^4"
+    "@cloudflare/workers-types": "^4",
+    "@types/node": "^26"
   }
 }

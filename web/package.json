@@ -19,7 +19,7 @@
   "devDependencies": {
     "@playwright/test": "^1",
     "@solidjs/testing-library": "^0.8",
-    "jsdom": "^26",
+    "jsdom": "^31",
     "vite": "^7",
     "vite-plugin-solid": "^2"
   }
