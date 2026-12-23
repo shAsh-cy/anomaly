@@ -2,7 +2,103 @@
 
 Updated at every gate so an interrupted session can resume from here.
 
-## Fix 1 (2026-12-15, in progress)
+## Fix 1 paused (2026-12-24)
+
+Fix 1 stopped part way. `main` holds the first build plus Phase A. No
+Phase B branch is merged.
+
+### Phases
+
+- Phase A: done, on `main` (preflight, incident fixes, history format 2,
+  group rotation in the generator).
+- Phase B: work committed on five branches, none merged. Whether each
+  item of its brief is complete was not checked at the pause.
+- Phase C: not started (integration, evidence, experiments, planted
+  table, benchmarks, UI review, public-text review, fresh-clone `make
+  full`, `docs/FIX_REPORT_1.md`).
+
+### Unmerged Phase B branches
+
+Commits are counted from the merge base with `main`.
+
+| Item | Local branch | Push name | Tip | Commits | Content |
+| --- | --- | --- | --- | --- | --- |
+| X1 | `worktree-agent-ad7d6521e57622749` | `wip/fix1-x1` | fa9def7 | 3 | Elle built at a pinned commit, run in long-lived JVMs, reference corpus and differential; the tip is an unverified WIP commit |
+| X2 | `worktree-agent-a99d29f7ab603c7e4` | `wip/fix1-x2` | 9aabb53 | 9 | Checker soundness fixes (ADR 0015 to 0017), syntactic gate set, `oracle_diff` fuzz target, completeness by cause |
+| X3 | `worktree-agent-a569fe065fdb0c158` | `wip/fix1-x3` | e013eb7 | 8 | Skew workload profile for C2, weights in the adapters, decisions for planted bugs B4 and B7 |
+| X4 | `worktree-agent-a878604254db1646a` | `wip/fix1-x4` | b85f06e | 5 | WASM start-up measured apart from check time, whole-history overview strip |
+| X5 | `worktree-agent-a21234ea287edc62a` | `wip/fix1-x5` | cc73f51 | 4 | Benchmarks behind a quiet-host guard, host load in the report, soak process cleanup |
+
+### Open P0 on `main`: false positives fixed only on X2
+
+The soundness review of 2026-12-15 found false positives that are fixed
+on X2 (ADR 0015 and 0016) and still present on `main`. At the pause the
+`main` checker at cee750a was run on the review histories
+(`fuzz/regressions/review-*.jsonl` on X2; `anomaly check FILE`):
+
+| History | `main` reports | Correct, per X2's tests |
+| --- | --- | --- |
+| `review-sum-bit-of-another-group` | inconsistent at all eight models | consistent at all eight |
+| `review-sum-shared-weight-carry` | inconsistent at all eight models | consistent at all eight |
+| `review-sum-popcount-with-shared-weights` | inconsistent from snapshot isolation up | consistent at all eight |
+| `review-sum-dirty-insert-of-another-group` | inconsistent at all eight models | consistent at read-uncommitted |
+| `review-dirty-insert-of-another-group` | inconsistent at all eight models | consistent at read-uncommitted |
+
+The 0 violations of the C1 gate hold for the sets it enumerates, which
+do not contain these shapes. Until X2 is merged, do not rely on an
+`aggregate-mismatch`, `predicate-mismatch` or `internal-predicate`
+finding from `main` without checking the history by hand.
+
+### Where the published numbers come from
+
+The evidence and the README numbers come from the first build at 757620f,
+the commit whose fresh clone passed `make full`. Since then only the
+format version in the header line of 24 history files under `evidence/`
+changed (1 to 2, commit 6fc75f5); no figure was regenerated. They do not
+describe Phase A or any Phase B branch. The new evidence files on X1 are
+unverified and must not be quoted.
+
+### State at the pause
+
+- `make check` on `main` at cee750a: exit 0 in 12 min 45 s (2026-12-23
+  19:22:54 to 19:35:39 UTC, load average 7 to 13 on 6 CPUs from other
+  work on the host). The commits after it change only `SECURITY.md` and
+  this file. The differential stage on `main` compares with adya only.
+- `make full` was not run, and no gate was run on the branches at the
+  pause.
+- History audit (commit messages, tracked files, `gitleaks git`) passed
+  on `main` and on all five branches.
+- No agent, background shell, test cluster, wrangler or workerd process
+  of this project was running, before or after `make check`.
+- Nothing was pushed.
+
+### Resume steps
+
+1. Read this section, then `FIX_PROMPT_1.md` sections 3 to 5. Run
+   `scripts/procs-check.sh` and `make check` on `main`.
+2. X1, in its worktree under `.claude/worktrees/` (or a checkout of
+   `wip/fix1-x1`): `git rm -r evidence/differential/.scratch` (left by an
+   interrupted run) and ignore that directory. Run `tools/oracles/install-elle.sh`
+   (the jar is already in `~/.local/opt/elle-cli/`), then `make check`.
+   Regenerate `evidence/oracles/elle-reference.json` and
+   `evidence/differential/results.json`, check the disagreements in
+   `docs/ORACLES.md`, and replace the WIP commit with reviewed commits.
+3. Check each branch against its items in `FIX_PROMPT_1.md` section 3 and
+   finish what is missing. X2 comes first: it closes the P0 above.
+4. Integrate in the order X2, X3, X1, X5, X4: rebase the branch on
+   `main`, fast-forward `main`, run `make check`, then take the next one.
+   A trial merge in this order on 2026-12-23 conflicted only at X5, in
+   `crates/anomaly-cli/src/cli.rs` and `crates/anomaly-cli/src/main.rs`.
+   X1, X2 and X5 start at 4bd100a, before the last three commits of
+   Phase A.
+5. With every agent stopped and the host quiet (the guard on X5 waits for
+   a 1-minute load below 1.0): `scripts/gen/evidence.sh all` (includes
+   the planted-bug table and C2 with both profiles), then
+   `scripts/gate/bench.sh full` and `make bench-ui`.
+6. UI review round, public-text review, `make full` in a fresh clone, then
+   `docs/FIX_REPORT_1.md` and this file.
+
+## Fix 1 (2026-12-15, paused 2026-12-24)
 
 First fix iteration. Goals G1 to G9: Elle as a working oracle, a
 soundness gate that would have caught both fuzzing bugs, completeness by
