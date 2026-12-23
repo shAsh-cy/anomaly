@@ -1,0 +1,2989 @@
+{
+  "cases": [
+    {
+      "agree": false,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 8,
+        "imported_ops": 8,
+        "verdict": "valid"
+      },
+      "case": "paper-example",
+      "category": "Anomaly completeness: unobserved append position (ADR 0010)",
+      "elle_pinned": {
+        "anomaly_types": [
+          "G-single-item"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G-single-item"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "forward-consistent-view",
+          "serializable",
+          "snapshot-isolation",
+          "strong-serializable",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G-single-item"
+        ],
+        "not": [
+          "consistent-view",
+          "repeatable-read"
+        ],
+        "valid": "invalid"
+      },
+      "file": "paper-example.edn",
+      "model": "strict-serializable",
+      "note": "Elle's G-single-item cycle orders [:append 256 3] (index 7) after 4; no read observes 3",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-committed"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": false,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 10,
+        "imported_ops": 10,
+        "verdict": "valid"
+      },
+      "case": "list-append-gh-30",
+      "category": "Anomaly completeness: unobserved append position (ADR 0010)",
+      "elle_pinned": {
+        "anomaly_types": [
+          "G2-item"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G2-item"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "serializable",
+          "strong-serializable",
+          "strong-session-serializable"
+        ],
+        "anomaly_types": [
+          "G2-item"
+        ],
+        "not": [
+          "repeatable-read"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-gh-30.edn",
+      "model": "serializable",
+      "note": "write skew through empty reads of keys 3 and 4; no read observes any append",
+      "per_model": null
+    },
+    {
+      "agree": false,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 0,
+        "imported_ops": 0,
+        "verdict": "valid"
+      },
+      "case": "list-append-valid-empty",
+      "category": "elle-behaviour: unknown on an empty transaction graph",
+      "elle_pinned": {
+        "anomaly_types": [
+          "empty-transaction-graph"
+        ],
+        "note": "",
+        "status": "unknown"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "empty-transaction-graph"
+        ],
+        "note": "",
+        "status": "unknown"
+      },
+      "expected": {
+        "also_not": [],
+        "anomaly_types": [
+          "empty-transaction-graph"
+        ],
+        "not": [],
+        "valid": "unknown"
+      },
+      "file": "list-append-valid-empty.json",
+      "model": "strict-serializable",
+      "note": "elle-cli expects :unknown (empty-transaction-graph: no dependency edges)",
+      "per_model": null
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 4,
+        "imported_ops": 4,
+        "verdict": "valid"
+      },
+      "case": "list-append-valid-single-append-read",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "expected": {
+        "also_not": null,
+        "anomaly_types": null,
+        "not": null,
+        "valid": "valid"
+      },
+      "file": "list-append-valid-single-append-read.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 4,
+        "imported_ops": 4,
+        "verdict": "valid"
+      },
+      "case": "list-append-valid-multiple-appends",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "expected": {
+        "also_not": null,
+        "anomaly_types": null,
+        "not": null,
+        "valid": "valid"
+      },
+      "file": "list-append-valid-multiple-appends.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 6,
+        "imported_ops": 6,
+        "verdict": "valid"
+      },
+      "case": "list-append-valid-different-keys",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "expected": {
+        "also_not": null,
+        "anomaly_types": null,
+        "not": null,
+        "valid": "valid"
+      },
+      "file": "list-append-valid-different-keys.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": false,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 2,
+        "imported_ops": 2,
+        "verdict": "valid"
+      },
+      "case": "list-append-valid-read-empty",
+      "category": "elle-behaviour: unknown on an empty transaction graph",
+      "elle_pinned": {
+        "anomaly_types": [
+          "empty-transaction-graph"
+        ],
+        "note": "",
+        "status": "unknown"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "empty-transaction-graph"
+        ],
+        "note": "",
+        "status": "unknown"
+      },
+      "expected": {
+        "also_not": [],
+        "anomaly_types": [
+          "empty-transaction-graph"
+        ],
+        "not": [],
+        "valid": "unknown"
+      },
+      "file": "list-append-valid-read-empty.json",
+      "model": "strict-serializable",
+      "note": "elle-cli expects :unknown (empty-transaction-graph: no dependency edges)",
+      "per_model": null
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 4,
+        "imported_ops": 4,
+        "verdict": "valid"
+      },
+      "case": "list-append-valid-append-only",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "expected": {
+        "also_not": null,
+        "anomaly_types": null,
+        "not": null,
+        "valid": "valid"
+      },
+      "file": "list-append-valid-append-only.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 6,
+        "imported_ops": 6,
+        "verdict": "valid"
+      },
+      "case": "list-append-valid-multiple-processes",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "expected": {
+        "also_not": null,
+        "anomaly_types": null,
+        "not": null,
+        "valid": "valid"
+      },
+      "file": "list-append-valid-multiple-processes.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [
+          "G0",
+          "G1c"
+        ],
+        "error": null,
+        "file_ops": 6,
+        "imported_ops": 6,
+        "verdict": "invalid"
+      },
+      "case": "list-append-anomaly-g0-cycle",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [
+          "G0"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G0"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "consistent-view",
+          "cursor-stability",
+          "forward-consistent-view",
+          "monotonic-atomic-view",
+          "monotonic-snapshot-read",
+          "monotonic-view",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "read-atomic",
+          "read-committed",
+          "repeatable-read",
+          "serializable",
+          "snapshot-isolation",
+          "strong-read-committed",
+          "strong-read-uncommitted",
+          "strong-serializable",
+          "strong-session-read-committed",
+          "strong-session-read-uncommitted",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G0"
+        ],
+        "not": [
+          "read-uncommitted"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-g0-cycle.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": false,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 6,
+        "imported_ops": 6,
+        "verdict": "valid"
+      },
+      "case": "list-append-anomaly-g1b-intermediate-read",
+      "category": "Anomaly completeness: unobserved append position (ADR 0010)",
+      "elle_pinned": {
+        "anomaly_types": [
+          "G-single-item-realtime"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G-single-item-realtime"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "strong-serializable"
+        ],
+        "anomaly_types": [
+          "G-single-item-realtime"
+        ],
+        "not": [
+          "strong-snapshot-isolation"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-g1b-intermediate-read.json",
+      "model": "strict-serializable",
+      "note": "Elle reports G-single-item-realtime: the read of [1] after [:append 1 2] completed; append 2 is never read",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [
+          "G1c"
+        ],
+        "error": null,
+        "file_ops": 6,
+        "imported_ops": 6,
+        "verdict": "invalid"
+      },
+      "case": "list-append-anomaly-g1c-circular-information-flow",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [
+          "G1c"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G1c"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "consistent-view",
+          "cursor-stability",
+          "forward-consistent-view",
+          "monotonic-atomic-view",
+          "monotonic-snapshot-read",
+          "monotonic-view",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "read-atomic",
+          "repeatable-read",
+          "serializable",
+          "snapshot-isolation",
+          "strong-read-committed",
+          "strong-serializable",
+          "strong-session-read-committed",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G1c"
+        ],
+        "not": [
+          "read-committed"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-g1c-circular-information-flow.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": false,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 6,
+        "imported_ops": 6,
+        "verdict": "valid"
+      },
+      "case": "list-append-anomaly-g-single-item",
+      "category": "Anomaly completeness: unobserved append position (ADR 0010)",
+      "elle_pinned": {
+        "anomaly_types": [
+          "G-single-item"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G-single-item"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "forward-consistent-view",
+          "serializable",
+          "snapshot-isolation",
+          "strong-serializable",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G-single-item"
+        ],
+        "not": [
+          "consistent-view",
+          "repeatable-read"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-g-single-item.json",
+      "model": "strict-serializable",
+      "note": "the anti-dependency targets [:append 2 1], which no read observes",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-committed"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": false,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 4,
+        "imported_ops": 4,
+        "verdict": "valid"
+      },
+      "case": "list-append-anomaly-g2-item",
+      "category": "Anomaly completeness: unobserved append position (ADR 0010)",
+      "elle_pinned": {
+        "anomaly_types": [
+          "G2-item",
+          "strong-snapshot-isolation-cycle-exists"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G2-item",
+          "strong-snapshot-isolation-cycle-exists"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "serializable",
+          "strong-serializable",
+          "strong-session-serializable"
+        ],
+        "anomaly_types": [
+          "G2-item",
+          "strong-snapshot-isolation-cycle-exists"
+        ],
+        "not": [
+          "repeatable-read",
+          "strong-snapshot-isolation"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-g2-item.json",
+      "model": "strict-serializable",
+      "note": "no read observes either append; with a final read of both keys Anomaly reports serializable violated",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-committed"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [
+          "incompatible-order"
+        ],
+        "error": null,
+        "file_ops": 10,
+        "imported_ops": 10,
+        "verdict": "invalid"
+      },
+      "case": "list-append-anomaly-incompatible-order",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [
+          "G1c-realtime",
+          "incompatible-order",
+          "strong-PL-1-cycle-exists"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G1c-realtime",
+          "incompatible-order",
+          "strong-PL-1-cycle-exists"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "consistent-view",
+          "cursor-stability",
+          "forward-consistent-view",
+          "monotonic-atomic-view",
+          "monotonic-snapshot-read",
+          "monotonic-view",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "read-atomic",
+          "repeatable-read",
+          "serializable",
+          "snapshot-isolation",
+          "strong-read-committed",
+          "strong-serializable",
+          "strong-session-read-committed",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G1c-realtime",
+          "incompatible-order",
+          "strong-PL-1-cycle-exists"
+        ],
+        "not": [
+          "read-committed",
+          "strong-read-uncommitted"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-incompatible-order.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": false,
+          "anomaly": "invalid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": false,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 6,
+        "imported_ops": 6,
+        "verdict": "valid"
+      },
+      "case": "list-append-anomaly-lost-update",
+      "category": "Anomaly completeness: unobserved append position (ADR 0010)",
+      "elle_pinned": {
+        "anomaly_types": [
+          "G2-item",
+          "lost-update"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G2-item",
+          "lost-update"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "consistent-view",
+          "forward-consistent-view",
+          "parallel-snapshot-isolation",
+          "repeatable-read",
+          "serializable",
+          "snapshot-isolation",
+          "strong-serializable",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G2-item",
+          "lost-update"
+        ],
+        "not": [
+          "cursor-stability",
+          "update-atomic"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-lost-update.json",
+      "model": "strict-serializable",
+      "note": "the two conflicting appends 1 and 2 are never read",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-committed"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [
+          "G1a"
+        ],
+        "error": null,
+        "file_ops": 6,
+        "imported_ops": 6,
+        "verdict": "invalid"
+      },
+      "case": "list-append-anomaly-dirty-update",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "no verdict within 20 s",
+        "status": "timeout"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G1a",
+          "dirty-update"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "consistent-view",
+          "cursor-stability",
+          "forward-consistent-view",
+          "monotonic-atomic-view",
+          "monotonic-snapshot-read",
+          "monotonic-view",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "read-atomic",
+          "repeatable-read",
+          "serializable",
+          "snapshot-isolation",
+          "strong-read-committed",
+          "strong-serializable",
+          "strong-session-read-committed",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G1a",
+          "dirty-update"
+        ],
+        "not": [
+          "read-committed"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-dirty-update.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [
+          "internal"
+        ],
+        "error": null,
+        "file_ops": 2,
+        "imported_ops": 2,
+        "verdict": "invalid"
+      },
+      "case": "list-append-anomaly-future-read",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [
+          "empty-transaction-graph",
+          "future-read"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "empty-transaction-graph",
+          "future-read"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "consistent-view",
+          "cursor-stability",
+          "forward-consistent-view",
+          "monotonic-atomic-view",
+          "monotonic-snapshot-read",
+          "monotonic-view",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "read-atomic",
+          "repeatable-read",
+          "serializable",
+          "snapshot-isolation",
+          "strong-read-committed",
+          "strong-serializable",
+          "strong-session-read-committed",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "empty-transaction-graph",
+          "future-read"
+        ],
+        "not": [
+          "read-committed"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-future-read.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": false,
+          "anomaly": "invalid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [
+          "duplicate-element"
+        ],
+        "error": null,
+        "file_ops": 4,
+        "imported_ops": 4,
+        "verdict": "invalid"
+      },
+      "case": "list-append-anomaly-duplicate-elements",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [
+          "duplicate-elements"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "duplicate-elements"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "consistent-view",
+          "cursor-stability",
+          "forward-consistent-view",
+          "monotonic-atomic-view",
+          "monotonic-snapshot-read",
+          "monotonic-view",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "read-atomic",
+          "read-committed",
+          "repeatable-read",
+          "serializable",
+          "snapshot-isolation",
+          "strong-read-committed",
+          "strong-read-uncommitted",
+          "strong-serializable",
+          "strong-session-read-committed",
+          "strong-session-read-uncommitted",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "duplicate-elements"
+        ],
+        "not": [
+          "read-uncommitted"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-duplicate-elements.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [
+          "G1a"
+        ],
+        "error": null,
+        "file_ops": 4,
+        "imported_ops": 4,
+        "verdict": "invalid"
+      },
+      "case": "list-append-anomaly-g1a-aborted-read",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "no verdict within 20 s",
+        "status": "timeout"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G1a",
+          "empty-transaction-graph"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "consistent-view",
+          "cursor-stability",
+          "forward-consistent-view",
+          "monotonic-atomic-view",
+          "monotonic-snapshot-read",
+          "monotonic-view",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "read-atomic",
+          "repeatable-read",
+          "serializable",
+          "snapshot-isolation",
+          "strong-read-committed",
+          "strong-serializable",
+          "strong-session-read-committed",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G1a",
+          "empty-transaction-graph"
+        ],
+        "not": [
+          "read-committed"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-g1a-aborted-read.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [
+          "G-single",
+          "G1b"
+        ],
+        "error": null,
+        "file_ops": 4,
+        "imported_ops": 4,
+        "verdict": "invalid"
+      },
+      "case": "list-append-anomaly-internal",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "no verdict within 20 s",
+        "status": "timeout"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G-single-item",
+          "G1b",
+          "internal"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "consistent-view",
+          "cursor-stability",
+          "forward-consistent-view",
+          "monotonic-atomic-view",
+          "monotonic-snapshot-read",
+          "monotonic-view",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "read-atomic",
+          "repeatable-read",
+          "serializable",
+          "snapshot-isolation",
+          "strong-read-committed",
+          "strong-serializable",
+          "strong-session-read-committed",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G-single-item",
+          "G1b",
+          "internal"
+        ],
+        "not": [
+          "read-committed"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-internal.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [
+          "G-single",
+          "G1b"
+        ],
+        "error": null,
+        "file_ops": 6,
+        "imported_ops": 6,
+        "verdict": "invalid"
+      },
+      "case": "list-append-anomaly-partial-read-diff-processes",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "no verdict within 20 s",
+        "status": "timeout"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G-single-item",
+          "G1b"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "consistent-view",
+          "cursor-stability",
+          "forward-consistent-view",
+          "monotonic-atomic-view",
+          "monotonic-snapshot-read",
+          "monotonic-view",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "read-atomic",
+          "repeatable-read",
+          "serializable",
+          "snapshot-isolation",
+          "strong-read-committed",
+          "strong-serializable",
+          "strong-session-read-committed",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G-single-item",
+          "G1b"
+        ],
+        "not": [
+          "read-committed"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-partial-read-diff-processes.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [
+          "G-single",
+          "G1b"
+        ],
+        "error": null,
+        "file_ops": 4,
+        "imported_ops": 4,
+        "verdict": "invalid"
+      },
+      "case": "list-append-anomaly-partial-read-single-txn",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "no verdict within 20 s",
+        "status": "timeout"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G-single-item",
+          "G1b",
+          "internal"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "consistent-view",
+          "cursor-stability",
+          "forward-consistent-view",
+          "monotonic-atomic-view",
+          "monotonic-snapshot-read",
+          "monotonic-view",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "read-atomic",
+          "repeatable-read",
+          "serializable",
+          "snapshot-isolation",
+          "strong-read-committed",
+          "strong-serializable",
+          "strong-session-read-committed",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G-single-item",
+          "G1b",
+          "internal"
+        ],
+        "not": [
+          "read-committed"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-partial-read-single-txn.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [
+          "G1b"
+        ],
+        "error": null,
+        "file_ops": 4,
+        "imported_ops": 4,
+        "verdict": "invalid"
+      },
+      "case": "list-append-anomaly-append-too-many-partial-read",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [
+          "G-single-item",
+          "G1b"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G-single-item",
+          "G1b"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "consistent-view",
+          "cursor-stability",
+          "forward-consistent-view",
+          "monotonic-atomic-view",
+          "monotonic-snapshot-read",
+          "monotonic-view",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "read-atomic",
+          "repeatable-read",
+          "serializable",
+          "snapshot-isolation",
+          "strong-read-committed",
+          "strong-serializable",
+          "strong-session-read-committed",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G-single-item",
+          "G1b"
+        ],
+        "not": [
+          "read-committed"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-append-too-many-partial-read.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [
+          "G-single",
+          "G1b"
+        ],
+        "error": null,
+        "file_ops": 6,
+        "imported_ops": 6,
+        "verdict": "invalid"
+      },
+      "case": "list-append-anomaly-append-too-many-partial-read-ext",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "no verdict within 20 s",
+        "status": "timeout"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G-single-item",
+          "G1b"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "consistent-view",
+          "cursor-stability",
+          "forward-consistent-view",
+          "monotonic-atomic-view",
+          "monotonic-snapshot-read",
+          "monotonic-view",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "read-atomic",
+          "repeatable-read",
+          "serializable",
+          "snapshot-isolation",
+          "strong-read-committed",
+          "strong-serializable",
+          "strong-session-read-committed",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G-single-item",
+          "G1b"
+        ],
+        "not": [
+          "read-committed"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-append-too-many-partial-read-ext.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [
+          "G-single"
+        ],
+        "error": null,
+        "file_ops": 6,
+        "imported_ops": 6,
+        "verdict": "invalid"
+      },
+      "case": "list-append-anomaly-partial-read-twice",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [
+          "G-single-item",
+          "internal"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G-single-item",
+          "internal"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "forward-consistent-view",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "serializable",
+          "snapshot-isolation",
+          "strong-serializable",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G-single-item",
+          "internal"
+        ],
+        "not": [
+          "consistent-view",
+          "read-atomic",
+          "repeatable-read"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-anomaly-partial-read-twice.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": false,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 4,
+        "imported_ops": 4,
+        "verdict": "valid"
+      },
+      "case": "list-append-internal-unknown-prefix",
+      "category": "Anomaly completeness: unobserved append position (ADR 0010)",
+      "elle_pinned": {
+        "anomaly_types": [
+          "internal"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "internal"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "serializable",
+          "snapshot-isolation",
+          "strong-serializable",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic"
+        ],
+        "anomaly_types": [
+          "internal"
+        ],
+        "not": [
+          "read-atomic"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-internal-unknown-prefix.json",
+      "model": "strict-serializable",
+      "note": "the transaction appends 2 then reads [1]; append 2 is never read, so Anomaly allows that it found no row",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": false,
+          "anomaly": "valid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [
+          "G1a"
+        ],
+        "error": null,
+        "file_ops": 24,
+        "imported_ops": 24,
+        "verdict": "invalid"
+      },
+      "case": "list-append-dirty-update-info-fail",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "no verdict within 20 s",
+        "status": "timeout"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G1a",
+          "dirty-update"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "causal-cerone",
+          "consistent-view",
+          "cursor-stability",
+          "forward-consistent-view",
+          "monotonic-atomic-view",
+          "monotonic-snapshot-read",
+          "monotonic-view",
+          "parallel-snapshot-isolation",
+          "prefix",
+          "read-atomic",
+          "repeatable-read",
+          "serializable",
+          "snapshot-isolation",
+          "strong-read-committed",
+          "strong-serializable",
+          "strong-session-read-committed",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-atomic",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G1a",
+          "dirty-update"
+        ],
+        "not": [
+          "read-committed"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-dirty-update-info-fail.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "invalid",
+          "elle": "invalid",
+          "model": "strict-serializable"
+        }
+      ]
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 8,
+        "imported_ops": 8,
+        "verdict": "valid"
+      },
+      "case": "list-append-model-read-uncommitted",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "expected": {
+        "also_not": null,
+        "anomaly_types": null,
+        "not": null,
+        "valid": "valid"
+      },
+      "file": "list-append-model-read-uncommitted.json",
+      "model": "read-uncommitted",
+      "note": "",
+      "per_model": null
+    },
+    {
+      "agree": false,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 8,
+        "imported_ops": 8,
+        "verdict": "valid"
+      },
+      "case": "list-append-model-snapshot-isolation",
+      "category": "Anomaly completeness: unobserved append position (ADR 0010)",
+      "elle_pinned": {
+        "anomaly_types": [
+          "G-single-item"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [
+          "G-single-item"
+        ],
+        "note": "",
+        "status": "invalid"
+      },
+      "expected": {
+        "also_not": [
+          "forward-consistent-view",
+          "serializable",
+          "snapshot-isolation",
+          "strong-serializable",
+          "strong-session-serializable",
+          "strong-session-snapshot-isolation",
+          "strong-snapshot-isolation",
+          "update-serializable"
+        ],
+        "anomaly_types": [
+          "G-single-item"
+        ],
+        "not": [
+          "consistent-view",
+          "repeatable-read"
+        ],
+        "valid": "invalid"
+      },
+      "file": "list-append-model-snapshot-isolation.json",
+      "model": "snapshot-isolation",
+      "note": "the same history as paper-example (JSON); [:append 256 3] is never read",
+      "per_model": null
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 8,
+        "imported_ops": 8,
+        "verdict": "valid"
+      },
+      "case": "list-append-model-read-committed",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "expected": {
+        "also_not": null,
+        "anomaly_types": null,
+        "not": null,
+        "valid": "valid"
+      },
+      "file": "list-append-model-read-committed.json",
+      "model": "read-committed",
+      "note": "",
+      "per_model": null
+    },
+    {
+      "agree": true,
+      "anomaly": {
+        "classes": [],
+        "error": null,
+        "file_ops": 4,
+        "imported_ops": 4,
+        "verdict": "valid"
+      },
+      "case": "list-append-valid-info-read",
+      "category": "agree",
+      "elle_pinned": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "elle_pinned_without_index": {
+        "anomaly_types": [],
+        "note": "",
+        "status": "valid"
+      },
+      "expected": {
+        "also_not": null,
+        "anomaly_types": null,
+        "not": null,
+        "valid": "valid"
+      },
+      "file": "list-append-valid-info-read.json",
+      "model": "strict-serializable",
+      "note": "",
+      "per_model": [
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-uncommitted"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "read-committed"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "repeatable-read"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-snapshot-isolation"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strong-session-serializable"
+        },
+        {
+          "agree": true,
+          "anomaly": "valid",
+          "elle": "valid",
+          "model": "strict-serializable"
+        }
+      ]
+    }
+  ],
+  "corpus": "elle-cli test/test-data and test/elle_cli/elle_cli_test.clj at the commit below",
+  "elle": "elle-cli commit e63ee8036a9d94fd33a440c90d7855b1d702e460",
+  "elle_config": {
+    "cycle_search_timeout_ms": 1000,
+    "heap": "1g",
+    "jvm_flags": [
+      "-XX:+ExitOnOutOfMemoryError",
+      "-XX:+UseSerialGC",
+      "-Djava.awt.headless=true"
+    ],
+    "timeout_s": 20
+  },
+  "generated_by": "anomaly elle-reference --timeout 20",
+  "out_of_scope": [
+    {
+      "cases": 28,
+      "model": "rw-register"
+    },
+    {
+      "cases": 7,
+      "model": "cas-register"
+    },
+    {
+      "cases": 4,
+      "model": "bank"
+    },
+    {
+      "cases": 4,
+      "model": "sequential"
+    },
+    {
+      "cases": 2,
+      "model": "mutex"
+    },
+    {
+      "cases": 1,
+      "model": "comments"
+    },
+    {
+      "cases": 1,
+      "model": "counter"
+    },
+    {
+      "cases": 1,
+      "model": "set"
+    },
+    {
+      "cases": 1,
+      "model": "set-full"
+    },
+    {
+      "cases": 1,
+      "model": "long-fork"
+    }
+  ],
+  "summary": {
+    "agree": 22,
+    "by_category": {
+      "Anomaly completeness: unobserved append position (ADR 0010)": 8,
+      "agree": 22,
+      "elle-behaviour: unknown on an empty transaction graph": 2
+    },
+    "cases": 32,
+    "elle_pinned_reproduces_expected": 25,
+    "elle_pinned_without_index_reproduces_expected": 32,
+    "per_model_agree": 178,
+    "per_model_comparisons": 208
+  }
+}

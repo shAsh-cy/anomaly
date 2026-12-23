@@ -8,7 +8,7 @@
 //! collection without spare capacity.
 
 use super::ElleError;
-use super::edn::{Bounds, Edn};
+use super::edn::{Bounds, Edn, Starts};
 use serde::de::{DeserializeSeed, MapAccess, SeqAccess, Visitor};
 use std::cell::Cell;
 use std::fmt;
@@ -233,7 +233,13 @@ fn push_top<E: serde::de::Error>(out: &mut Vec<Edn>, v: Edn, ctx: &Ctx) -> Resul
 
 /// Parses a JSON array of operations or a stream of JSON values (JSONL).
 /// Top-level arrays are flattened into the operation sequence.
+#[cfg(test)]
 pub(crate) fn parse_all(src: &str, b: Bounds) -> Result<Vec<Edn>, ElleError> {
+    parse_located(src, b)
+}
+
+/// Every top-level value of `src`.
+pub(crate) fn parse_located(src: &str, b: Bounds) -> Result<Vec<Edn>, ElleError> {
     if crate::io::depth_exceeds(src.as_bytes(), b.depth) {
         return Err(ElleError::Limit {
             what: "nesting depth",
@@ -276,6 +282,49 @@ pub(crate) fn parse_all(src: &str, b: Bounds) -> Result<Vec<Edn>, ElleError> {
     }
     out.shrink_to_fit();
     Ok(out)
+}
+
+/// Where the forms [`parse_located`] returns start in well-formed JSON
+/// `src`: each top-level value, or each element of a top-level array (the
+/// parser flattens those). A plain scan, run only to put a line in an
+/// error message.
+pub(crate) fn starts(src: &str) -> Starts {
+    let mut st = Starts::default();
+    let (mut depth, mut in_str, mut esc, mut in_elem) = (0usize, false, false, false);
+    let mut top_array = false;
+    for (i, &c) in src.as_bytes().iter().enumerate() {
+        if in_str {
+            match (esc, c) {
+                (true, _) => esc = false,
+                (false, b'\\') => esc = true,
+                (false, b'"') => in_str = false,
+                _ => {}
+            }
+            continue;
+        }
+        if c.is_ascii_whitespace() {
+            continue;
+        }
+        let closing = matches!(c, b']' | b'}');
+        if depth == 0 && !closing {
+            top_array = c == b'[';
+            in_elem = false;
+            if !top_array {
+                st.top.push(i);
+            }
+        } else if depth == 1 && top_array && !in_elem && !closing && c != b',' {
+            st.top.push(i);
+            in_elem = true;
+        }
+        match c {
+            b'"' => in_str = true,
+            b'[' | b'{' => depth += 1,
+            b']' | b'}' => depth = depth.saturating_sub(1),
+            b',' if depth == 1 => in_elem = false,
+            _ => {}
+        }
+    }
+    st
 }
 
 #[cfg(test)]

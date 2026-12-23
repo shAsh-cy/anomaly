@@ -1,7 +1,7 @@
 //! Elle operation maps to typed events.
 
 use super::ElleError;
-use super::edn::{self, Edn};
+use super::edn::{self, Edn, Starts};
 use crate::io::Limits;
 use crate::op::OpType;
 
@@ -35,17 +35,31 @@ pub(crate) struct Event {
 const ERROR_PRINT_DEPTH: usize = 8;
 
 /// Converts top-level forms to events. A single top-level vector or list
-/// is unwrapped. Operations of non-integer processes and with `:f` other
-/// than `:txn` are skipped.
-pub(crate) fn events(forms: &[Edn], limits: &Limits) -> Result<Vec<Event>, ElleError> {
-    let forms = match forms {
-        [one] => one.seq().unwrap_or(forms),
-        _ => forms,
+/// is unwrapped. Operations of non-integer processes and with an `:f`
+/// other than `:txn` are skipped. An operation without `:f` is a
+/// transaction if its `:value` is a vector (elle-cli's list-append checker
+/// does not read `:f`); otherwise it is rejected. `src` and `starts` give
+/// error messages a line (`starts` is called only on an error).
+pub(crate) fn events(
+    forms: &[Edn],
+    src: &str,
+    starts: &dyn Fn() -> Starts,
+    limits: &Limits,
+) -> Result<Vec<Event>, ElleError> {
+    let (forms, wrapped) = match forms {
+        [one] => one.seq().map_or((forms, false), |s| (s, true)),
+        _ => (forms, false),
+    };
+    // Computed only for an error message.
+    let line = |pos: usize| {
+        let st = starts();
+        let offsets = if wrapped { st.inner } else { st.top };
+        offsets.get(pos).map(|&o| line_at(src, o))
     };
     let mut out = Vec::new();
     for (pos, form) in forms.iter().enumerate() {
-        let pos = pos as u64;
-        if let Some(ev) = event(form, limits).map_err(|msg| shape(pos, form, msg))? {
+        let ev = event(form, limits).map_err(|msg| shape(pos as u64, line(pos), form, msg))?;
+        if let Some(ev) = ev {
             if out.len() as u64 >= limits.max_ops {
                 return Err(ElleError::Limit {
                     what: "operation count",
@@ -57,12 +71,23 @@ pub(crate) fn events(forms: &[Edn], limits: &Limits) -> Result<Vec<Event>, ElleE
     Ok(out)
 }
 
-fn shape(pos: u64, form: &Edn, msg: String) -> ElleError {
+/// 1-based line of the first non-whitespace byte at or after `offset`.
+fn line_at(src: &str, offset: usize) -> u64 {
+    let b = src.as_bytes();
+    let mut at = offset.min(b.len());
+    while b.get(at).is_some_and(u8::is_ascii_whitespace) {
+        at += 1;
+    }
+    let before = b.get(..at).unwrap_or_default();
+    before.split(|&c| c == b'\n').count() as u64
+}
+
+fn shape(pos: u64, line: Option<u64>, form: &Edn, msg: String) -> ElleError {
     let msg = match form.get("index") {
         Some(Edn::Int(i)) => format!("(:index {i}) {msg}"),
         _ => msg,
     };
-    ElleError::Shape { pos, msg }
+    ElleError::Shape { pos, line, msg }
 }
 
 fn event(form: &Edn, limits: &Limits) -> Result<Option<Event>, String> {
@@ -73,8 +98,16 @@ fn event(form: &Edn, limits: &Limits) -> Result<Option<Event>, String> {
         Some(Edn::Int(p)) => u32::try_from(*p).map_err(|_| format!("process {p} out of range"))?,
         _ => return Ok(None),
     };
-    if form.get("f").and_then(Edn::name) != Some("txn") {
-        return Ok(None);
+    match form.get("f") {
+        Some(f) if f.name() != Some("txn") => return Ok(None),
+        Some(_) => {}
+        None if form.get("value").and_then(Edn::seq).is_some() => {}
+        None => {
+            return Err(
+                "no :f, and :value is not a vector of micro-operations (expected a transaction)"
+                    .into(),
+            );
+        }
     }
     let kind = match form.get("type").and_then(Edn::name) {
         Some("invoke") => OpType::Invoke,

@@ -18,7 +18,8 @@ pub struct Cli {
 /// `anomaly check`.
 #[derive(Args)]
 pub struct CheckArgs {
-    /// History (JSONL).
+    /// History: Anomaly JSONL, or an Elle list-append history (`.edn`, or
+    /// elle-cli `.json`).
     pub file: PathBuf,
     /// Model to report on; repeat for several (default: all).
     #[arg(long = "model")]
@@ -184,44 +185,86 @@ pub enum Cmd {
     /// Field experiments on local targets.
     #[command(subcommand)]
     Experiment(Experiment),
-    /// Anomaly against adya (and Elle) on family D histories, per model.
+    /// Anomaly against adya and Elle on family D histories, per model.
     Differential {
-        /// Seeds per reference-engine level.
-        #[arg(long, default_value_t = 20)]
-        seeds: u64,
-        /// Transactions per engine run.
-        #[arg(long, default_value_t = 100)]
-        budget: u64,
+        /// Reference-engine histories (the five levels in turn, seed =
+        /// index).
+        #[arg(long, default_value_t = 500)]
+        count: u64,
+        /// Smallest engine history, in operations.
+        #[arg(long, default_value_t = 10)]
+        min_ops: u64,
+        /// Largest engine history, in operations.
+        #[arg(long, default_value_t = 5000)]
+        max_ops: u64,
+        /// Worker threads (each runs its own Elle JVM).
+        #[arg(long, default_value_t = 2)]
+        jobs: usize,
+        /// Seconds before an Elle check is abandoned (recorded as timeout).
+        #[arg(long, default_value_t = 300)]
+        elle_timeout: u64,
+        /// Elle JVM heap limit (`-Xmx`).
+        #[arg(long, default_value = "1g")]
+        elle_heap: String,
+        /// Elle's `--cycle-search-timeout` per strongly connected component,
+        /// in milliseconds (elle-cli's default, 1000; a search that runs out
+        /// gives `unknown`, recorded as such).
+        #[arg(long, default_value_t = 1000)]
+        elle_cycle_search_ms: u64,
         /// Output directory.
         #[arg(long, default_value = "evidence/differential")]
         out: PathBuf,
+        /// Results file name inside the output directory.
+        #[arg(long, default_value = "results.json")]
+        name: String,
+        /// Leave the per-history list out of the results file.
+        #[arg(long)]
+        brief: bool,
+        /// Run Elle once per model instead of once per group of models that
+        /// share a dependency graph (verdicts derived by Elle's own rule;
+        /// ADR 0025).
+        #[arg(long)]
+        elle_per_model: bool,
+        /// Also run Elle once per model on the first this many engine
+        /// histories, and record agreement with the derived verdicts.
+        #[arg(long, default_value_t = 0)]
+        elle_crosscheck: u64,
+        /// Do not run Elle on this source's histories (repeat for several;
+        /// for example `refdb-ru`). Their Elle verdicts are `not-run`.
+        #[arg(long)]
+        elle_skip: Vec<String>,
         /// Extra family D history files (for example local PostgreSQL runs).
         histories: Vec<PathBuf>,
     },
-    /// Checker cost against a measured floor, and adya on the same files.
-    Bench {
-        /// Sizes in history operations, comma-separated.
-        #[arg(
-            long,
-            value_delimiter = ',',
-            default_value = "1000,10000,100000,1000000"
-        )]
-        sizes: Vec<u64>,
-        /// Runs per measurement.
-        #[arg(long, default_value_t = 5)]
-        runs: usize,
-        /// Families, comma-separated, from a, c and d.
-        #[arg(long, value_delimiter = ',', default_value = "a,c,d")]
-        families: Vec<String>,
-        /// History cache directory.
-        #[arg(long, default_value = "bench/data")]
-        data: PathBuf,
-        /// Raw JSON output.
-        #[arg(long, default_value = "evidence/bench/bench.json")]
+    /// elle-cli's own list-append test histories, checked by Anomaly's
+    /// importer and checker and by the pinned elle-cli, against the results
+    /// elle-cli's test suite expects.
+    ElleReference {
+        /// elle-cli's `test/test-data` directory (default: the source tree
+        /// `tools/oracles/install-elle.sh` keeps).
+        #[arg(long)]
+        corpus: Option<PathBuf>,
+        /// Output JSON file.
+        #[arg(long, default_value = "evidence/oracles/elle-reference.json")]
         out: PathBuf,
-        /// Seconds before an adya run is abandoned.
-        #[arg(long, default_value_t = 900)]
-        adya_timeout: u64,
+        /// Seconds before an elle-cli run is abandoned.
+        #[arg(long, default_value_t = 20)]
+        timeout: u64,
+    },
+    /// Checker cost against a measured floor, and adya and Elle on the
+    /// same files, each run behind the quiet-host guard.
+    Bench(crate::bench::BenchCli),
+    /// Time one Elle check of a history's item projection (JSON on stdout).
+    #[command(hide = true)]
+    ElleTime {
+        /// History (JSONL).
+        file: PathBuf,
+        /// Consistency model.
+        #[arg(long, default_value = "serializable")]
+        model: String,
+        /// Start a new JVM for this check (start-up included in the time).
+        #[arg(long)]
+        cold: bool,
     },
     /// One benchmark measurement in a fresh process (JSON on stdout).
     #[command(hide = true)]

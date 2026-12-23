@@ -1,59 +1,123 @@
-//! `anomaly bench`: checker cost against a measured floor.
+//! `anomaly bench`: checker cost against a measured floor, and adya and
+//! Elle on the same family D files (ADR 0031).
 //!
 //! Histories are serial executions of the generated workloads of families
-//! A, C and D (`serial.rs`), written once under `bench/data/`
-//! (deterministic; not committed). The reference engine keeps every
-//! version and does not scale to these sizes. Each measurement runs in
-//! a fresh child process (`anomaly bench-child`), which reports:
+//! A, C and D (`serial.rs`), written once under the data directory
+//! (deterministic; not committed). Each Anomaly measurement runs in a
+//! fresh child process (`anomaly bench-child`), which reports:
 //!
 //! - `read`: reading and parsing the JSONL file into a `History`;
-//! - the checker's stage timings (`Report.timings`);
+//! - every checker stage timing (`Report.timings`);
 //! - peak resident memory (`VmHWM` from `/proc/self/status`).
 //!
-//! The floor is `read` plus the checker's `parse` stage (pairing
-//! transactions, interning rows and tokens): the work any checker of
-//! this input must do. Item checking is the whole run on family D as a
-//! multiple of the floor; predicate cost is the `predicate-edges` stage on
-//! families A and C as a multiple of the floor. adya runs on the item
-//! projection of the same family D files (EDN written before timing).
+//! The floor is `read` plus the checker's `parse` stage. Before every
+//! measured run the quiet-host guard waits for the 1-minute load average
+//! to fall below a threshold, or aborts that run (`bench/guard.rs`); each
+//! run records the load at its start and end, the CPU count and memory.
 
-use crate::plant::load_average;
+mod guard;
+mod host;
+mod row;
+mod tools;
+
 use anomaly_core::check::{CheckOptions, check};
-use anomaly_history::io::{Limits, read_history, write_history};
-use anyhow::{Context, Result, bail};
+use anomaly_history::io::{Limits, read_history};
+use anyhow::{Context, Result};
+pub use guard::Guard;
+use guard::{LoadSource, ProcLoad, RealSleep, Sleeper};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::time::{Duration, Instant};
-
-/// Options.
-#[derive(Debug, Clone)]
-pub struct BenchArgs {
-    /// Sizes in history operations.
-    pub sizes: Vec<u64>,
-    /// Runs per measurement.
-    pub runs: usize,
-    /// Families measured, from `a`, `c` and `d`.
-    pub families: Vec<String>,
-    /// Where histories are cached.
-    pub data: PathBuf,
-    /// Output file (raw JSON).
-    pub out: PathBuf,
-    /// Give up on an adya run after this long.
-    pub adya_timeout: Duration,
-    /// The command line, for the file header.
-    pub command: String,
-}
 
 /// Families `anomaly bench` can measure.
 pub const FAMILIES: [&str; 3] = ["a", "c", "d"];
 
-/// Peak resident bytes of this process.
-pub fn vm_hwm() -> Option<u64> {
-    let s = std::fs::read_to_string("/proc/self/status").ok()?;
-    let line = s.lines().find(|l| l.starts_with("VmHWM:"))?;
-    let kb: u64 = line.split_whitespace().nth(1)?.parse().ok()?;
-    Some(kb * 1024)
+/// `anomaly bench` options.
+#[derive(Debug, Clone, clap::Args)]
+pub struct BenchCli {
+    /// Sizes in history operations, comma-separated.
+    #[arg(
+        long,
+        value_delimiter = ',',
+        default_value = "1000,10000,100000,1000000"
+    )]
+    pub sizes: Vec<u64>,
+    /// Runs per measurement.
+    #[arg(long, default_value_t = 5)]
+    pub runs: usize,
+    /// Families, comma-separated, from a, c and d.
+    #[arg(long, value_delimiter = ',', default_value = "a,c,d")]
+    pub families: Vec<String>,
+    /// History cache directory.
+    #[arg(long, default_value = "bench/data")]
+    pub data: PathBuf,
+    /// Raw JSON output.
+    #[arg(long, default_value = "evidence/bench/bench.json")]
+    pub out: PathBuf,
+    /// Seconds before an adya run is abandoned.
+    #[arg(long, default_value_t = 900)]
+    pub adya_timeout: u64,
+    /// Seconds before an Elle run is abandoned.
+    #[arg(long, default_value_t = 900)]
+    pub elle_timeout: u64,
+    /// JVM heap limit for Elle (`-Xmx`).
+    #[arg(long, default_value = "4g")]
+    pub elle_heap: String,
+    /// A run starts only when the 1-minute load average is below this.
+    #[arg(long, default_value_t = 1.0)]
+    pub max_load: f64,
+    /// Seconds to wait for a quiet host before a run is aborted.
+    #[arg(long, default_value_t = 600)]
+    pub max_wait: u64,
+    /// Disable the quiet-host guard and mark the results as a smoke run.
+    #[arg(long)]
+    pub smoke: bool,
+}
+
+impl BenchCli {
+    /// The command line that reproduces this run, for the file header.
+    pub fn command(&self) -> String {
+        let j = |v: &[u64]| v.iter().map(u64::to_string).collect::<Vec<_>>().join(",");
+        let mut c = format!(
+            "anomaly bench --sizes {} --runs {} --families {} --data {} --out {} \
+             --adya-timeout {} --elle-timeout {} --elle-heap {} --max-load {} --max-wait {}",
+            j(&self.sizes),
+            self.runs,
+            self.families.join(","),
+            self.data.display(),
+            self.out.display(),
+            self.adya_timeout,
+            self.elle_timeout,
+            self.elle_heap,
+            self.max_load,
+            self.max_wait
+        );
+        if self.smoke {
+            c.push_str(" --smoke");
+        }
+        c
+    }
+
+    /// The guard these options ask for.
+    pub fn guard(&self) -> Guard {
+        Guard {
+            enabled: !self.smoke,
+            max_load: self.max_load,
+            max_wait: Duration::from_secs(self.max_wait),
+            ..Guard::default()
+        }
+    }
+}
+
+/// `anomaly bench`.
+pub fn run(c: &BenchCli) -> Result<i32> {
+    if let Some(f) = c.families.iter().find(|f| !FAMILIES.contains(&f.as_str())) {
+        anyhow::bail!("unknown bench family {f:?} (expected a, c or d)");
+    }
+    if !(c.max_load.is_finite() && c.max_load > 0.0) {
+        anyhow::bail!("--max-load must be a positive number");
+    }
+    bench(c, &mut ProcLoad, &mut RealSleep)
 }
 
 /// `anomaly bench-child FILE`: one measurement, JSON on stdout.
@@ -72,6 +136,7 @@ pub fn child(file: &Path) -> Result<i32> {
     let t1 = Instant::now();
     let r = check(&h, &CheckOptions::default());
     let total = t1.elapsed().as_secs_f64();
+    let order: Vec<&str> = r.timings.iter().map(|t| t.stage.as_str()).collect();
     let stages: serde_json::Map<String, Value> = r
         .timings
         .iter()
@@ -81,194 +146,127 @@ pub fn child(file: &Path) -> Result<i32> {
             (t.stage.clone(), json!(s))
         })
         .collect();
+    let inconsistent = r
+        .models
+        .iter()
+        .filter(|m| m.verdict == anomaly_history::Verdict::Inconsistent)
+        .count();
     let v = json!({"ops": h.ops.len(), "read_seconds": read, "check_seconds": total,
-                   "stages": stages, "vm_hwm_bytes": vm_hwm(),
-                   "inconsistent_models": r.models.iter().filter(|m| m.verdict == anomaly_history::Verdict::Inconsistent).count()});
+                   "stages": stages, "stage_order": order, "vm_hwm_bytes": host::vm_hwm(),
+                   "inconsistent_models": inconsistent});
     println!("{v}");
     Ok(0)
 }
 
-/// Write (or reuse) the history of `family` with about `ops` operations.
-fn history_file(data: &Path, family: &'static str, ops: u64) -> Result<PathBuf> {
-    std::fs::create_dir_all(data)?;
-    let p = data.join(format!("{family}-{ops}.jsonl"));
-    if !p.exists() {
-        let w = crate::workload::Workload::parse(family)?;
-        let h = crate::serial::history(w.family, 1, ops / 2);
-        std::fs::write(&p, write_history(&h))?;
-    }
-    Ok(p)
-}
-
-fn measure(file: &Path) -> Result<Value> {
-    let exe = std::env::current_exe()?;
-    let o = Command::new(exe).arg("bench-child").arg(file).output()?;
-    if !o.status.success() {
-        bail!("bench-child failed: {}", String::from_utf8_lossy(&o.stderr));
-    }
-    Ok(serde_json::from_slice(&o.stdout)?)
-}
-
-fn stage(v: &Value, name: &str) -> f64 {
-    v["stages"][name].as_f64().unwrap_or(0.0)
-}
-
-/// Floor seconds of one measurement.
-pub fn floor(v: &Value) -> f64 {
-    v["read_seconds"].as_f64().unwrap_or(0.0) + stage(v, "parse")
-}
-
-fn adya_once(edn: &Path, timeout: Duration) -> Option<f64> {
-    let bin = std::env::var_os("ANOMALY_ADYA_BIN")
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cargo/bin/adya")))?;
-    let t0 = Instant::now();
-    let mut c = Command::new(bin)
-        .args(["check", "--model", "list-append", "-c", "serializable"])
-        .arg(edn)
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .spawn()
-        .ok()?;
-    loop {
-        if let Ok(Some(st)) = c.try_wait() {
-            let ok = matches!(st.code(), Some(0..=2));
-            return ok.then(|| t0.elapsed().as_secs_f64());
-        }
-        if t0.elapsed() > timeout {
-            let _ = c.kill();
-            let _ = c.wait();
-            return None;
-        }
-        std::thread::sleep(Duration::from_millis(20));
-    }
-}
-
-fn stats(xs: &[f64]) -> Value {
-    let mut s = xs.to_vec();
-    s.sort_by(f64::total_cmp);
-    match (s.first(), s.last()) {
-        (Some(lo), Some(hi)) => {
-            json!({"median": s[(s.len() - 1) / 2], "min": lo, "max": hi, "n": s.len()})
-        }
-        _ => Value::Null,
-    }
-}
-
-fn one(a: &BenchArgs, family: &'static str, size: u64) -> Result<Value> {
-    let file = history_file(&a.data, family, size)?;
-    let mut runs = Vec::new();
-    let mut loads = Vec::new();
-    let mut failures = Vec::new();
-    for _ in 0..a.runs {
-        loads.push(load_average());
-        match measure(&file) {
-            Ok(v) => runs.push(v),
-            Err(e) => failures.push(format!("{e:#}")),
-        }
-    }
-    let col = |f: &dyn Fn(&Value) -> f64| stats(&runs.iter().map(f).collect::<Vec<_>>());
-    let total = |v: &Value| {
-        v["read_seconds"].as_f64().unwrap_or(0.0) + v["check_seconds"].as_f64().unwrap_or(0.0)
-    };
-    let ops = runs.first().and_then(|v| v["ops"].as_u64()).unwrap_or(0);
-    #[allow(clippy::cast_precision_loss)] // operation counts below 2^52
-    let per_op = |v: &Value| v["vm_hwm_bytes"].as_f64().unwrap_or(0.0) / (ops.max(1) as f64);
-    let mut v = json!({
-        "family": family, "size": size, "ops": ops, "file": file.display().to_string(),
-        "floor_seconds": col(&floor),
-        "total_seconds": col(&total),
-        "total_over_floor": col(&|v| total(v) / floor(v).max(1e-9)),
-        "predicate_seconds": col(&|v| stage(v, "predicate-edges")),
-        "predicate_over_floor": col(&|v| stage(v, "predicate-edges") / floor(v).max(1e-9)),
-        "item_seconds": col(&|v| stage(v, "item-edges")),
-        "peak_bytes_per_op": col(&per_op),
-        "load_average": loads, "failures": failures,
-        "runs": runs,
-    });
-    if family == "d" {
-        let edn = a.data.join(format!("d-{size}.edn"));
-        if !edn.exists() {
-            let h = crate::convert_cmd::load_unbounded(&file)?;
-            std::fs::write(&edn, crate::convert_cmd::item_edn(&h)?)?;
-        }
-        let times: Vec<Option<f64>> = (0..a.runs)
-            .map(|_| adya_once(&edn, a.adya_timeout))
-            .collect();
-        let done: Vec<f64> = times.iter().flatten().copied().collect();
-        v["adya_seconds"] = stats(&done);
-        v["adya_unfinished"] = json!(times.iter().filter(|t| t.is_none()).count());
-    }
-    Ok(v)
-}
-
-/// `anomaly bench`.
-pub fn bench(a: &BenchArgs) -> Result<i32> {
+/// Run every measurement with this load source and sleeper, writing the
+/// output file after every family and size so an interrupted run keeps
+/// what it measured.
+fn bench(c: &BenchCli, src: &mut dyn LoadSource, sleep: &mut dyn Sleeper) -> Result<i32> {
+    let mut sizes = c.sizes.clone();
+    sizes.sort_unstable();
+    sizes.dedup();
+    let start = host::snapshot();
+    let mut r = row::Runner::new(c, src, sleep);
     let mut rows = Vec::new();
-    for &size in &a.sizes {
+    for &size in &sizes {
         for fam in FAMILIES
             .into_iter()
-            .filter(|f| a.families.iter().any(|g| g == f))
+            .filter(|f| c.families.iter().any(|g| g == f))
         {
-            let v = one(a, fam, size)?;
-            println!(
-                "{fam} {size}: floor {} s, total/floor {}, predicate/floor {}, adya {}",
-                v["floor_seconds"]["median"],
-                v["total_over_floor"]["median"],
-                v["predicate_over_floor"]["median"],
-                v.get("adya_seconds")
-                    .map_or("-".to_string(), |x| x["median"].to_string())
-            );
+            let v = r.row(fam, size)?;
+            println!("{}", row::summary(&v));
             rows.push(v);
+            write(c, &start, &r, &rows)?;
         }
     }
-    let out = json!({"generated_by": a.command, "machine": machine(), "runs": a.runs,
-                     "adya_timeout_seconds": a.adya_timeout.as_secs(), "rows": rows});
-    if let Some(d) = a.out.parent() {
-        std::fs::create_dir_all(d)?;
-    }
-    std::fs::write(&a.out, serde_json::to_string_pretty(&out)? + "\n")?;
+    write(c, &start, &r, &rows)?;
     Ok(0)
 }
 
-/// CPU count and memory of this host.
-pub fn machine() -> String {
-    let cpus = std::thread::available_parallelism().map_or(0, std::num::NonZero::get);
-    let mem = std::fs::read_to_string("/proc/meminfo")
-        .ok()
-        .and_then(|s| {
-            s.lines()
-                .find(|l| l.starts_with("MemTotal:"))
-                .and_then(|l| l.split_whitespace().nth(1)?.parse::<u64>().ok())
-        })
-        .map_or(0, |kb| kb / 1024 / 1024);
-    format!("{cpus} CPUs, {mem} GiB RAM, shared host")
+fn write(c: &BenchCli, start: &host::Snapshot, r: &row::Runner, rows: &[Value]) -> Result<()> {
+    let out = json!({
+        "schema": 2,
+        "generated_by": c.command(),
+        "smoke": c.smoke,
+        "guard": c.guard().to_json(),
+        "machine": host::machine(start),
+        "host": {"cpus": start.cpus, "mem_total_bytes": start.mem_total_bytes},
+        "runs": c.runs,
+        "adya_timeout_seconds": c.adya_timeout,
+        "elle_timeout_seconds": c.elle_timeout,
+        "elle_heap": c.elle_heap,
+        "elle": r.elle_note(),
+        "rows": rows,
+    });
+    if let Some(d) = c.out.parent() {
+        std::fs::create_dir_all(d)?;
+    }
+    std::fs::write(&c.out, serde_json::to_string_pretty(&out)? + "\n")?;
+    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn small_bench() {
-        let dir = std::env::temp_dir().join(format!("anomaly-bench-{}", std::process::id()));
-        let a = BenchArgs {
+    struct Fixed(f64);
+    impl LoadSource for Fixed {
+        fn load1(&mut self) -> Option<f64> {
+            Some(self.0)
+        }
+    }
+    struct NoSleep;
+    impl Sleeper for NoSleep {
+        fn sleep(&mut self, _: Duration) {}
+    }
+
+    fn cli(dir: &Path, smoke: bool) -> BenchCli {
+        BenchCli {
             sizes: vec![200],
             runs: 1,
             families: vec!["d".into()],
             data: dir.join("data"),
             out: dir.join("bench.json"),
-            adya_timeout: Duration::from_secs(30),
-            command: "test".into(),
-        };
-        let f = history_file(&a.data, "d", 200).unwrap();
-        assert!(f.exists());
-        assert!(vm_hwm().unwrap() > 0);
-        assert!(machine().contains("CPUs"));
-        let v = json!({"read_seconds": 1.0, "stages": {"parse": 0.5}});
-        assert!((floor(&v) - 1.5).abs() < 1e-9);
-        assert_eq!(stats(&[]), Value::Null);
-        assert_eq!(stats(&[3.0, 1.0, 2.0])["median"], 2.0);
+            adya_timeout: 30,
+            elle_timeout: 30,
+            elle_heap: "1g".into(),
+            max_load: 1.0,
+            max_wait: 3,
+            smoke,
+        }
+    }
+
+    /// A loaded host aborts every run, records why, and moves on; the
+    /// output file is complete.
+    #[test]
+    fn loaded_host_aborts_and_records() {
+        let dir = std::env::temp_dir().join(format!("anomaly-bench-{}", std::process::id()));
+        let c = cli(&dir, false);
+        assert!(c.command().contains("--max-load 1 --max-wait 3"));
+        bench(&c, &mut Fixed(7.5), &mut NoSleep).unwrap();
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(&c.out).unwrap()).unwrap();
+        assert_eq!(v["smoke"], false);
+        assert_eq!(v["guard"]["max_load"], 1.0);
+        let row = &v["rows"][0];
+        let run = &row["anomaly_runs"][0];
+        assert_eq!(run["status"], "aborted");
+        assert!(run["reason"].as_str().unwrap().contains("7.50"));
+        assert_eq!(run["guard"]["load1"], 7.5);
+        assert_eq!(row["total_seconds"], Value::Null);
+        assert!(row["file_bytes"].as_u64().unwrap() > 0);
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn rejects_bad_options() {
+        let dir = std::env::temp_dir().join("anomaly-bench-bad");
+        let mut c = cli(&dir, true);
+        c.families = vec!["b".into()];
+        assert!(run(&c).is_err());
+        c.families = vec!["d".into()];
+        c.max_load = 0.0;
+        assert!(run(&c).is_err());
+        assert!(c.command().ends_with("--smoke"));
+        assert!(!c.guard().enabled);
     }
 }

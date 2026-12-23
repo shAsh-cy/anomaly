@@ -9,3 +9,7 @@ if [ -z "${ANOMALY_PG_BIN:-}" ]; then
     if [ -x "$d/postgres" ]; then export ANOMALY_PG_BIN="$d"; break; fi
   done
 fi
+# elle-cli built by tools/oracles/install-elle.sh.
+if [ -z "${ANOMALY_ELLE_JAR:-}" ] && [ -f "$HOME/.local/opt/elle-cli/elle-cli.jar" ]; then
+  export ANOMALY_ELLE_JAR="$HOME/.local/opt/elle-cli/elle-cli.jar"
+fi

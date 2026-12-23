@@ -349,3 +349,102 @@ fn no_panic_on_random_input() {
         }
     }
 }
+
+/// elle-cli's own test histories have no `:f`; its list-append checker
+/// reads every operation as a transaction.
+#[test]
+fn operations_without_f_are_transactions() {
+    // Shape of elle-cli's test-data/list-append-anomaly-g1a-aborted-read.json.
+    let json = r#"[{"index":0,"process":0,"type":"invoke","value":[["append",1,1]]},
+ {"index":1,"process":0,"type":"fail","value":[["append",1,1]]},
+ {"index":2,"process":1,"type":"invoke","value":[["r",1,null]]},
+ {"index":3,"process":1,"type":"ok","value":[["r",1,[1]]]}]"#;
+    let h = import_json(json, &lim()).unwrap();
+    assert_eq!(
+        h.ops,
+        vec![
+            op(0, 0, OpType::Invoke, 0, vec![ap(1, 1)]),
+            op(1, 0, OpType::Fail, 0, vec![ap(1, 1)]),
+            op(2, 1, OpType::Invoke, 0, vec![r(1, None)]),
+            op(3, 1, OpType::Ok, 0, vec![r(1, Some(vec![1]))]),
+        ]
+    );
+    // Shape of elle-cli's test-data/list-append-gh-30.edn.
+    let edn = "{:index 1, :type :invoke, :process 2, :value [[ :append 4 2] [ :append 5 5] ]}
+{:index 4, :type :ok, :process 2, :value [[ :append 4 2] [ :append 5 5] ]}";
+    let h = import_edn(edn, &lim()).unwrap();
+    assert_eq!(h.ops.len(), 2);
+    assert_eq!(h.ops[1].txn, vec![ap(4, 2), ap(5, 5)]);
+    // Same history with `:f :txn` written out: same import.
+    let with_f = edn.replace(":type", ":f :txn, :type");
+    assert_eq!(import_edn(&with_f, &lim()).unwrap(), h);
+    // Another `:f` is still skipped.
+    let other = edn.replace(":type", ":f :read, :type");
+    assert_eq!(import_edn(&other, &lim()).unwrap().ops.len(), 0);
+}
+
+#[test]
+fn operations_without_f_or_transaction_are_rejected_with_a_line() {
+    let edn =
+        "{:type :invoke, :f :txn, :process 0, :value []}\n\n{:type :ok, :process 0, :value nil}";
+    assert_eq!(
+        import_edn(edn, &lim()),
+        Err(ElleError::Shape {
+            pos: 1,
+            line: Some(3),
+            msg: "no :f, and :value is not a vector of micro-operations (expected a transaction)"
+                .into(),
+        })
+    );
+    let wrapped = "[{:type :ok, :process 0, :value [[:r 1 nil]]}\n {:type :ok, :process 0}]";
+    let e = import_edn(wrapped, &lim()).unwrap_err();
+    assert!(
+        matches!(
+            e,
+            ElleError::Shape {
+                pos: 1,
+                line: Some(2),
+                ..
+            }
+        ),
+        "{e:?}"
+    );
+    assert!(
+        e.to_string()
+            .starts_with("line 2: operation 1 of the input"),
+        "{e}"
+    );
+    let jsonl =
+        "{\"type\":\"ok\",\"process\":0,\"value\":[]}\n{\"type\":\"ok\",\"process\":0,\"value\":5}";
+    assert!(matches!(
+        import_json(jsonl, &lim()),
+        Err(ElleError::Shape {
+            pos: 1,
+            line: Some(2),
+            ..
+        })
+    ));
+    let array = "[{\"type\":\"ok\",\"process\":0,\"value\":[[\"r\",1,[\"a,]\"]]]},\n {\"type\":\"ok\",\"process\":0,\"value\":null}]";
+    let e = import_json(array, &lim());
+    assert!(
+        matches!(
+            e,
+            Err(ElleError::Shape {
+                pos: 1,
+                line: Some(2),
+                ..
+            })
+        ),
+        "{e:?}"
+    );
+    // Micro-operations that are not list-append ones are rejected too.
+    let bad = "{:type :ok, :process 0, :value [[:w 1 2]]}";
+    assert!(matches!(
+        import_edn(bad, &lim()),
+        Err(ElleError::Shape {
+            pos: 0,
+            line: Some(1),
+            ..
+        })
+    ));
+}

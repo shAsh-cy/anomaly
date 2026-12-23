@@ -3,4 +3,4 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 node scripts/gen/all.ts --check
-node --test scripts/gen/validate.test.ts
+node --test scripts/gen/validate.test.ts scripts/gen/benchmarks.test.ts

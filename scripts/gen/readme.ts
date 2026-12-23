@@ -2,6 +2,7 @@
 // <!-- evidence:begin --> and <!-- evidence:end -->, from evidence/.
 // Every number is read from, or summed over, an evidence file.
 import { readFileSync, writeFileSync } from "node:fs";
+import { benchRows } from "./benchmarks.ts";
 import { readObj, rel, type Json, type Obj } from "./lib.ts";
 
 const BEGIN = "<!-- evidence:begin -->";
@@ -75,8 +76,8 @@ function headline(): string {
 
 /** C3: family D at the largest size, Anomaly against adya. */
 function scale(): string {
-  const b = must("evidence/bench/bench-1m.json");
-  const row = obj(arr(b["rows"], "rows")[0], "row");
+  const d = benchRows().filter((r) => r["family"] === "d");
+  const row = obj(d.sort((p, q) => num(q["size"], "size") - num(p["size"], "size"))[0], "largest family D row");
   const med = (k: string): number => num(obj(row[k], k)["median"], `${k}.median`);
   const ops = num(row["ops"], "ops");
   const pred = predicateScale();

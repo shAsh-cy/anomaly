@@ -1,4 +1,5 @@
 // web/public/data/{enumeration,bench,elle}.json from evidence/.
+import { benchRows } from "./benchmarks.ts";
 import { type Json, type Obj, a, generatedAt, n, o, readObj, rel, s, writeJson } from "./lib.ts";
 
 const SELF = "node scripts/gen/all.ts";
@@ -65,7 +66,6 @@ function median(v: Json | undefined): number | null {
 export function bench(): string[] {
   const r = readObj(rel("evidence/bench/bench.json"));
   if (r === null) return ["evidence/bench/bench.json missing: bench.json not written"];
-  const big = readObj(rel("evidence/bench/bench-1m.json"));
   const rows: Json[] = [];
   const row = (checker: string, workload: string, ops: number, secs: number | null): Obj => ({
     checker,
@@ -74,7 +74,7 @@ export function bench(): string[] {
     seconds: secs,
     ops_per_sec: secs === null || secs <= 0 ? null : Math.round(ops / secs),
   });
-  for (const x of [...a(r["rows"]), ...(big === null ? [] : a(big["rows"]))].map(o)) {
+  for (const x of benchRows()) {
     const fam = s(x["family"]);
     const ops = n(x["ops"]) ?? 0;
     const w = `${fam}-${String(n(x["size"]) ?? 0)}`;
@@ -83,7 +83,7 @@ export function bench(): string[] {
     if (fam === "d") {
       const ad = o(x["adya_seconds"]);
       rows.push(row("adya", w, ops, Object.keys(ad).length === 0 ? null : n(ad["median"])));
-      rows.push(row("elle", w, ops, null));
+      rows.push(row("elle", w, ops, median(x["elle_seconds"])));
     }
   }
   writeJson(rel("web/public/data/bench.json"), {

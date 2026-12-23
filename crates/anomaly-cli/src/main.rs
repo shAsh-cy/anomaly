@@ -8,7 +8,14 @@ mod cli;
 mod completeness_cmd;
 mod convert_cmd;
 mod differential;
+mod differential_cmp;
+mod differential_sum;
 mod dotenv;
+mod elle_jvm;
+mod elle_reference;
+mod elle_reference_class;
+mod elle_session;
+mod elle_time;
 mod enumerate_cmd;
 mod experiment;
 mod gate;
@@ -31,7 +38,17 @@ fn runtime() -> anyhow::Result<tokio::runtime::Runtime> {
 }
 
 fn check(c: &cli::CheckArgs) -> anyhow::Result<i32> {
-    let r = check_cmd::check_file(&c.file, &c.models, c.budget_ms, c.no_size_limit)?;
+    let r = match elle_reference::load_elle(&c.file) {
+        Some(h) => anomaly_core::check::check(
+            &h?,
+            &anomaly_core::check::CheckOptions {
+                models: c.models.clone(),
+                budget_ms: c.budget_ms,
+                ..Default::default()
+            },
+        ),
+        None => check_cmd::check_file(&c.file, &c.models, c.budget_ms, c.no_size_limit)?,
+    };
     if c.json {
         println!("{}", serde_json::to_string_pretty(&r)?);
     } else {
@@ -92,6 +109,51 @@ fn dispatch(cli: Cli) -> anyhow::Result<i32> {
     }
 }
 
+/// `anomaly differential`.
+fn differential_cmd(c: Cmd) -> anyhow::Result<i32> {
+    let Cmd::Differential {
+        count,
+        min_ops,
+        max_ops,
+        jobs,
+        elle_timeout,
+        elle_heap,
+        elle_cycle_search_ms,
+        out,
+        name,
+        brief,
+        elle_per_model,
+        elle_crosscheck,
+        elle_skip,
+        histories,
+    } = c
+    else {
+        anyhow::bail!("differential_cmd needs Cmd::Differential");
+    };
+    if !elle_session::valid_heap(&elle_heap) {
+        anyhow::bail!("--elle-heap {elle_heap:?} is not a JVM heap size");
+    }
+    differential::run(&differential::DiffArgs {
+        count,
+        min_ops,
+        max_ops,
+        histories,
+        out,
+        name,
+        jobs,
+        elle: elle_jvm::ElleConfig {
+            heap: elle_heap,
+            timeout: std::time::Duration::from_secs(elle_timeout),
+            cycle_search_ms: Some(elle_cycle_search_ms),
+            ..elle_jvm::ElleConfig::default()
+        },
+        brief,
+        elle_per_model,
+        elle_crosscheck,
+        elle_skip,
+    })
+}
+
 /// Commands that generate evidence files.
 fn evidence(cmd: Cmd, root: &std::path::Path) -> anyhow::Result<i32> {
     match cmd {
@@ -111,53 +173,19 @@ fn evidence(cmd: Cmd, root: &std::path::Path) -> anyhow::Result<i32> {
             only,
         }),
         Cmd::Experiment(e) => experiment_cmd(e, root),
-        Cmd::Differential {
-            seeds,
-            budget,
-            out,
-            histories,
-        } => differential::run(&differential::DiffArgs {
-            seeds,
-            budget,
-            histories,
-            out,
-        }),
-        Cmd::Bench {
-            sizes,
-            runs,
-            families,
-            data,
-            out,
-            adya_timeout,
-        } => {
-            let s: Vec<String> = sizes.iter().map(u64::to_string).collect();
-            if let Some(f) = families
-                .iter()
-                .find(|f| !bench::FAMILIES.contains(&f.as_str()))
-            {
-                anyhow::bail!("unknown bench family {f:?} (expected a, c or d)");
-            }
-            let fam = if families.len() == bench::FAMILIES.len() {
-                String::new()
-            } else {
-                format!(" --families {}", families.join(","))
-            };
-            bench::bench(&bench::BenchArgs {
-                command: format!(
-                    "anomaly bench --sizes {} --runs {runs}{fam} --data {} --out {} --adya-timeout {adya_timeout}",
-                    s.join(","),
-                    data.display(),
-                    out.display()
-                ),
-                sizes,
-                runs,
-                families,
-                data,
-                out,
-                adya_timeout: std::time::Duration::from_secs(adya_timeout),
-            })
-        }
+        c @ Cmd::Differential { .. } => differential_cmd(c),
+        Cmd::Bench(c) => bench::run(&c),
         Cmd::BenchChild { file } => bench::child(&file),
+        Cmd::ElleTime { file, model, cold } => elle_time::run(&file, &model, cold),
+        Cmd::ElleReference {
+            corpus,
+            out,
+            timeout,
+        } => elle_reference::run(&elle_reference::RefArgs {
+            corpus: corpus.unwrap_or_else(elle_reference::default_corpus),
+            out,
+            timeout,
+        }),
         Cmd::Scenarios { out, pg } => {
             let mut by = format!("anomaly scenarios --out {}", out.display());
             if let Some(p) = &pg {
